@@ -15,5 +15,8 @@ export const variables = defineEnvVars({
 	SHEET_ID_ACTUALITES: facultative('ID d’un classeur séparé pour la feuille « Actualites »'),
 	SHEET_ID_HORAIRES: facultative('ID d’un classeur séparé pour la feuille « Horaires »'),
 	SHEET_ID_TARIFS: facultative('ID d’un classeur séparé pour la feuille « Tarifs »'),
-	SHEET_ID_FORMULAIRE: facultative('ID d’un classeur séparé pour la feuille « Formulaire »')
+	SHEET_ID_FORMULAIRE: facultative('ID d’un classeur séparé pour la feuille « Formulaire »'),
+	GMAIL_USER: facultative('Adresse Gmail qui envoie les messages du formulaire (extremeverticale@gmail.com)'),
+	GMAIL_APP_PASSWORD: facultative('Mot de passe d’application Gmail (16 lettres)'),
+	CONTACT_EMAIL: facultative('Adresse qui reçoit les messages (par défaut : GMAIL_USER)')
 });

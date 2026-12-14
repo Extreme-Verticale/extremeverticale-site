@@ -49,7 +49,26 @@ Si un onglet est dans un autre classeur, ajoutez la variable correspondante avec
 `SHEET_ID_SORTIES`, `SHEET_ID_ACTUALITES`, `SHEET_ID_HORAIRES`, `SHEET_ID_TARIFS`, `SHEET_ID_FORMULAIRE`.
 L'onglet doit toujours porter le nom indiqué à l'étape 1. Pensez à partager ce classeur avec le compte de service.
 
-## 5. Le nom de domaine
+## 5. Recevoir les messages du formulaire par e-mail
+
+Chaque message du formulaire est **envoyé par e-mail** au club et **archivé** dans la feuille `Formulaire`. Il suffit qu'une des deux voies fonctionne pour qu'aucun message ne soit perdu.
+L'e-mail part du compte Gmail du club, grâce à un **mot de passe d'application**. Ce n'est pas le mot de passe du compte, mais un code de 16 lettres réservé au site.
+
+1. Connectez-vous à Google avec **extremeverticale@gmail.com**.
+2. Activez la **validation en deux étapes**, si ce n'est pas déjà fait : https://myaccount.google.com/signinoptions/twosv
+3. Créez un mot de passe d'application : https://myaccount.google.com/apppasswords. Nom : « Site web ». Google affiche alors 16 lettres.
+4. Dans Vercel, ajoutez les variables suivantes, puis redéployez :
+
+| Nom | Valeur |
+|---|---|
+| `GMAIL_USER` | `extremeverticale@gmail.com` |
+| `GMAIL_APP_PASSWORD` | les 16 lettres, avec ou sans espaces |
+| `CONTACT_EMAIL` | *(facultatif)* une autre adresse pour recevoir les messages |
+
+Pour répondre à un visiteur, il suffit de faire **Répondre** à l'e-mail reçu : la réponse part directement vers son adresse.
+Si vous changez le mot de passe du compte Gmail, Google annule les mots de passe d'application. Il faut alors en recréer un.
+
+## 6. Le nom de domaine
 
 Dans Vercel, ouvrez *Settings → Domains* et ajoutez `extremeverticale.re` et `www.extremeverticale.re`. Vercel affiche alors les entrées DNS à créer chez OVH : une entrée A pour le domaine et une entrée CNAME pour `www`. Remplacez les entrées GitHub Pages actuelles par celles-ci. Vercel délivre ensuite le certificat HTTPS automatiquement.
 

@@ -1,6 +1,7 @@
 import { fail } from '@sveltejs/kit';
 import { chargerActualites, chargerHoraires, chargerSorties, chargerTarifs } from '#lib/server/donnees.ts';
 import { ajouterLigne, sheetsConfigure } from '#lib/server/sheets.ts';
+import { courrielConfigure, envoyerMessage } from '#lib/server/courriel.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 const SUJETS = ['Contact', 'Pré-inscription', 'Séance d’essai', 'Autre'] as const;
@@ -23,7 +24,7 @@ export const load: PageServerLoad = async ({ setHeaders }) => {
 		tarifsDepuisSheets: tarifs.depuisSheets,
 		tarifs: tarifs.tarifs,
 		lienAdhesion: tarifs.lienAdhesion,
-		formulaireActif: sheetsConfigure('formulaire'),
+		formulaireActif: sheetsConfigure('formulaire') || courrielConfigure(),
 		sujets: [...SUJETS]
 	};
 };
@@ -52,26 +53,37 @@ export const actions: Actions = {
 		if (valeurs.message.length < 5) erreurs.message = 'Écrivez quelques mots.';
 		if (Object.keys(erreurs).length) return fail(400, { valeurs, erreurs });
 
-		if (!sheetsConfigure('formulaire')) {
+		const viaSheet = sheetsConfigure('formulaire');
+		const viaCourriel = courrielConfigure();
+		if (!viaSheet && !viaCourriel) {
 			return fail(503, { valeurs, erreurs: { general: 'Le formulaire n’est pas encore disponible.' } });
 		}
 
-		try {
-			const date = new Intl.DateTimeFormat('fr-FR', {
-				dateStyle: 'short',
-				timeStyle: 'short',
-				timeZone: 'Indian/Reunion'
-			}).format(new Date());
-			await ajouterLigne('formulaire', [
-				date,
-				valeurs.nom,
-				valeurs.email,
-				valeurs.telephone,
-				valeurs.sujet,
-				valeurs.message
-			]);
-		} catch (e) {
-			console.error(e);
+		const date = new Intl.DateTimeFormat('fr-FR', {
+			dateStyle: 'short',
+			timeStyle: 'short',
+			timeZone: 'Indian/Reunion'
+		}).format(new Date());
+
+		// Le message est envoyé par e-mail au club ET archivé dans la feuille « Formulaire ».
+		// Il suffit qu'une des deux voies réussisse pour qu'il ne soit pas perdu.
+		const [courriel, feuille] = await Promise.allSettled([
+			viaCourriel ? envoyerMessage({ ...valeurs, date }) : Promise.reject(new Error('e-mail non configuré')),
+			viaSheet
+				? ajouterLigne('formulaire', [
+						date,
+						valeurs.nom,
+						valeurs.email,
+						valeurs.telephone,
+						valeurs.sujet,
+						valeurs.message
+					])
+				: Promise.reject(new Error('feuille non configurée'))
+		]);
+		if (viaCourriel && courriel.status === 'rejected') console.error('Envoi de l’e-mail échoué :', courriel.reason);
+		if (viaSheet && feuille.status === 'rejected') console.error('Écriture dans la feuille échouée :', feuille.reason);
+
+		if (courriel.status === 'rejected' && feuille.status === 'rejected') {
 			return fail(500, {
 				valeurs,
 				erreurs: { general: 'L’envoi a échoué. Réessayez plus tard ou écrivez-nous par e-mail.' }
