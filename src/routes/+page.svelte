@@ -160,19 +160,28 @@
 							<li>
 								<strong>{t.libelle}</strong>{#if t.montant}&nbsp;: {t.montant}{/if}
 								{#if t.detail}<span class="petit"> ({t.detail})</span>{/if}
+								{#if t.lien && t.lien !== data.lienAdhesion}
+									<a class="lien-fleche" href={t.lien}>Adhérer à ce tarif</a>
+								{/if}
 							</li>
 						{/each}
 					</ul>
-					<p>{adhesion.reglement}</p>
+					<p>{data.lienAdhesion ? adhesion.reglementEnLigne : adhesion.reglement}</p>
 					<p class="petit">Où va cet argent ?</p>
 					<ul class="petit">
 						{#each adhesion.repartition as t (t)}<li>{t}</li>{/each}
 					</ul>
 				</li>
 				<li>
-					<h3>Formulaire d’inscription</h3>
-					<p>Formulaire à remplir en ligne.</p>
-					<a class="bouton plein" href={club.formulaire}>Remplir le formulaire</a>
+					{#if data.lienAdhesion}
+						<h3>Adhésion en ligne</h3>
+						<p>Inscription et paiement sécurisé sur HelloAsso.</p>
+						<a class="bouton plein" href={data.lienAdhesion}>Adhérer sur HelloAsso</a>
+					{:else}
+						<h3>Formulaire d’inscription</h3>
+						<p>Formulaire à remplir en ligne.</p>
+						<a class="bouton plein" href={club.formulaire}>Remplir le formulaire</a>
+					{/if}
 				</li>
 				<li>
 					<h3>Lettre d’information</h3>

@@ -42,6 +42,7 @@ export const adhesion = {
 		'Valable 3 ans.'
 	],
 	reglement: 'Règlement en une seule fois par virement uniquement.',
+	reglementEnLigne: 'Paiement en ligne par carte bancaire via HelloAsso.',
 	repartition: [
 		'Assurance personnelle : forfait de base + part facultative',
 		'FFME : fonctionnement de la fédération au niveau national',

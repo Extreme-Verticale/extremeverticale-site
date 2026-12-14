@@ -22,6 +22,7 @@ export const load: PageServerLoad = async ({ setHeaders }) => {
 		...horaires,
 		tarifsDepuisSheets: tarifs.depuisSheets,
 		tarifs: tarifs.tarifs,
+		lienAdhesion: tarifs.lienAdhesion,
 		formulaireActif: sheetsConfigure('formulaire'),
 		sujets: [...SUJETS]
 	};

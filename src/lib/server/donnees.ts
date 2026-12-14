@@ -17,7 +17,7 @@ export type Sortie = {
 };
 export type Actualite = { date: string; dateTexte: string; titre: string; texte: string; lien: string };
 export type Horaire = { jour: string; heures: string; note?: string };
-export type Tarif = { libelle: string; montant: string; detail: string };
+export type Tarif = { libelle: string; montant: string; detail: string; lien?: string };
 
 const FUSEAU = 'Indian/Reunion';
 
@@ -121,10 +121,23 @@ export async function chargerHoraires(): Promise<{ horaires: Horaire[]; depuisSh
 		: { horaires: salleSecours.horaires, depuisSheets: false };
 }
 
-export async function chargerTarifs(): Promise<{ tarifs: Tarif[]; depuisSheets: boolean }> {
+export async function chargerTarifs(): Promise<{
+	tarifs: Tarif[];
+	depuisSheets: boolean;
+	lienAdhesion: string;
+}> {
 	const lignes = await lireOuSecours('tarifs');
 	const tarifs = (lignes ?? [])
 		.filter((l) => l.libelle)
-		.map((l) => ({ libelle: l.libelle, montant: l.montant ?? '', detail: l.detail ?? '' }));
-	return tarifs.length ? { tarifs, depuisSheets: true } : { tarifs: tarifsSecours, depuisSheets: false };
+		.map((l) => ({
+			libelle: l.libelle,
+			montant: l.montant ?? '',
+			detail: l.detail ?? '',
+			lien: lienSur(l.lien ?? '')
+		}));
+	// Lien d'adhésion en ligne (HelloAsso) : le premier lien renseigné dans la feuille Tarifs.
+	const lienAdhesion = tarifs.find((t) => t.lien)?.lien ?? '';
+	return tarifs.length
+		? { tarifs, depuisSheets: true, lienAdhesion }
+		: { tarifs: tarifsSecours, depuisSheets: false, lienAdhesion: '' };
 }
