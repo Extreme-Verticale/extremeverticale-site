@@ -88,7 +88,7 @@
                         Adhérer au club
                     </a>
                     <a
-                        class="bouton bouton-facebook"
+                        class="bouton bouton-icone"
                         href={club.facebook}
                         target="_blank"
                         rel="noopener noreferrer"
@@ -109,6 +109,23 @@
                                 d="M16.67 15.56l.53-3.49h-3.33V9.81c0-.96.47-1.89 1.96-1.89h1.51V4.95s-1.37-.24-2.68-.24c-2.74 0-4.53 1.67-4.53 4.69v2.66H7.08v3.49h3.05V24a12.1 12.1 0 0 0 3.74 0v-8.44h2.8z"
                             />
                         </svg>Facebook
+                    </a>
+                    <a
+                        class="bouton bouton-icone"
+                        href={club.youtube}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <svg
+                            viewBox="0 0 28 20"
+                            width="24"
+                            height="18"
+                            aria-hidden="true"
+                            focusable="false"
+                        >
+                            <rect width="28" height="20" rx="5" fill="#FF0000" />
+                            <path fill="#fff" d="M11 5.5v9l8-4.5z" />
+                        </svg>YouTube
                     </a>
                 </div>
             </div>

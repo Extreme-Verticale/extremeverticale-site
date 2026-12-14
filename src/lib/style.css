@@ -192,12 +192,12 @@ nav a:hover {
 	color: #fff;
 }
 
-.bouton-facebook {
+.bouton-icone {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.5rem;
 }
-.bouton-facebook svg {
+.bouton-icone svg {
 	flex-shrink: 0;
 }
 

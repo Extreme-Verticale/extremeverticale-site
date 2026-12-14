@@ -8,6 +8,7 @@ export const club = {
 	federation: { nom: 'FFME', url: 'https://www.ffme.fr/' },
 	email: 'extremeverticale@gmail.com',
 	facebook: 'https://www.facebook.com/ExtremeVerticale/',
+	youtube: 'https://www.youtube.com/@Extremeverticale',
 	listeDiffusion: 'https://groups.google.com/g/extreme-verticale',
 	formulaire: 'https://forms.gle/ebFo7d8qyov4XP9t6',
 	tableauSorties:
