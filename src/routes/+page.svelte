@@ -5,6 +5,9 @@
 
 	let { data, form }: PageProps = $props();
 
+	// Section Charte gardée en réserve : passer à true pour la remettre sur le site (menu compris).
+	const afficherCharte = false;
+
 	const annee = new Date().getFullYear();
 	let menuOuvert = $state(false);
 	let envoiEnCours = $state(false);
@@ -14,7 +17,7 @@
 		['#actualites', 'Actualités'],
 		['#adherer', 'Adhérer'],
 		['#salle', 'Horaires'],
-		['#charte', 'Charte'],
+		...(afficherCharte ? [['#charte', 'Charte']] : []),
 		['#contact', 'Contact']
 	];
 
@@ -208,6 +211,7 @@
 		</div>
 	</section>
 
+	{#if afficherCharte}
 	<section id="charte" class="section alt">
 		<div class="conteneur etroit">
 			<h2>Charte</h2>
@@ -227,8 +231,9 @@
 			</div>
 		</div>
 	</section>
+	{/if}
 
-	<section id="contact" class="section">
+	<section id="contact" class="section" class:alt={!afficherCharte}>
 		<div class="conteneur etroit">
 			<h2>Nous écrire</h2>
 			{#if form && 'envoye' in form && form.envoye}
