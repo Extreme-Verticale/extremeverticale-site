@@ -112,14 +112,6 @@ nav a {
 	text-decoration: none;
 	font-size: 0.95rem;
 }
-.lien-facebook {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.4rem;
-}
-.lien-facebook svg {
-	flex-shrink: 0;
-}
 nav a:hover {
 	color: var(--ciel-texte);
 }
@@ -198,6 +190,15 @@ nav a:hover {
 	background: var(--ciel-texte);
 	border-color: var(--ciel-texte);
 	color: #fff;
+}
+
+.bouton-facebook {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+.bouton-facebook svg {
+	flex-shrink: 0;
 }
 
 /* Sections */
