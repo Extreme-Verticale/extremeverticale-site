@@ -1,6 +1,7 @@
 <script lang="ts">
     import { enhance } from "$app/forms";
     import { club, adhesion, salle, charte } from "#lib/contenu.ts";
+    import Photo from "#lib/Photo.svelte";
     import type { PageProps } from "./$types";
 
     let { data, form }: PageProps = $props();
@@ -271,15 +272,15 @@
                         <div class="activites">
                             {#each rangee.cases as a (a.titre)}
                                 <article class="activite">
-                                    {#if "image" in a}
-                                        <img
+                                    {#if "image" in a && a.image}
+                                        <Photo
                                             class="activite-photo"
-                                            src={a.image}
-                                            alt={a.imageAlt}
-                                            style:object-position={"imagePosition" in a
+                                            nom={a.image}
+                                            alt={a.imageAlt ?? ""}
+                                            sizes="(max-width: 760px) 92vw, 340px"
+                                            position={"imagePosition" in a
                                                 ? a.imagePosition
                                                 : undefined}
-                                            loading="lazy"
                                         />
                                     {/if}
                                     <h5>
@@ -309,11 +310,13 @@
                     >
                         {#if caseOuverte}
                             <div class="zoom-contenu">
-                                {#if "image" in caseOuverte}
-                                    <img
+                                {#if "image" in caseOuverte && caseOuverte.image}
+                                    <Photo
                                         class="zoom-photo"
-                                        src={caseOuverte.image}
-                                        alt={caseOuverte.imageAlt}
+                                        nom={caseOuverte.image}
+                                        alt={caseOuverte.imageAlt ?? ""}
+                                        sizes="(max-width: 760px) 92vw, 70vw"
+                                        loading="eager"
                                     />
                                 {/if}
                                 <div class="zoom-texte">

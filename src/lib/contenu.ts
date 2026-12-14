@@ -25,7 +25,7 @@ export const adhesion = {
 				{
 					titre: 'Escalade en salle',
 					texte: 'Trois créneaux par semaine au gymnase Gaston Richardson, à Saint-Pierre.',
-					image: '/activites/escalade-salle.jpg',
+					image: 'escalade-salle',
 					imageAlt:
 						'Photo en noir et blanc : deux grimpeurs vérifient leur matériel devant le mur d’escalade du gymnase.',
 					imagePosition: '50% 30%'
@@ -33,7 +33,7 @@ export const adhesion = {
 				{
 					titre: 'Sorties en extérieur',
 					texte: 'Grimper sur les falaises de l’île avec les encadrants du club.',
-					image: '/activites/escalade-exterieur.jpg',
+					image: 'escalade-exterieur',
 					imageAlt:
 						'Deux grimpeurs sur une falaise, assurés par deux membres du club au pied de la voie.'
 				},
@@ -49,10 +49,10 @@ export const adhesion = {
 				{
 					titre: 'Sorties canyon',
 					texte: 'Des sorties régulières dans les canyons de toute l’île.',
-					image: '/activites/sorties-canyon.jpg',
+					image: 'sorties-canyon',
 					imageAlt:
 						'Un canyonneur casqué descend en rappel le long d’une paroi, au-dessus d’une cascade.',
-					imagePosition: '55% 50%'
+					imagePosition: '50% 55%'
 				},
 				{
 					titre: 'Entraînement canyon en salle',
@@ -61,7 +61,7 @@ export const adhesion = {
 				{
 					titre: 'Formation canyon',
 					texte: 'Apprendre à être autonome en canyon : manœuvres de corde, rappels et sécurité.',
-					image: '/activites/formation-canyon.jpg',
+					image: 'formation-canyon',
 					imageAlt:
 						'Un groupe du club en formation canyon : des membres installent les cordes en haut d’une paroi, d’autres attendent au pied.'
 				}

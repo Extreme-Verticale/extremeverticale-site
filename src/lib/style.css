@@ -387,6 +387,9 @@ li {
 		transform: none;
 	}
 }
+.photo-cadre {
+	display: contents;
+}
 .activite-photo {
 	display: block;
 	width: calc(100% + 2.6rem);

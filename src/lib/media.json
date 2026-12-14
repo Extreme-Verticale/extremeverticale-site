@@ -1,0 +1,40 @@
+{
+	"escalade-exterieur": {
+		"largeurs": [
+			400,
+			800,
+			1200,
+			1600
+		],
+		"largeur": 3024,
+		"hauteur": 4032
+	},
+	"escalade-salle": {
+		"largeurs": [
+			400,
+			800,
+			1000
+		],
+		"largeur": 1000,
+		"hauteur": 667
+	},
+	"formation-canyon": {
+		"largeurs": [
+			400,
+			800,
+			1200
+		],
+		"largeur": 1200,
+		"hauteur": 1600
+	},
+	"sorties-canyon": {
+		"largeurs": [
+			400,
+			800,
+			1200,
+			1600
+		],
+		"largeur": 2256,
+		"hauteur": 4000
+	}
+}

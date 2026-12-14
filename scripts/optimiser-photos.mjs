@@ -1,0 +1,61 @@
+// Optimise les photos du site : plusieurs largeurs × AVIF / WebP / JPEG dans static/media,
+// et la liste des tailles produites dans src/lib/media.json (lue par la page pour le srcset).
+//
+// Usage : npm run photos -- <dossier-des-originaux>
+// Le nom de fichier de l'original (sans extension) devient le nom de la photo :
+//   escalade-salle.jpg → /media/escalade-salle-800.avif, …-800.webp, …-800.jpg
+//
+// Les métadonnées (GPS, appareil, date) sont supprimées ; l'orientation du téléphone est appliquée.
+
+import { readdir, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { join, parse } from 'node:path';
+import sharp from 'sharp';
+
+const LARGEURS = [400, 800, 1200, 1600];
+const SORTIE = 'static/media';
+const MANIFESTE = 'src/lib/media.json';
+
+const source = process.argv[2];
+if (!source) {
+	console.error('Indiquez le dossier des photos originales : npm run photos -- <dossier>');
+	process.exit(1);
+}
+
+await mkdir(SORTIE, { recursive: true });
+let manifeste = {};
+try {
+	manifeste = JSON.parse(await readFile(MANIFESTE, 'utf8'));
+} catch {
+	// premier lancement
+}
+
+const fichiers = (await readdir(source)).filter((f) => /\.(jpe?g|png|webp|heic|tiff?)$/i.test(f));
+for (const fichier of fichiers) {
+	const nom = parse(fichier).name.toLowerCase();
+	// rotate() sans argument applique l'orientation EXIF, puis sharp n'écrit aucune métadonnée.
+	const base = sharp(join(source, fichier)).rotate();
+	const { width, height } = await base
+		.clone()
+		.toBuffer({ resolveWithObject: true })
+		.then((r) => r.info);
+
+	// Jamais d'agrandissement : on s'arrête à la largeur de l'original.
+	const plusGrande = Math.min(width, LARGEURS.at(-1));
+	const largeurs = [...LARGEURS.filter((l) => l < plusGrande), plusGrande];
+
+	for (const l of largeurs) {
+		const redim = base.clone().resize({ width: l });
+		await Promise.all([
+			redim.clone().avif({ quality: 50, effort: 6 }).toFile(join(SORTIE, `${nom}-${l}.avif`)),
+			redim.clone().webp({ quality: 72, effort: 6 }).toFile(join(SORTIE, `${nom}-${l}.webp`)),
+			redim
+				.clone()
+				.jpeg({ quality: 76, mozjpeg: true, progressive: true })
+				.toFile(join(SORTIE, `${nom}-${l}.jpg`))
+		]);
+	}
+	manifeste[nom] = { largeurs, largeur: width, hauteur: height };
+	console.log(`${nom} : ${width}×${height} → ${largeurs.join(', ')} px`);
+}
+
+await writeFile(MANIFESTE, JSON.stringify(manifeste, null, '\t') + '\n');
