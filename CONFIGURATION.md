@@ -55,6 +55,6 @@ Dans Vercel, ouvrez *Settings → Domains* et ajoutez `extremeverticale.re` et `
 
 ## Bon à savoir
 
-- **Délai de mise à jour** : une modification dans une feuille apparaît sur le site en **5 minutes au plus** (cache).
+- **Délai de mise à jour** : une modification dans une feuille apparaît sur le site en **1 minute environ** (cache).
 - **Sécurité du formulaire** : les messages sont écrits tels quels, sans qu'une formule puisse s'exécuter dans le tableur. Un champ piège invisible filtre les robots simples.
 - **Tester en local** : copiez `.env.example` en `.env`, remplissez-le, puis lancez `npm run dev`.

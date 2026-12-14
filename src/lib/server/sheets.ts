@@ -18,7 +18,7 @@ export type NomFeuille = keyof typeof FEUILLES;
 
 const SCOPE = 'https://www.googleapis.com/auth/spreadsheets';
 const API = 'https://sheets.googleapis.com/v4/spreadsheets';
-const DUREE_CACHE_MS = 5 * 60 * 1000;
+const DUREE_CACHE_MS = 30 * 1000; // 30 s : avec le cache Vercel, une modification du Sheet apparaît en 1 minute environ.
 
 function cle(): string {
 	// Vercel stocke les retours à la ligne de la clé sous forme de « \n » littéraux.

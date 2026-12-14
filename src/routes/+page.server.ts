@@ -13,8 +13,8 @@ export const load: PageServerLoad = async ({ setHeaders }) => {
 		chargerTarifs()
 	]);
 
-	// Le CDN de Vercel garde la page 5 minutes : le Google Sheet n'est pas interrogé à chaque visite.
-	setHeaders({ 'cache-control': 'public, max-age=0, s-maxage=300, stale-while-revalidate=600' });
+	// Le CDN de Vercel garde la page 30 s : une modification du Sheet apparaît en 1 minute environ.
+	setHeaders({ 'cache-control': 'public, max-age=0, s-maxage=30, stale-while-revalidate=30' });
 
 	return {
 		sorties,
