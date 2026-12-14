@@ -267,11 +267,6 @@
                             </div>
                         {/each}
                     </div>
-                    <h3>Compris dans l’adhésion</h3>
-                    <ul class="coches">
-                        {#each adhesion.inclus as t (t)}<li>{t}</li>{/each}
-                    </ul>
-                    <p class="petit">{adhesion.nonInclus}</p>
                 </div>
                 <div class="carte bloc-adhesion">
                     <h3>Tarif et paiement</h3>
@@ -302,10 +297,11 @@
                             ? adhesion.reglementEnLigne
                             : adhesion.reglement}
                     </p>
-                    <p class="petit">Où va cet argent ?</p>
-                    <ul class="petit">
-                        {#each adhesion.repartition as t (t)}<li>{t}</li>{/each}
+                    <h3>Compris dans l’adhésion</h3>
+                    <ul class="coches">
+                        {#each adhesion.inclus as t (t)}<li>{t}</li>{/each}
                     </ul>
+                    <p class="petit">{adhesion.nonInclus}</p>
                     {#if data.lienAdhesion}
                         <a class="bouton plein" href={data.lienAdhesion}>
                             Adhérer au club
