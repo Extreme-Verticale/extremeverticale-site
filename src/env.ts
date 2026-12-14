@@ -1,0 +1,19 @@
+// Variables d'environnement (à renseigner dans Vercel → Settings → Environment Variables).
+// Toutes sont facultatives : sans elles, le site affiche le contenu de secours de contenu.ts.
+import { defineEnvVars } from '@sveltejs/kit/env';
+
+const facultative = (description: string) => ({
+	schema: (valeur: string | undefined) => (valeur?.trim() ? valeur.trim() : undefined),
+	description
+});
+
+export const variables = defineEnvVars({
+	GOOGLE_SERVICE_ACCOUNT_EMAIL: facultative('Adresse e-mail du compte de service Google'),
+	GOOGLE_PRIVATE_KEY: facultative('Clé privée du compte de service (champ private_key du fichier JSON)'),
+	GOOGLE_SHEET_ID: facultative('ID du classeur Google Sheets commun à toutes les feuilles'),
+	SHEET_ID_SORTIES: facultative('ID d’un classeur séparé pour la feuille « Sorties »'),
+	SHEET_ID_ACTUALITES: facultative('ID d’un classeur séparé pour la feuille « Actualites »'),
+	SHEET_ID_HORAIRES: facultative('ID d’un classeur séparé pour la feuille « Horaires »'),
+	SHEET_ID_TARIFS: facultative('ID d’un classeur séparé pour la feuille « Tarifs »'),
+	SHEET_ID_FORMULAIRE: facultative('ID d’un classeur séparé pour la feuille « Formulaire »')
+});

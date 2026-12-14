@@ -1,0 +1,130 @@
+// Transforme les lignes des feuilles Google en données prêtes à afficher.
+// Si une feuille n'est pas configurée ou ne répond pas, le site garde le contenu de secours de contenu.ts.
+import { salle as salleSecours, tarifsSecours } from '#lib/contenu.ts';
+import { lireFeuille, sheetsConfigure, type Ligne, type NomFeuille } from './sheets.ts';
+
+export type Sortie = {
+	date: string; // AAAA-MM-JJ
+	dateTexte: string;
+	heure: string;
+	activite: string;
+	lieu: string;
+	niveau: string;
+	places: string;
+	encadrant: string;
+	description: string;
+	lien: string;
+};
+export type Actualite = { date: string; dateTexte: string; titre: string; texte: string; lien: string };
+export type Horaire = { jour: string; heures: string; note?: string };
+export type Tarif = { libelle: string; montant: string; detail: string };
+
+const FUSEAU = 'Indian/Reunion';
+
+/** Accepte « 20/12/2026 », « 20/12/26 », « 2026-12-20 » (avec ou sans heure). Renvoie AAAA-MM-JJ ou ''. */
+export function lireDate(texte: string): string {
+	const t = texte.trim();
+	let m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+	if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+	m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+	if (m) {
+		const annee = m[3].length === 2 ? `20${m[3]}` : m[3];
+		return `${annee}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+	}
+	return '';
+}
+
+function aujourdhui(): string {
+	return new Intl.DateTimeFormat('en-CA', { timeZone: FUSEAU }).format(new Date());
+}
+
+function dateLisible(iso: string, avecAnnee = false): string {
+	if (!iso) return '';
+	const [a, m, j] = iso.split('-').map(Number);
+	return new Intl.DateTimeFormat('fr-FR', {
+		weekday: 'long',
+		day: 'numeric',
+		month: 'long',
+		...(avecAnnee ? { year: 'numeric' } : {}),
+		timeZone: 'UTC'
+	}).format(new Date(Date.UTC(a, m - 1, j)));
+}
+
+const oui = (v: string) => !/^(non|no|0|false|faux)$/i.test(v.trim());
+const lienSur = (v: string) => (/^https?:\/\//i.test(v) ? v : '');
+
+async function lireOuSecours(nom: NomFeuille): Promise<Ligne[] | null> {
+	if (!sheetsConfigure(nom)) return null;
+	try {
+		return await lireFeuille(nom);
+	} catch (e) {
+		console.error(e);
+		return null;
+	}
+}
+
+export async function chargerSorties(): Promise<Sortie[] | null> {
+	const lignes = await lireOuSecours('sorties');
+	if (!lignes) return null;
+	const jour = aujourdhui();
+	return lignes
+		.map((l) => {
+			const date = lireDate(l.date ?? '');
+			return {
+				date,
+				dateTexte: dateLisible(date),
+				heure: l.heure ?? '',
+				activite: l.activite ?? '',
+				lieu: l.lieu ?? '',
+				niveau: l.niveau ?? '',
+				places: l.places ?? '',
+				encadrant: l.encadrant ?? '',
+				description: l.description ?? '',
+				lien: lienSur(l.lien ?? '')
+			};
+		})
+		.filter((s) => s.date && s.date >= jour && (s.lieu || s.activite))
+		.sort((a, b) => a.date.localeCompare(b.date) || a.heure.localeCompare(b.heure))
+		.slice(0, 12);
+}
+
+export async function chargerActualites(): Promise<Actualite[] | null> {
+	const lignes = await lireOuSecours('actualites');
+	if (!lignes) return null;
+	return lignes
+		.filter((l) => l.titre && oui(l.publie ?? 'oui'))
+		.map((l) => {
+			const date = lireDate(l.date ?? '');
+			return {
+				date,
+				dateTexte: dateLisible(date, true),
+				titre: l.titre,
+				texte: l.texte ?? '',
+				lien: lienSur(l.lien ?? '')
+			};
+		})
+		.sort((a, b) => b.date.localeCompare(a.date))
+		.slice(0, 6);
+}
+
+export async function chargerHoraires(): Promise<{ horaires: Horaire[]; depuisSheets: boolean }> {
+	const lignes = await lireOuSecours('horaires');
+	const horaires = (lignes ?? [])
+		.filter((l) => l.jour)
+		.map((l) => ({
+			jour: l.jour,
+			heures: [l.debut, l.fin].filter(Boolean).join(' – '),
+			note: l.remarque || undefined
+		}));
+	return horaires.length
+		? { horaires, depuisSheets: true }
+		: { horaires: salleSecours.horaires, depuisSheets: false };
+}
+
+export async function chargerTarifs(): Promise<{ tarifs: Tarif[]; depuisSheets: boolean }> {
+	const lignes = await lireOuSecours('tarifs');
+	const tarifs = (lignes ?? [])
+		.filter((l) => l.libelle)
+		.map((l) => ({ libelle: l.libelle, montant: l.montant ?? '', detail: l.detail ?? '' }));
+	return tarifs.length ? { tarifs, depuisSheets: true } : { tarifs: tarifsSecours, depuisSheets: false };
+}

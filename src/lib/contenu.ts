@@ -1,5 +1,6 @@
-// Tout le texte du site est ici : pour changer un horaire, un tarif ou un lien,
-// il suffit de modifier ce fichier puis de relancer « npm run build ».
+// Textes fixes du site (présentation, charte, liens).
+// Les sorties, actualités, horaires et tarifs viennent de Google Sheets (voir CONFIGURATION.md) ;
+// les valeurs ci-dessous ne servent que de secours si une feuille n'est pas branchée.
 
 export const club = {
 	nom: 'Extrême Verticale',
@@ -40,11 +41,7 @@ export const adhesion = {
 		'Certificat médical récent contenant la mention : « non contre-indication de la pratique de l’escalade et du canyonisme ».',
 		'Valable 3 ans.'
 	],
-	paiement: [
-		'Tarif 2022-2023 : 210 € (hors assurances complémentaires facultatives)',
-		'Tarif de mi-année [1er février 2023 – 31 août 2023] : 150 € (hors assurances complémentaires facultatives) — pas de séance d’essai',
-		'Règlement en une seule fois par virement uniquement.'
-	],
+	reglement: 'Règlement en une seule fois par virement uniquement.',
 	repartition: [
 		'Assurance personnelle : forfait de base + part facultative',
 		'FFME : fonctionnement de la fédération au niveau national',
@@ -52,6 +49,21 @@ export const adhesion = {
 	]
 };
 
+// Tarifs de secours, affichés tant que la feuille Google « Tarifs » n'est pas branchée.
+export const tarifsSecours = [
+	{
+		libelle: 'Tarif 2022-2023',
+		montant: '210 €',
+		detail: 'hors assurances complémentaires facultatives'
+	},
+	{
+		libelle: 'Tarif de mi-année (1er février – 31 août 2023)',
+		montant: '150 €',
+		detail: 'hors assurances complémentaires facultatives — pas de séance d’essai'
+	}
+];
+
+// Horaires de secours, affichés tant que la feuille Google « Horaires » n'est pas branchée.
 export const salle = {
 	adresse: ['Gymnase Gaston Richardson', 'Route Départementale 29', '97410 Saint-Pierre'],
 	horaires: [

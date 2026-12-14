@@ -1,9 +1,27 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import { club, activites, adhesion, salle, charte } from '#lib/contenu.ts';
+	import type { PageProps } from './$types';
 
+	let { data, form }: PageProps = $props();
 
 	const annee = new Date().getFullYear();
 	let menuOuvert = $state(false);
+	let envoiEnCours = $state(false);
+
+	const liens = [
+		['#sorties', 'Sorties'],
+		['#actualites', 'Actualités'],
+		['#adherer', 'Adhérer'],
+		['#salle', 'Horaires'],
+		['#charte', 'Charte'],
+		['#contact', 'Contact']
+	];
+
+	const valeur = (champ: string) =>
+		(form && 'valeurs' in form ? (form.valeurs as Record<string, string>)[champ] : '') ?? '';
+	const erreur = (champ: string) =>
+		form && 'erreurs' in form ? (form.erreurs as Record<string, string>)[champ] : undefined;
 </script>
 
 <svelte:head>
@@ -26,7 +44,7 @@
 			onclick={() => (menuOuvert = !menuOuvert)}>Menu</button
 		>
 		<nav id="menu" class:ouvert={menuOuvert}>
-			{#each [['#activites', 'Activités'], ['#adherer', 'Adhérer'], ['#salle', 'Salle et horaires'], ['#charte', 'Charte']] as [href, label] (href)}
+			{#each liens as [href, label] (href)}
 				<a {href} onclick={() => (menuOuvert = false)}>{label}</a>
 			{/each}
 		</nav>
@@ -44,13 +62,70 @@
 					sur toute l’île.
 				</p>
 				<div class="actions">
-					<a class="bouton plein" href="#adherer">Adhérer au club</a>
-					<a class="bouton" href="#salle">Horaires de la salle</a>
+					<a class="bouton plein" href="#sorties">Prochaines sorties</a>
+					<a class="bouton" href="#adherer">Adhérer au club</a>
 				</div>
 			</div>
 			<img class="hero-logo" src="/logo-ev.png" alt="Logo {club.nom}" width="600" height="439" />
 		</div>
 	</section>
+
+	<section id="sorties" class="section">
+		<div class="conteneur">
+			<h2>Prochaines sorties</h2>
+			{#if data.sorties === null}
+				<p class="intro">
+					Le programme des sorties est sur le <a href={club.tableauSorties}>tableau des sorties</a>.
+				</p>
+			{:else if data.sorties.length === 0}
+				<p class="intro">Aucune sortie programmée pour le moment. Revenez bientôt !</p>
+			{:else}
+				<div class="liste-sorties">
+					{#each data.sorties as s (s.date + s.heure + s.lieu)}
+						<article class="sortie">
+							<div class="sortie-date">
+								<span class="sortie-jour">{s.dateTexte}</span>
+								{#if s.heure}<span class="petit">{s.heure}</span>{/if}
+							</div>
+							<div class="sortie-corps">
+								<h3>
+									{#if s.activite}<span class="badge">{s.activite}</span>{/if}
+									{s.lieu}
+								</h3>
+								<p class="sortie-infos">
+									{#if s.niveau}<span>Niveau : {s.niveau}</span>{/if}
+									{#if s.places}<span>Places : {s.places}</span>{/if}
+									{#if s.encadrant}<span>Encadrant : {s.encadrant}</span>{/if}
+								</p>
+								{#if s.description}<p>{s.description}</p>{/if}
+								{#if s.lien}<a class="lien-fleche" href={s.lien}>S’inscrire</a>{/if}
+							</div>
+						</article>
+					{/each}
+				</div>
+			{/if}
+		</div>
+	</section>
+
+	{#if data.actualites && data.actualites.length}
+		<section id="actualites" class="section alt">
+			<div class="conteneur">
+				<h2>Actualités</h2>
+				<div class="grille">
+					{#each data.actualites as a (a.date + a.titre)}
+						<article class="carte">
+							{#if a.dateTexte}<p class="petit date-actu">{a.dateTexte}</p>{/if}
+							<h3>{a.titre}</h3>
+							{#if a.texte}<p class="texte-libre">{a.texte}</p>{/if}
+							{#if a.lien}<a class="lien-fleche" href={a.lien}>En savoir plus</a>{/if}
+						</article>
+					{/each}
+				</div>
+			</div>
+		</section>
+	{:else}
+		<span id="actualites"></span>
+	{/if}
 
 	<section id="activites" class="section">
 		<div class="conteneur">
@@ -80,9 +155,15 @@
 				</li>
 				<li>
 					<h3>Paiement</h3>
-					<ul>
-						{#each adhesion.paiement as t (t)}<li>{t}</li>{/each}
+					<ul class="tarifs">
+						{#each data.tarifs as t (t.libelle)}
+							<li>
+								<strong>{t.libelle}</strong>{#if t.montant}&nbsp;: {t.montant}{/if}
+								{#if t.detail}<span class="petit"> ({t.detail})</span>{/if}
+							</li>
+						{/each}
 					</ul>
+					<p>{adhesion.reglement}</p>
 					<p class="petit">Où va cet argent ?</p>
 					<ul class="petit">
 						{#each adhesion.repartition as t (t)}<li>{t}</li>{/each}
@@ -116,7 +197,7 @@
 			<div>
 				<table class="horaires">
 					<tbody>
-						{#each salle.horaires as h (h.jour)}
+						{#each data.horaires as h (h.jour + h.heures)}
 							<tr>
 								<th scope="row">{h.jour}</th>
 								<td>{h.heures}{#if h.note}<small>{h.note}</small>{/if}</td>
@@ -148,6 +229,87 @@
 			</div>
 		</div>
 	</section>
+
+	<section id="contact" class="section">
+		<div class="conteneur etroit">
+			<h2>Nous écrire</h2>
+			{#if form && 'envoye' in form && form.envoye}
+				<p class="message-ok" role="status">Merci, votre message a bien été envoyé. Nous vous répondrons vite !</p>
+			{:else if !data.formulaireActif}
+				<p class="intro">Écrivez-nous à <a href="mailto:{club.email}">{club.email}</a>.</p>
+			{:else}
+				<p class="intro">Une question, une séance d’essai, une pré-inscription ? Laissez-nous un message.</p>
+				{#if erreur('general')}<p class="message-erreur" role="alert">{erreur('general')}</p>{/if}
+				<form
+					method="POST"
+					action="?/contact"
+					class="formulaire"
+					use:enhance={() => {
+						envoiEnCours = true;
+						return async ({ update }) => {
+							await update({ refreshAll: false });
+							envoiEnCours = false;
+						};
+					}}
+				>
+					<div class="champ">
+						<label for="nom">Nom *</label>
+						<input id="nom" name="nom" required maxlength="120" autocomplete="name" value={valeur('nom')} />
+						{#if erreur('nom')}<small class="erreur">{erreur('nom')}</small>{/if}
+					</div>
+					<div class="champs-2">
+						<div class="champ">
+							<label for="email">E-mail *</label>
+							<input
+								id="email"
+								name="email"
+								type="email"
+								required
+								maxlength="200"
+								autocomplete="email"
+								value={valeur('email')}
+							/>
+							{#if erreur('email')}<small class="erreur">{erreur('email')}</small>{/if}
+						</div>
+						<div class="champ">
+							<label for="telephone">Téléphone</label>
+							<input
+								id="telephone"
+								name="telephone"
+								type="tel"
+								maxlength="40"
+								autocomplete="tel"
+								value={valeur('telephone')}
+							/>
+						</div>
+					</div>
+					<div class="champ">
+						<label for="sujet">Sujet *</label>
+						<select id="sujet" name="sujet" required>
+							{#each data.sujets as s (s)}
+								<option value={s} selected={valeur('sujet') === s}>{s}</option>
+							{/each}
+						</select>
+						{#if erreur('sujet')}<small class="erreur">{erreur('sujet')}</small>{/if}
+					</div>
+					<div class="champ">
+						<label for="message">Message *</label>
+						<textarea id="message" name="message" rows="5" required maxlength="3000"
+							>{valeur('message')}</textarea
+						>
+						{#if erreur('message')}<small class="erreur">{erreur('message')}</small>{/if}
+					</div>
+					<div class="piege" aria-hidden="true">
+						<label for="site_web">Ne pas remplir</label>
+						<input id="site_web" name="site_web" tabindex="-1" autocomplete="off" />
+					</div>
+					<button class="bouton plein" type="submit" disabled={envoiEnCours}>
+						{envoiEnCours ? 'Envoi…' : 'Envoyer'}
+					</button>
+				</form>
+			{/if}
+		</div>
+	</section>
 </main>
 
 <footer>
@@ -155,7 +317,7 @@
 		<p>
 			© {annee} {club.nom} ·
 			<a href={club.facebook}>Facebook</a> ·
-			<a href="mailto:{club.email}">Contact</a>
+			<a href="#contact">Contact</a>
 		</p>
 		<p class="petit">
 			Textes de la charte et des pages repris de l’ancien site du club (© DoAna), sous licence
