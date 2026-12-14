@@ -157,9 +157,5 @@
 			<a href={club.facebook}>Facebook</a> ·
 			<a href="mailto:{club.email}">Contact</a>
 		</p>
-		<p class="petit">
-			Textes de la charte et des pages repris de l’ancien site du club (© DoAna), sous licence
-			<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>.
-		</p>
 	</div>
 </footer>
