@@ -11,7 +11,7 @@ Vous pouvez aussi répartir les onglets dans plusieurs classeurs : voir l'étape
 | Onglet | Colonnes (ligne 1) | Remarques |
 |---|---|---|
 | `Sorties` | Date, Heure, Activité, Lieu, Niveau, Places, Encadrant, Description, Lien | Seules les sorties à venir s'affichent (12 au maximum). Date au format `20/12/2026` ou `2026-12-20`. « Lien » peut pointer vers un formulaire d'inscription. |
-| `Actualites` | Date, Titre, Texte, Lien, Publié | « Publié » = `Non` pour cacher une ligne (brouillon). Les 6 prochaines s'affichent, de la plus proche (en haut) à la plus lointaine ; les dates passées sont masquées, les lignes sans date viennent à la fin. |
+| `Actualites` | Date, Titre, Texte, Lien, Publié, Photo | « Publié » = `Non` pour cacher une ligne (brouillon). Les 6 prochaines s'affichent, de la plus proche (en haut) à la plus lointaine ; les dates passées sont masquées, les lignes sans date viennent à la fin. « Photo » (facultatif) : lien vers une image, affichée en miniature à droite (voir ci-dessous). |
 | `Horaires` | Jour, Début, Fin, Remarque | Une ligne par créneau. |
 | `Tarifs` | Libellé, Montant, Détail, Début, Fin, Lien | « Montant » en chiffres : le site ajoute « € ». « Début » et « Fin » : dates de l'adhésion au format `01/09/2026`, affichées sous le tarif (« Du 1er septembre 2026 au 31 août 2027 »).<br>« Lien » : adresse de la page d'adhésion **HelloAsso**. Le bouton « Adhérer sur HelloAsso » utilise le premier lien renseigné. Un autre lien sur une autre ligne ajoute un lien « Adhérer à ce tarif ». Sans lien, le bouton renvoie vers l'ancien formulaire. |
 | `Formulaire` | Date, Nom, E-mail, Téléphone, Sujet, Message | Laissez seulement la ligne d'en-têtes : le site ajoute une ligne par message. |
@@ -19,6 +19,14 @@ Vous pouvez aussi répartir les onglets dans plusieurs classeurs : voir l'étape
 Des modèles prêts à importer se trouvent dans le dossier `modeles-google-sheets/`. Pour chacun : *Fichier → Importer → Importer* le fichier CSV, puis choisissez *Insérer de nouvelles feuilles*. Renommez ensuite l'onglet si besoin.
 
 Les majuscules et les accents des en-têtes n'ont pas d'importance : « Debut » et « Début » marchent tous les deux.
+
+### Ajouter une photo à une actualité
+
+1. Mettez la photo dans votre **Google Drive** (n'importe quel dossier, par exemple « Photos site »).
+2. Clic droit sur la photo → **Partager** → dans « Accès général », choisissez **Tous les utilisateurs disposant du lien** (en lecteur).
+3. Cliquez sur **Copier le lien** et collez-le dans la colonne **Photo** de la ligne de l'actualité.
+
+La photo s'affiche en petit carré à droite de l'actualité (recadrée au centre). Un lien direct vers une image hébergée ailleurs (commençant par `https://`) fonctionne aussi. Laissez la case vide pour une actualité sans photo. Si la photo n'apparaît pas, vérifiez le partage (étape 2).
 
 ## 2. Le compte de service Google (le « robot » qui lit les feuilles)
 
@@ -64,6 +72,7 @@ L'e-mail part du compte Gmail du club, grâce à un **mot de passe d'application
 | `GMAIL_USER` | `extremeverticale@gmail.com` |
 | `GMAIL_APP_PASSWORD` | les 16 lettres, avec ou sans espaces |
 | `CONTACT_EMAIL` | *(facultatif)* une autre adresse pour recevoir les messages |
+
 
 Pour répondre à un visiteur, il suffit de faire **Répondre** à l'e-mail reçu : la réponse part directement vers son adresse.
 Si vous changez le mot de passe du compte Gmail, Google annule les mots de passe d'application. Il faut alors en recréer un.

@@ -15,7 +15,7 @@ export type Sortie = {
 	description: string;
 	lien: string;
 };
-export type Actualite = { date: string; dateTexte: string; titre: string; texte: string; lien: string };
+export type Actualite = { date: string; dateTexte: string; titre: string; texte: string; lien: string; photo: string };
 export type Horaire = { jour: string; heures: string; note?: string };
 export type Tarif = { libelle: string; montant: string; detail: string; lien?: string; periode?: string };
 
@@ -52,6 +52,18 @@ function dateLisible(iso: string, avecAnnee = false): string {
 
 const oui = (v: string) => !/^(non|no|0|false|faux)$/i.test(v.trim());
 const lienSur = (v: string) => (/^https?:\/\//i.test(v) ? v : '');
+
+/**
+ * Lien de photo collé dans le Sheet → adresse d'image affichable.
+ * Un lien de partage Google Drive (« Tous les utilisateurs disposant du lien ») devient une miniature ;
+ * tout autre lien https est gardé tel quel.
+ */
+export function lienPhoto(v: string): string {
+	const t = v.trim();
+	const drive = t.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=)([\w-]+)/);
+	if (drive) return `https://drive.google.com/thumbnail?id=${drive[1]}&sz=w400`;
+	return lienSur(t);
+}
 
 async function lireOuSecours(nom: NomFeuille): Promise<Ligne[] | null> {
 	if (!sheetsConfigure(nom)) return null;
@@ -101,7 +113,8 @@ export async function chargerActualites(): Promise<Actualite[] | null> {
 				dateTexte: dateLisible(date, true),
 				titre: l.titre,
 				texte: l.texte ?? '',
-				lien: lienSur(l.lien ?? '')
+				lien: lienSur(l.lien ?? ''),
+				photo: lienPhoto(l.photo ?? '')
 			};
 		})
 		// Actualités passées masquées ; la plus proche en haut, la plus lointaine en bas, celles sans date à la fin.

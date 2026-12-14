@@ -117,7 +117,7 @@
 				<h2>Actualités</h2>
 				<div class="liste-sorties">
 					{#each data.actualites as a, i (i)}
-						<article class="sortie">
+						<article class="sortie" class:avec-photo={a.photo}>
 							<div class="sortie-date">
 								{#if a.dateTexte}<span class="sortie-jour date-actu">{a.dateTexte}</span>{/if}
 							</div>
@@ -126,6 +126,9 @@
 								{#if a.texte}<p class="texte-libre">{a.texte}</p>{/if}
 								{#if a.lien}<a class="lien-fleche" href={a.lien}>En savoir plus</a>{/if}
 							</div>
+							{#if a.photo}
+								<img class="miniature" src={a.photo} alt="" loading="lazy" referrerpolicy="no-referrer" />
+							{/if}
 						</article>
 					{/each}
 				</div>
