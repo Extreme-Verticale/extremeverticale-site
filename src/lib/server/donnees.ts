@@ -91,6 +91,7 @@ export async function chargerSorties(): Promise<Sortie[] | null> {
 export async function chargerActualites(): Promise<Actualite[] | null> {
 	const lignes = await lireOuSecours('actualites');
 	if (!lignes) return null;
+	const jour = aujourdhui();
 	return lignes
 		.filter((l) => l.titre && oui(l.publie ?? 'oui'))
 		.map((l) => {
@@ -103,7 +104,9 @@ export async function chargerActualites(): Promise<Actualite[] | null> {
 				lien: lienSur(l.lien ?? '')
 			};
 		})
-		.sort((a, b) => b.date.localeCompare(a.date))
+		// Actualités passées masquées ; la plus proche en haut, la plus lointaine en bas, celles sans date à la fin.
+		.filter((a) => !a.date || a.date >= jour)
+		.sort((a, b) => (!a.date ? 1 : 0) - (!b.date ? 1 : 0) || a.date.localeCompare(b.date))
 		.slice(0, 6);
 }
 

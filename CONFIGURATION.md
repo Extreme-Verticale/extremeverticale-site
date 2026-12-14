@@ -11,7 +11,7 @@ Vous pouvez aussi répartir les onglets dans plusieurs classeurs : voir l'étape
 | Onglet | Colonnes (ligne 1) | Remarques |
 |---|---|---|
 | `Sorties` | Date, Heure, Activité, Lieu, Niveau, Places, Encadrant, Description, Lien | Seules les sorties à venir s'affichent (12 au maximum). Date au format `20/12/2026` ou `2026-12-20`. « Lien » peut pointer vers un formulaire d'inscription. |
-| `Actualites` | Date, Titre, Texte, Lien, Publié | « Publié » = `Non` pour cacher une ligne (brouillon). Les 6 plus récentes s'affichent. |
+| `Actualites` | Date, Titre, Texte, Lien, Publié | « Publié » = `Non` pour cacher une ligne (brouillon). Les 6 prochaines s'affichent, de la plus proche (en haut) à la plus lointaine ; les dates passées sont masquées, les lignes sans date viennent à la fin. |
 | `Horaires` | Jour, Début, Fin, Remarque | Une ligne par créneau. |
 | `Tarifs` | Libellé, Montant, Détail, Début, Fin, Lien | « Montant » en chiffres : le site ajoute « € ». « Début » et « Fin » : dates de l'adhésion au format `01/09/2026`, affichées sous le tarif (« Du 1er septembre 2026 au 31 août 2027 »).<br>« Lien » : adresse de la page d'adhésion **HelloAsso**. Le bouton « Adhérer sur HelloAsso » utilise le premier lien renseigné. Un autre lien sur une autre ligne ajoute un lien « Adhérer à ce tarif ». Sans lien, le bouton renvoie vers l'ancien formulaire. |
 | `Formulaire` | Date, Nom, E-mail, Téléphone, Sujet, Message | Laissez seulement la ligne d'en-têtes : le site ajoute une ligne par message. |
