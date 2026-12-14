@@ -447,7 +447,8 @@ footer .petit {
 }
 .sortie {
 	display: grid;
-	grid-template-columns: 11rem 1fr;
+	grid-template-columns: 11rem minmax(0, 1fr);
+	align-items: start;
 	gap: 1.25rem;
 	background: #fff;
 	border-radius: var(--rayon);
@@ -469,6 +470,10 @@ footer .petit {
 }
 .date-actu {
 	display: block;
+}
+.sortie-corps {
+	min-width: 0;
+	overflow-wrap: anywhere;
 }
 .sortie-corps h3 {
 	margin-bottom: 0.35em;

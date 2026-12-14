@@ -85,7 +85,7 @@
 				<p class="intro">Aucune sortie programmée pour le moment. Revenez bientôt !</p>
 			{:else}
 				<div class="liste-sorties">
-					{#each data.sorties as s (s.date + s.heure + s.lieu)}
+					{#each data.sorties as s, i (i)}
 						<article class="sortie">
 							<div class="sortie-date">
 								<span class="sortie-jour">{s.dateTexte}</span>
@@ -101,7 +101,7 @@
 									{#if s.places}<span>Places : {s.places}</span>{/if}
 									{#if s.encadrant}<span>Encadrant : {s.encadrant}</span>{/if}
 								</p>
-								{#if s.description}<p>{s.description}</p>{/if}
+								{#if s.description}<p class="texte-libre">{s.description}</p>{/if}
 								{#if s.lien}<a class="lien-fleche" href={s.lien}>S’inscrire</a>{/if}
 							</div>
 						</article>
