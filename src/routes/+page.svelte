@@ -150,10 +150,6 @@
 			<p class="intro">{adhesion.intro}</p>
 			<ol class="etapes">
 				<li>
-					<h3>Certificat médical</h3>
-					{#each adhesion.certificat as t (t)}<p>{t}</p>{/each}
-				</li>
-				<li>
 					<h3>Paiement</h3>
 					<ul class="tarifs">
 						{#each data.tarifs as t (t.libelle)}
@@ -182,13 +178,6 @@
 						<p>Formulaire à remplir en ligne.</p>
 						<a class="bouton plein" href={club.formulaire}>Remplir le formulaire</a>
 					{/if}
-				</li>
-				<li>
-					<h3>Lettre d’information</h3>
-					<p>
-						Demandez à rejoindre la <a href={club.listeDiffusion}>liste de diffusion</a> pour recevoir les
-						informations du club par mail (environ 1 par mois).
-					</p>
 				</li>
 			</ol>
 		</div>
