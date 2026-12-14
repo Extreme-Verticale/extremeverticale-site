@@ -14,7 +14,7 @@
 
     const liens = [
         ["#sorties", "Sorties"],
-        ["#actualites", "Actualités"],
+        [club.facebook, "Facebook"],
         ["#adherer", "Adhérer"],
         ["#salle", "Horaires"],
         ...(afficherCharte ? [["#charte", "Charte"]] : []),
@@ -60,7 +60,11 @@
         </button>
         <nav id="menu" class:ouvert={menuOuvert}>
             {#each liens as [href, label] (href)}
-                <a {href} onclick={() => (menuOuvert = false)}>{label}</a>
+                {#if href.startsWith("http")}
+                    <a {href} target="_blank" rel="noopener noreferrer" onclick={() => (menuOuvert = false)}>{label}</a>
+                {:else}
+                    <a {href} onclick={() => (menuOuvert = false)}>{label}</a>
+                {/if}
             {/each}
         </nav>
     </div>
