@@ -248,7 +248,7 @@ li {
 }
 .adhesion-grille {
 	display: grid;
-	grid-template-columns: 1.4fr 1fr;
+	grid-template-columns: 1fr;
 	gap: 2rem;
 	align-items: start;
 	margin-top: 1.5rem;
@@ -257,24 +257,158 @@ li {
 	color: var(--marine);
 	margin-top: 0;
 }
-.acces {
-	display: grid;
-	grid-template-columns: 1fr;
-	gap: 0.75rem;
-	margin-bottom: 1.75rem;
+/* « L'adhésion vous ouvre » : une rangée par discipline, 3 cases par rangée */
+.rangee-titre {
+	margin: 1.25rem 0 0.6rem;
+	color: var(--ciel-texte);
+	font-size: 0.85rem;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
 }
-.acces-bloc {
+.activites {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 1rem;
+}
+.activite {
 	background: #fff;
 	border-radius: var(--rayon);
-	padding: 1rem 1.2rem;
-	border-left: 4px solid var(--ciel);
+	padding: 1.2rem 1.3rem;
+	border-top: 5px solid var(--ciel);
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+	overflow: hidden;
 }
-.acces-bloc h4 {
+.activite {
+	position: relative;
+	cursor: zoom-in;
+	transition: transform 0.15s, box-shadow 0.15s;
+}
+.activite:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 6px 18px rgba(4, 74, 128, 0.15);
+}
+/* Le bouton du titre couvre toute la case : on peut cliquer n'importe où. */
+.activite-ouvrir {
+	all: unset;
+	cursor: zoom-in;
+}
+.activite-ouvrir::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+}
+.activite-ouvrir:focus-visible::after {
+	outline: 3px solid var(--ciel-texte);
+	outline-offset: -3px;
+	border-radius: var(--rayon);
+}
+
+/* Case agrandie */
+.zoom {
+	width: 70vw;
+	height: 70vh;
+	max-width: none;
+	max-height: none;
+	padding: 0;
+	border: 0;
+	border-radius: var(--rayon);
+	background: #fff;
+	overflow: hidden;
+}
+.zoom::backdrop {
+	background: rgba(13, 27, 42, 0.75);
+}
+.zoom[open] {
+	animation: zoom-entree 0.2s ease-out;
+}
+@keyframes zoom-entree {
+	from {
+		opacity: 0;
+		transform: scale(0.92);
+	}
+}
+.zoom-contenu {
+	position: relative;
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+}
+.zoom-photo {
+	flex: 1;
+	min-height: 0;
+	width: 100%;
+	object-fit: contain;
+	background: var(--encre);
+}
+.zoom-texte {
+	padding: 1.25rem 1.6rem 1.5rem;
+}
+.zoom-contenu:not(:has(.zoom-photo)) .zoom-texte {
+	margin: auto 0;
+	padding: 2rem 3rem;
+	font-size: 1.25rem;
+}
+.zoom-texte h4 {
 	margin: 0 0 0.4rem;
-	color: var(--ciel-texte);
+	color: var(--marine);
+	font-size: 1.4rem;
 }
-.acces-bloc ul {
+.zoom-texte p {
 	margin: 0;
+	color: var(--doux);
+}
+.zoom-fermer {
+	position: absolute;
+	top: 0.6rem;
+	right: 0.6rem;
+	width: 2.4rem;
+	height: 2.4rem;
+	border: 0;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.9);
+	color: var(--encre);
+	font-size: 1.6rem;
+	line-height: 1;
+	cursor: pointer;
+}
+@media (max-width: 760px) {
+	.zoom {
+		width: 92vw;
+		height: 80vh;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.zoom[open] {
+		animation: none;
+	}
+	.activite,
+	.activite:hover {
+		transition: none;
+		transform: none;
+	}
+}
+.activite-photo {
+	display: block;
+	width: calc(100% + 2.6rem);
+	height: 10rem;
+	margin: -1.2rem -1.3rem 0.9rem;
+	object-fit: cover;
+	object-position: center 35%;
+}
+.activite h5 {
+	margin: 0 0 0.35rem;
+	color: var(--marine);
+	font-size: 1.1rem;
+}
+.activite p {
+	margin: 0;
+	color: var(--doux);
+	font-size: 0.97rem;
+}
+@media (max-width: 760px) {
+	.activites {
+		grid-template-columns: 1fr;
+	}
 }
 .coches {
 	list-style: none;
@@ -290,11 +424,6 @@ li {
 	left: 0;
 	color: var(--ciel-texte);
 	font-weight: 700;
-}
-@media (max-width: 760px) {
-	.adhesion-grille {
-		grid-template-columns: 1fr;
-	}
 }
 .periode {
 	display: block;

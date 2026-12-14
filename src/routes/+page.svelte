@@ -12,6 +12,15 @@
 
     const annee = new Date().getFullYear();
     let menuOuvert = $state(false);
+
+    // Agrandissement d'une case de « L'adhésion vous ouvre » (70 % de l'écran).
+    type CaseActivite = (typeof adhesion.activites)[number]["cases"][number];
+    let fenetre: HTMLDialogElement | undefined = $state();
+    let caseOuverte: CaseActivite | null = $state(null);
+    function ouvrirCase(c: CaseActivite) {
+        caseOuverte = c;
+        fenetre?.showModal();
+    }
     let envoiEnCours = $state(false);
 
     const liens = [
@@ -257,16 +266,71 @@
             <div class="adhesion-grille">
                 <div class="adhesion-contenu">
                     <h3>L’adhésion vous ouvre</h3>
-                    <div class="acces">
-                        {#each adhesion.acces as a (a.titre)}
-                            <div class="acces-bloc">
-                                <h4>{a.titre}</h4>
-                                <ul>
-                                    {#each a.points as p (p)}<li>{p}</li>{/each}
-                                </ul>
+                    {#each adhesion.activites as rangee (rangee.discipline)}
+                        <h4 class="rangee-titre">{rangee.discipline}</h4>
+                        <div class="activites">
+                            {#each rangee.cases as a (a.titre)}
+                                <article class="activite">
+                                    {#if "image" in a}
+                                        <img
+                                            class="activite-photo"
+                                            src={a.image}
+                                            alt={a.imageAlt}
+                                            style:object-position={"imagePosition" in a
+                                                ? a.imagePosition
+                                                : undefined}
+                                            loading="lazy"
+                                        />
+                                    {/if}
+                                    <h5>
+                                        <button
+                                            type="button"
+                                            class="activite-ouvrir"
+                                            aria-haspopup="dialog"
+                                            onclick={() => ouvrirCase(a)}
+                                        >
+                                            {a.titre}
+                                        </button>
+                                    </h5>
+                                    <p>{a.texte}</p>
+                                </article>
+                            {/each}
+                        </div>
+                    {/each}
+                    <dialog
+                        class="zoom"
+                        bind:this={fenetre}
+                        aria-labelledby="zoom-titre"
+                        onclose={() => (caseOuverte = null)}
+                        onclick={(e) => {
+                            // Clic sur le fond sombre : on ferme.
+                            if (e.target === fenetre) fenetre?.close();
+                        }}
+                    >
+                        {#if caseOuverte}
+                            <div class="zoom-contenu">
+                                {#if "image" in caseOuverte}
+                                    <img
+                                        class="zoom-photo"
+                                        src={caseOuverte.image}
+                                        alt={caseOuverte.imageAlt}
+                                    />
+                                {/if}
+                                <div class="zoom-texte">
+                                    <h4 id="zoom-titre">{caseOuverte.titre}</h4>
+                                    <p>{caseOuverte.texte}</p>
+                                </div>
+                                <button
+                                    type="button"
+                                    class="zoom-fermer"
+                                    aria-label="Fermer"
+                                    onclick={() => fenetre?.close()}
+                                >
+                                    ×
+                                </button>
                             </div>
-                        {/each}
-                    </div>
+                        {/if}
+                    </dialog>
                 </div>
                 <div class="carte bloc-adhesion">
                     <h3>Tarif et paiement</h3>

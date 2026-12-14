@@ -17,18 +17,55 @@ export const club = {
 
 export const adhesion = {
 	accroche: 'Une seule adhésion, deux activités : escalade et canyon.',
-	acces: [
+	// « L'adhésion vous ouvre » : une rangée par discipline, trois cases par rangée.
+	activites: [
 		{
-			titre: 'Escalade',
-			points: ['Escalade en salle', 'Sorties en extérieur']
+			discipline: 'Escalade',
+			cases: [
+				{
+					titre: 'Escalade en salle',
+					texte: 'Trois créneaux par semaine au gymnase Gaston Richardson, à Saint-Pierre.',
+					image: '/activites/escalade-salle.jpg',
+					imageAlt:
+						'Photo en noir et blanc : deux grimpeurs vérifient leur matériel devant le mur d’escalade du gymnase.',
+					imagePosition: '50% 30%'
+				},
+				{
+					titre: 'Sorties en extérieur',
+					texte: 'Grimper sur les falaises de l’île avec les encadrants du club.',
+					image: '/activites/escalade-exterieur.jpg',
+					imageAlt:
+						'Deux grimpeurs sur une falaise, assurés par deux membres du club au pied de la voie.'
+				},
+				{
+					titre: 'Formation escalade',
+					texte: 'Apprendre à être autonome en escalade, en salle comme en falaise, en toute sécurité.'
+				}
+			]
 		},
 		{
-			titre: 'Canyon',
-			points: ['Sorties canyon sur toute l’île', 'Entraînement en salle aux techniques de canyon']
-		},
-		{
-			titre: 'Formation',
-			points: ['Apprendre à être autonome dans votre pratique, en toute sécurité, en canyon et en escalade']
+			discipline: 'Canyon',
+			cases: [
+				{
+					titre: 'Sorties canyon',
+					texte: 'Des sorties régulières dans les canyons de toute l’île.',
+					image: '/activites/sorties-canyon.jpg',
+					imageAlt:
+						'Un canyonneur casqué descend en rappel le long d’une paroi, au-dessus d’une cascade.',
+					imagePosition: '55% 50%'
+				},
+				{
+					titre: 'Entraînement canyon en salle',
+					texte: 'Travailler les techniques de corde du canyon en salle, en toute sécurité.'
+				},
+				{
+					titre: 'Formation canyon',
+					texte: 'Apprendre à être autonome en canyon : manœuvres de corde, rappels et sécurité.',
+					image: '/activites/formation-canyon.jpg',
+					imageAlt:
+						'Un groupe du club en formation canyon : des membres installent les cordes en haut d’une paroi, d’autres attendent au pied.'
+				}
+			]
 		}
 	],
 	inclus: [
