@@ -125,7 +125,12 @@
                             aria-hidden="true"
                             focusable="false"
                         >
-                            <rect width="28" height="20" rx="5" fill="#FF0000" />
+                            <rect
+                                width="28"
+                                height="20"
+                                rx="5"
+                                fill="#FF0000"
+                            />
                             <path fill="#fff" d="M11 5.5v9l8-4.5z" />
                         </svg>YouTube
                     </a>
@@ -250,65 +255,67 @@
             <h2>Adhérer au club</h2>
             <p class="intro">{adhesion.accroche}</p>
             <div class="adhesion-grille">
-            <div class="adhesion-contenu">
-                <h3>L’adhésion vous ouvre</h3>
-                <div class="acces">
-                    {#each adhesion.acces as a (a.titre)}
-                        <div class="acces-bloc">
-                            <h4>{a.titre}</h4>
-                            <ul>
-                                {#each a.points as p (p)}<li>{p}</li>{/each}
-                            </ul>
-                        </div>
-                    {/each}
+                <div class="adhesion-contenu">
+                    <h3>L’adhésion vous ouvre</h3>
+                    <div class="acces">
+                        {#each adhesion.acces as a (a.titre)}
+                            <div class="acces-bloc">
+                                <h4>{a.titre}</h4>
+                                <ul>
+                                    {#each a.points as p (p)}<li>{p}</li>{/each}
+                                </ul>
+                            </div>
+                        {/each}
+                    </div>
+                    <h3>Compris dans l’adhésion</h3>
+                    <ul class="coches">
+                        {#each adhesion.inclus as t (t)}<li>{t}</li>{/each}
+                    </ul>
+                    <p class="petit">{adhesion.nonInclus}</p>
                 </div>
-                <h3>Compris dans l’adhésion</h3>
-                <ul class="coches">
-                    {#each adhesion.inclus as t (t)}<li>{t}</li>{/each}
-                </ul>
-                <p class="petit">{adhesion.nonInclus}</p>
-            </div>
-            <div class="carte bloc-adhesion">
-                <h3>Tarif et paiement</h3>
-                <ul class="tarifs">
-                    {#each data.tarifs as t (t.libelle)}
-                        <li>
-                            <strong>{t.libelle}</strong>{#if t.montant}&nbsp;: {enEuros(
-                                    t.montant,
-                                )}{/if}
-                            {#if t.detail}<span class="petit">
-                                    ({t.detail})
-                                </span>{/if}
-                            {#if t.periode}<span class="periode">
-                                    {t.periode}
-                                </span>{/if}
-                            {#if t.lien && t.lien !== data.lienAdhesion}
-                                <a class="lien-fleche" href={t.lien}>
-                                    Adhérer à ce tarif
-                                </a>
-                            {/if}
-                        </li>
-                    {/each}
-                </ul>
-                <p>
-                    {data.lienAdhesion
-                        ? adhesion.reglementEnLigne
-                        : adhesion.reglement}
-                </p>
-                <p class="petit">Où va cet argent ?</p>
-                <ul class="petit">
-                    {#each adhesion.repartition as t (t)}<li>{t}</li>{/each}
-                </ul>
-                {#if data.lienAdhesion}
-                    <a class="bouton plein" href={data.lienAdhesion}>
-                        Adhérer sur HelloAsso
-                    </a>
-                {:else}
-                    <a class="bouton plein" href={club.formulaire}>
-                        Remplir le formulaire d’inscription
-                    </a>
-                {/if}
-            </div>
+                <div class="carte bloc-adhesion">
+                    <h3>Tarif et paiement</h3>
+                    <ul class="tarifs">
+                        {#each data.tarifs as t (t.libelle)}
+                            <li>
+                                <strong>
+                                    {t.libelle}
+                                </strong>{#if t.montant}&nbsp;: {enEuros(
+                                        t.montant,
+                                    )}{/if}
+                                {#if t.detail}<span class="petit">
+                                        ({t.detail})
+                                    </span>{/if}
+                                {#if t.periode}<span class="periode">
+                                        {t.periode}
+                                    </span>{/if}
+                                {#if t.lien && t.lien !== data.lienAdhesion}
+                                    <a class="lien-fleche" href={t.lien}>
+                                        Adhérer à ce tarif
+                                    </a>
+                                {/if}
+                            </li>
+                        {/each}
+                    </ul>
+                    <p>
+                        {data.lienAdhesion
+                            ? adhesion.reglementEnLigne
+                            : adhesion.reglement}
+                    </p>
+                    <p class="petit">Où va cet argent ?</p>
+                    <ul class="petit">
+                        {#each adhesion.repartition as t (t)}<li>{t}</li>{/each}
+                    </ul>
+                    {#if data.lienAdhesion}
+                        <a class="bouton plein" href={data.lienAdhesion}>
+                            Adhérer au club
+                        </a>
+                    {:else}
+                        <a class="bouton plein" href={club.formulaire}>
+                            Remplir le formulaire d’inscription
+                        </a>
+                    {/if}
+                </div>
             </div>
         </div>
     </section>
@@ -359,7 +366,11 @@
         </section>
     {/if}
 
-    <section id="contact" class="section" class:alt={afficherCharte ? avecActus : !avecActus}>
+    <section
+        id="contact"
+        class="section"
+        class:alt={afficherCharte ? avecActus : !avecActus}
+    >
         <div class="conteneur etroit">
             <h2>Nous écrire</h2>
             {#if form && "envoye" in form && form.envoye}
