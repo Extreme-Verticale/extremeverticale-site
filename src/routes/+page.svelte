@@ -195,7 +195,7 @@
 	</section>
 
 	<section id="salle" class="section">
-		<div class="conteneur deux-col">
+		<div class="conteneur deux-col salle-grille">
 			<div>
 				<h2>Salle et horaires</h2>
 				<address>
@@ -203,19 +203,16 @@
 				</address>
 				<p><a href="mailto:{club.email}">{club.email}</a></p>
 			</div>
-			<div>
-				<table class="horaires">
-					<tbody>
-						{#each data.horaires as h (h.jour + h.heures)}
-							<tr>
-								<th scope="row">{h.jour}</th>
-								<td>{h.heures}{#if h.note}<small>{h.note}</small>{/if}</td>
-							</tr>
-						{/each}
-					</tbody>
-				</table>
-				<p class="petit">{salle.remarque}</p>
-			</div>
+			<figure class="creneaux">
+				<img
+					src="/creneaux.webp"
+					width="2000"
+					height="1240"
+					loading="lazy"
+					alt="Organisation des créneaux. Lundi : 18h30–19h30 escalade adultes, passeport jaune ; 19h30–21h30 escalade adultes, tous niveaux. Mardi : 18h00–19h00 escalade enfants ; 19h00–21h30 escalade adultes, tous niveaux et familles. Jeudi : 18h30–21h30 escalade adultes, passeport jaune. Les sessions de CIP (formation canyon en salle) sont organisées ponctuellement en fonction de la disponibilité des encadrants."
+				/>
+				<figcaption class="petit">{salle.remarque}</figcaption>
+			</figure>
 		</div>
 	</section>
 

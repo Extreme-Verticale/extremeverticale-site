@@ -278,6 +278,24 @@ li {
 	gap: 2.5rem;
 	align-items: start;
 }
+.salle-grille {
+	grid-template-columns: 1fr 2fr;
+	align-items: center;
+}
+.creneaux {
+	margin: 0;
+}
+.creneaux img {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: 12px;
+	box-shadow: 0 6px 24px rgba(4, 74, 128, 0.12);
+}
+.creneaux figcaption {
+	margin-top: 0.6rem;
+	text-align: center;
+}
 address {
 	font-style: normal;
 	display: flex;
