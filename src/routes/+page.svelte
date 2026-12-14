@@ -115,13 +115,17 @@
 		<section id="actualites" class="section alt">
 			<div class="conteneur">
 				<h2>Actualités</h2>
-				<div class="grille">
-					{#each data.actualites as a (a.date + a.titre)}
-						<article class="carte">
-							{#if a.dateTexte}<p class="petit date-actu">{a.dateTexte}</p>{/if}
-							<h3>{a.titre}</h3>
-							{#if a.texte}<p class="texte-libre">{a.texte}</p>{/if}
-							{#if a.lien}<a class="lien-fleche" href={a.lien}>En savoir plus</a>{/if}
+				<div class="liste-sorties">
+					{#each data.actualites as a, i (i)}
+						<article class="sortie">
+							<div class="sortie-date">
+								{#if a.dateTexte}<span class="sortie-jour date-actu">{a.dateTexte}</span>{/if}
+							</div>
+							<div class="sortie-corps">
+								<h3>{a.titre}</h3>
+								{#if a.texte}<p class="texte-libre">{a.texte}</p>{/if}
+								{#if a.lien}<a class="lien-fleche" href={a.lien}>En savoir plus</a>{/if}
+							</div>
 						</article>
 					{/each}
 				</div>
