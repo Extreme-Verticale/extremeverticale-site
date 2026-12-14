@@ -133,7 +133,7 @@ nav a:hover {
 		radial-gradient(circle at 85% 30%, var(--fond-alt) 0, transparent 55%),
 		linear-gradient(180deg, #fff 0%, var(--fond) 100%);
 	color: var(--encre);
-	padding: clamp(4rem, 12vw, 8rem) 0 clamp(4rem, 10vw, 7rem);
+	padding: clamp(4rem, 12vw, 8rem) 0 clamp(2rem, 4vw, 3rem);
 }
 .surtitre {
 	text-transform: uppercase;
@@ -195,6 +195,10 @@ nav a:hover {
 /* Sections */
 .section {
 	padding: clamp(3.5rem, 8vw, 6rem) 0;
+}
+/* Moins d'espace entre l'accueil et « Prochaines sorties » */
+#sorties {
+	padding-top: clamp(1.5rem, 3vw, 2.5rem);
 }
 .section.alt {
 	background: var(--fond-alt);
