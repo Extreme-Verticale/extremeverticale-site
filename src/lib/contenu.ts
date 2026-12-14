@@ -15,27 +15,28 @@ export const club = {
 		'https://docs.google.com/spreadsheets/d/13lcFM1pEL4sGwC1N7V3AQNG4yFQXUnJ1GOw--SKUYvk/htmlview#gid=779314838'
 };
 
-export const activites = [
-	{
-		titre: 'Escalade',
-		points: ['Voie en salle (permanence de 3 créneaux horaires par semaine)', 'Sorties en extérieur'],
-		lien: { texte: 'Suivre sur Facebook', url: club.facebook }
-	},
-	{
-		titre: 'Canyonisme',
-		points: ['Sorties régulières sur toute l’île', 'Entraînement en salle (1 créneau par semaine sur inscription)'],
-		lien: { texte: 'Aller au tableau des sorties', url: club.tableauSorties }
-	},
-	{
-		titre: 'Formation',
-		points: [
-			'Apprenez à être autonome dans votre pratique en toute sécurité',
-			'Transmettez vos compétences pour faire vivre le club'
-		]
-	}
-];
-
 export const adhesion = {
+	accroche: 'Une seule adhésion, deux activités : escalade et canyon.',
+	acces: [
+		{
+			titre: 'Escalade',
+			points: ['Escalade en salle', 'Sorties en extérieur']
+		},
+		{
+			titre: 'Canyon',
+			points: ['Sorties canyon sur toute l’île', 'Entraînement en salle aux techniques de canyon']
+		},
+		{
+			titre: 'Formation',
+			points: ['Apprendre à être autonome dans votre pratique, en toute sécurité, en canyon et en escalade']
+		}
+	],
+	inclus: [
+		'Les sorties canyon et escalade avec le club sont comprises dans le prix de l’adhésion.',
+		'Le club fournit le matériel nécessaire à la pratique de l’escalade et du canyon.'
+	],
+	nonInclus:
+		'Sauf la combinaison pour le canyon (location possible pour 10 €) et les chaussons pour l’escalade.',
 	intro:
 		'L’adhésion compte pour 1 an du 1er septembre au 31 août. Possibilité de faire une séance d’essai de septembre à novembre.',
 	certificat: [

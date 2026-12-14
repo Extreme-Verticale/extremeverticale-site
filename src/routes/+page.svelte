@@ -1,12 +1,14 @@
 <script lang="ts">
     import { enhance } from "$app/forms";
-    import { club, activites, adhesion, salle, charte } from "#lib/contenu.ts";
+    import { club, adhesion, salle, charte } from "#lib/contenu.ts";
     import type { PageProps } from "./$types";
 
     let { data, form }: PageProps = $props();
 
     // Section Charte gardée en réserve : passer à true pour la remettre sur le site (menu compris).
     const afficherCharte = false;
+    // Alternance des fonds : la section Actualités (fond clair) est facultative.
+    const avecActus = $derived(!!data.actualites?.length);
 
     const annee = new Date().getFullYear();
     let menuOuvert = $state(false);
@@ -243,30 +245,31 @@
         <span id="actualites"></span>
     {/if}
 
-    <section id="activites" class="section">
-        <div class="conteneur">
-            <h2>Activités</h2>
-            <div class="grille">
-                {#each activites as a (a.titre)}
-                    <article class="carte">
-                        <h3>{a.titre}</h3>
-                        <ul>
-                            {#each a.points as p (p)}<li>{p}</li>{/each}
-                        </ul>
-                        {#if a.lien}<a class="lien-fleche" href={a.lien.url}>
-                                {a.lien.texte}
-                            </a>{/if}
-                    </article>
-                {/each}
-            </div>
-        </div>
-    </section>
-
-    <section id="adherer" class="section alt">
+    <section id="adherer" class="section" class:alt={!avecActus}>
         <div class="conteneur">
             <h2>Adhérer au club</h2>
+            <p class="intro">{adhesion.accroche}</p>
+            <div class="adhesion-grille">
+            <div class="adhesion-contenu">
+                <h3>L’adhésion vous ouvre</h3>
+                <div class="acces">
+                    {#each adhesion.acces as a (a.titre)}
+                        <div class="acces-bloc">
+                            <h4>{a.titre}</h4>
+                            <ul>
+                                {#each a.points as p (p)}<li>{p}</li>{/each}
+                            </ul>
+                        </div>
+                    {/each}
+                </div>
+                <h3>Compris dans l’adhésion</h3>
+                <ul class="coches">
+                    {#each adhesion.inclus as t (t)}<li>{t}</li>{/each}
+                </ul>
+                <p class="petit">{adhesion.nonInclus}</p>
+            </div>
             <div class="carte bloc-adhesion">
-                <h3>Tarifs et paiement</h3>
+                <h3>Tarif et paiement</h3>
                 <ul class="tarifs">
                     {#each data.tarifs as t (t.libelle)}
                         <li>
@@ -306,10 +309,11 @@
                     </a>
                 {/if}
             </div>
+            </div>
         </div>
     </section>
 
-    <section id="salle" class="section">
+    <section id="salle" class="section" class:alt={avecActus}>
         <div class="conteneur deux-col salle-grille">
             <div>
                 <h2>Salle et horaires</h2>
@@ -332,7 +336,7 @@
     </section>
 
     {#if afficherCharte}
-        <section id="charte" class="section alt">
+        <section id="charte" class="section" class:alt={!avecActus}>
             <div class="conteneur etroit">
                 <h2>Charte</h2>
                 {#each charte.intro as t (t)}<p class="intro">{t}</p>{/each}
@@ -355,7 +359,7 @@
         </section>
     {/if}
 
-    <section id="contact" class="section" class:alt={!afficherCharte}>
+    <section id="contact" class="section" class:alt={afficherCharte ? avecActus : !avecActus}>
         <div class="conteneur etroit">
             <h2>Nous écrire</h2>
             {#if form && "envoye" in form && form.envoye}

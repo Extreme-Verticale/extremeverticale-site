@@ -246,8 +246,55 @@ li {
 .carte h3 {
 	color: var(--marine);
 }
-.bloc-adhesion {
-	max-width: 46rem;
+.adhesion-grille {
+	display: grid;
+	grid-template-columns: 1.4fr 1fr;
+	gap: 2rem;
+	align-items: start;
+	margin-top: 1.5rem;
+}
+.adhesion-contenu h3 {
+	color: var(--marine);
+	margin-top: 0;
+}
+.acces {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	gap: 1rem;
+	margin-bottom: 1.75rem;
+}
+.acces-bloc {
+	background: #fff;
+	border-radius: var(--rayon);
+	padding: 1rem 1.2rem;
+	border-left: 4px solid var(--ciel);
+}
+.acces-bloc h4 {
+	margin: 0 0 0.4rem;
+	color: var(--ciel-texte);
+}
+.acces-bloc ul {
+	margin: 0;
+}
+.coches {
+	list-style: none;
+	padding: 0;
+}
+.coches li {
+	position: relative;
+	padding-left: 1.6rem;
+}
+.coches li::before {
+	content: '✓';
+	position: absolute;
+	left: 0;
+	color: var(--ciel-texte);
+	font-weight: 700;
+}
+@media (max-width: 760px) {
+	.adhesion-grille {
+		grid-template-columns: 1fr;
+	}
 }
 .periode {
 	display: block;
