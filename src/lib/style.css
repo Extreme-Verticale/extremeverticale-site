@@ -236,6 +236,12 @@ li {
 .bloc-adhesion {
 	max-width: 46rem;
 }
+.periode {
+	display: block;
+	color: var(--ciel-texte);
+	font-weight: 600;
+	margin-top: 0.15rem;
+}
 .bloc-adhesion .bouton {
 	align-self: flex-start;
 	margin-top: 1rem;

@@ -151,7 +151,6 @@
 	<section id="adherer" class="section alt">
 		<div class="conteneur">
 			<h2>Adhérer au club</h2>
-			<p class="intro">{adhesion.intro}</p>
 			<div class="carte bloc-adhesion">
 				<h3>Tarifs et paiement</h3>
 				<ul class="tarifs">
@@ -159,6 +158,7 @@
 						<li>
 							<strong>{t.libelle}</strong>{#if t.montant}&nbsp;: {enEuros(t.montant)}{/if}
 							{#if t.detail}<span class="petit"> ({t.detail})</span>{/if}
+							{#if t.periode}<span class="periode">{t.periode}</span>{/if}
 							{#if t.lien && t.lien !== data.lienAdhesion}
 								<a class="lien-fleche" href={t.lien}>Adhérer à ce tarif</a>
 							{/if}

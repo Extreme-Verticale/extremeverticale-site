@@ -17,7 +17,7 @@ export type Sortie = {
 };
 export type Actualite = { date: string; dateTexte: string; titre: string; texte: string; lien: string };
 export type Horaire = { jour: string; heures: string; note?: string };
-export type Tarif = { libelle: string; montant: string; detail: string; lien?: string };
+export type Tarif = { libelle: string; montant: string; detail: string; lien?: string; periode?: string };
 
 const FUSEAU = 'Indian/Reunion';
 
@@ -121,6 +121,30 @@ export async function chargerHoraires(): Promise<{ horaires: Horaire[]; depuisSh
 		: { horaires: salleSecours.horaires, depuisSheets: false };
 }
 
+/** « 1er septembre 2026 », « 31 août 2027 » (texte d'origine si ce n'est pas une date reconnue). */
+function dateCourte(texte: string): string {
+	const iso = lireDate(texte);
+	if (!iso) return texte.trim();
+	const [a, m, j] = iso.split('-').map(Number);
+	const mois = new Intl.DateTimeFormat('fr-FR', { month: 'long', timeZone: 'UTC' }).format(
+		new Date(Date.UTC(a, m - 1, j))
+	);
+	return `${j === 1 ? '1er' : j} ${mois} ${a}`;
+}
+
+/** Période d'adhésion affichée sous un tarif, d'après les colonnes « Début » et « Fin ». */
+function periode(debut: string, fin: string): string {
+	const d = debut.trim() ? dateCourte(debut) : '';
+	const f = fin.trim() ? dateCourte(fin) : '';
+	if (d && f) return `Du ${d} au ${f}`;
+	if (d) return `À partir du ${d}`;
+	if (f) return `Jusqu’au ${f}`;
+	return '';
+}
+
+/** Valeur de la première colonne dont l'en-tête contient « mot » (« Début », « Date de début »…). */
+const colonne = (l: Ligne, mot: string) => Object.entries(l).find(([cle]) => cle.includes(mot))?.[1] ?? '';
+
 export async function chargerTarifs(): Promise<{
 	tarifs: Tarif[];
 	depuisSheets: boolean;
@@ -133,7 +157,8 @@ export async function chargerTarifs(): Promise<{
 			libelle: l.libelle,
 			montant: l.montant ?? '',
 			detail: l.detail ?? '',
-			lien: lienSur(l.lien ?? '')
+			lien: lienSur(l.lien ?? ''),
+			periode: periode(colonne(l, 'debut'), colonne(l, 'fin'))
 		}));
 	// Lien d'adhésion en ligne (HelloAsso) : le premier lien renseigné dans la feuille Tarifs.
 	const lienAdhesion = tarifs.find((t) => t.lien)?.lien ?? '';

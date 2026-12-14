@@ -13,7 +13,7 @@ Vous pouvez aussi répartir les onglets dans plusieurs classeurs : voir l'étape
 | `Sorties` | Date, Heure, Activité, Lieu, Niveau, Places, Encadrant, Description, Lien | Seules les sorties à venir s'affichent (12 au maximum). Date au format `20/12/2026` ou `2026-12-20`. « Lien » peut pointer vers un formulaire d'inscription. |
 | `Actualites` | Date, Titre, Texte, Lien, Publié | « Publié » = `Non` pour cacher une ligne (brouillon). Les 6 plus récentes s'affichent. |
 | `Horaires` | Jour, Début, Fin, Remarque | Une ligne par créneau. |
-| `Tarifs` | Libellé, Montant, Détail, Lien | « Lien » : adresse de la page d'adhésion **HelloAsso**. Le bouton « Adhérer sur HelloAsso » utilise le premier lien renseigné. Un autre lien sur une autre ligne ajoute un lien « Adhérer à ce tarif ». Sans lien, le bouton renvoie vers l'ancien formulaire. |
+| `Tarifs` | Libellé, Montant, Détail, Début, Fin, Lien | « Montant » en chiffres : le site ajoute « € ». « Début » et « Fin » : dates de l'adhésion au format `01/09/2026`, affichées sous le tarif (« Du 1er septembre 2026 au 31 août 2027 »).<br>« Lien » : adresse de la page d'adhésion **HelloAsso**. Le bouton « Adhérer sur HelloAsso » utilise le premier lien renseigné. Un autre lien sur une autre ligne ajoute un lien « Adhérer à ce tarif ». Sans lien, le bouton renvoie vers l'ancien formulaire. |
 | `Formulaire` | Date, Nom, E-mail, Téléphone, Sujet, Message | Laissez seulement la ligne d'en-têtes : le site ajoute une ligne par message. |
 
 Des modèles prêts à importer se trouvent dans le dossier `modeles-google-sheets/`. Pour chacun : *Fichier → Importer → Importer* le fichier CSV, puis choisissez *Insérer de nouvelles feuilles*. Renommez ensuite l'onglet si besoin.
