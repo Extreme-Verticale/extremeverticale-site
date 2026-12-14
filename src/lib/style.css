@@ -233,6 +233,13 @@ li {
 .carte h3 {
 	color: var(--marine);
 }
+.bloc-adhesion {
+	max-width: 46rem;
+}
+.bloc-adhesion .bouton {
+	align-self: flex-start;
+	margin-top: 1rem;
+}
 .lien-fleche {
 	margin-top: auto;
 	font-weight: 600;

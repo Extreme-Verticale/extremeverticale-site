@@ -22,6 +22,10 @@
 		(form && 'valeurs' in form ? (form.valeurs as Record<string, string>)[champ] : '') ?? '';
 	const erreur = (champ: string) =>
 		form && 'erreurs' in form ? (form.erreurs as Record<string, string>)[champ] : undefined;
+
+	// Montant saisi dans la feuille Tarifs : « 220 » devient « 220 € » (rien n'est ajouté s'il y a déjà € ou « euro »).
+	const enEuros = (montant: string) =>
+		/\d/.test(montant) && !/€|euro/i.test(montant) ? `${montant.trim()} €` : montant;
 </script>
 
 <svelte:head>
@@ -148,38 +152,30 @@
 		<div class="conteneur">
 			<h2>Adhérer au club</h2>
 			<p class="intro">{adhesion.intro}</p>
-			<ol class="etapes">
-				<li>
-					<h3>Paiement</h3>
-					<ul class="tarifs">
-						{#each data.tarifs as t (t.libelle)}
-							<li>
-								<strong>{t.libelle}</strong>{#if t.montant}&nbsp;: {t.montant}{/if}
-								{#if t.detail}<span class="petit"> ({t.detail})</span>{/if}
-								{#if t.lien && t.lien !== data.lienAdhesion}
-									<a class="lien-fleche" href={t.lien}>Adhérer à ce tarif</a>
-								{/if}
-							</li>
-						{/each}
-					</ul>
-					<p>{data.lienAdhesion ? adhesion.reglementEnLigne : adhesion.reglement}</p>
-					<p class="petit">Où va cet argent ?</p>
-					<ul class="petit">
-						{#each adhesion.repartition as t (t)}<li>{t}</li>{/each}
-					</ul>
-				</li>
-				<li>
-					{#if data.lienAdhesion}
-						<h3>Adhésion en ligne</h3>
-						<p>Inscription et paiement sécurisé sur HelloAsso.</p>
-						<a class="bouton plein" href={data.lienAdhesion}>Adhérer sur HelloAsso</a>
-					{:else}
-						<h3>Formulaire d’inscription</h3>
-						<p>Formulaire à remplir en ligne.</p>
-						<a class="bouton plein" href={club.formulaire}>Remplir le formulaire</a>
-					{/if}
-				</li>
-			</ol>
+			<div class="carte bloc-adhesion">
+				<h3>Tarifs et paiement</h3>
+				<ul class="tarifs">
+					{#each data.tarifs as t (t.libelle)}
+						<li>
+							<strong>{t.libelle}</strong>{#if t.montant}&nbsp;: {enEuros(t.montant)}{/if}
+							{#if t.detail}<span class="petit"> ({t.detail})</span>{/if}
+							{#if t.lien && t.lien !== data.lienAdhesion}
+								<a class="lien-fleche" href={t.lien}>Adhérer à ce tarif</a>
+							{/if}
+						</li>
+					{/each}
+				</ul>
+				<p>{data.lienAdhesion ? adhesion.reglementEnLigne : adhesion.reglement}</p>
+				<p class="petit">Où va cet argent ?</p>
+				<ul class="petit">
+					{#each adhesion.repartition as t (t)}<li>{t}</li>{/each}
+				</ul>
+				{#if data.lienAdhesion}
+					<a class="bouton plein" href={data.lienAdhesion}>Adhérer sur HelloAsso</a>
+				{:else}
+					<a class="bouton plein" href={club.formulaire}>Remplir le formulaire d’inscription</a>
+				{/if}
+			</div>
 		</div>
 	</section>
 
