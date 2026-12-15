@@ -297,46 +297,6 @@
                             </svg>
                         {/if}
                     </a>
-                    {#if themeNoel}
-                        <!-- Père Noël en descente de canyon, encordé sous le bouton (décoration saisonnière) -->
-                        <svg class="pere-noel" viewBox="0 40 60 130" aria-hidden="true">
-                            <!-- corde : brin tendu jusqu'au descendeur, puis brin de freinage qui pend -->
-                            <line x1="30" y1="0" x2="30" y2="112" stroke="#e9b949" stroke-width="2" />
-                            <path d="M30 116 C29 130 22 136 23 166" fill="none" stroke="#e9b949" stroke-width="2" />
-                            <!-- kit-bag de canyon dans le dos -->
-                            <rect x="37" y="96" width="10" height="19" rx="4" fill="#f08a24" />
-                            <rect x="37" y="101" width="10" height="2.5" fill="#1d1d1f" />
-                            <!-- combinaison néoprène rouge -->
-                            <rect x="20" y="93" width="20" height="23" rx="8" fill="#d62839" />
-                            <rect x="28.9" y="93" width="2.2" height="23" fill="#fff" />
-                            <!-- bras : main haute sur la corde, main basse sur le brin de freinage -->
-                            <path d="M37 96 L41 80 L32 66" fill="none" stroke="#d62839" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
-                            <path d="M22 97 L17 112 L23 128" fill="none" stroke="#d62839" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
-                            <circle cx="23.5" cy="129" r="2.7" fill="#fff" />
-                            <!-- baudrier et descendeur en huit -->
-                            <rect x="20" y="108" width="20" height="4" fill="#1d1d1f" />
-                            <circle cx="30" cy="110" r="3.6" fill="none" stroke="#c9ced6" stroke-width="2" />
-                            <circle cx="30" cy="116" r="2.4" fill="none" stroke="#c9ced6" stroke-width="2" />
-                            <!-- tête, barbe et casque rouge à bordure blanche et pompon -->
-                            <circle cx="30" cy="84" r="6" fill="#f3c9a5" />
-                            <path d="M23 84 C23 95 37 95 37 84 C35 88 25 88 23 84 Z" fill="#fff" />
-                            <circle cx="28" cy="83" r="0.9" fill="#3a2a20" />
-                            <circle cx="32.5" cy="83" r="0.9" fill="#3a2a20" />
-                            <path d="M22.5 81 C22.5 71 37.5 71 37.5 81 Z" fill="#d62839" />
-                            <rect x="21.5" y="79.5" width="17" height="3" rx="1.5" fill="#fff" />
-                            <circle cx="30" cy="72" r="2.6" fill="#fff" />
-                            <circle cx="30.8" cy="65" r="2.7" fill="#fff" />
-                            <!-- jambes : pieds en appui, chaussons de canyon -->
-                            <path d="M25 115 L16 122 L13 131" fill="none" stroke="#d62839" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
-                            <path d="M35 115 L29 126 L27 136" fill="none" stroke="#d62839" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
-                            <path d="M10 132 L16 133" stroke="#1d1d1f" stroke-width="5" stroke-linecap="round" />
-                            <path d="M24 137 L30 138" stroke="#1d1d1f" stroke-width="5" stroke-linecap="round" />
-                            <!-- gouttes d'eau -->
-                            <path d="M45 124 c-1.6 2.6 -1.6 4 0 4.4 c1.6 -0.4 1.6 -1.8 0 -4.4 Z" fill="#9fd3f5" />
-                            <path d="M50 134 c-1.3 2.1 -1.3 3.3 0 3.6 c1.3 -0.3 1.3 -1.5 0 -3.6 Z" fill="#9fd3f5" />
-                            <path d="M8 142 c-1.3 2.1 -1.3 3.3 0 3.6 c1.3 -0.3 1.3 -1.5 0 -3.6 Z" fill="#9fd3f5" />
-                        </svg>
-                    {/if}
                 </div>
                 <div class="barre-reseaux hero-reseaux">
                     <a

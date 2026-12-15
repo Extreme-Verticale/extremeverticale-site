@@ -107,7 +107,7 @@ p {
 	height: 38px;
 	width: auto;
 }
-/* Noël : bonnet posé sur le logo, Père Noël en rappel sous le bouton de l'accueil */
+/* Noël : bonnet posé sur le logo, houx et ruban sur le bouton de l'accueil */
 .marque-logo {
 	position: relative;
 	display: inline-flex;
@@ -141,35 +141,6 @@ p {
 	transform: rotate(18deg);
 	filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
 	pointer-events: none;
-}
-.pere-noel {
-	position: absolute;
-	top: calc(100% - 2px);
-	left: calc(var(--largeur-bouton-hero, 11.5rem) / 2 - 42px);
-	width: 84px;
-	height: 182px;
-	transform-origin: 42px 0;
-	animation: rappel 3.2s ease-in-out infinite alternate;
-	filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.4));
-	pointer-events: none;
-}
-@media (max-width: 760px) {
-	.hero-actions:has(.pere-noel) + .hero-reseaux {
-		margin-top: 11.5rem;
-	}
-}
-@keyframes rappel {
-	from {
-		transform: rotate(-4deg) translateY(-6px);
-	}
-	to {
-		transform: rotate(4deg) translateY(4px);
-	}
-}
-@media (prefers-reduced-motion: reduce) {
-	.pere-noel {
-		animation: none;
-	}
 }
 .marque:hover {
 	text-decoration: none;
