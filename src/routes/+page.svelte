@@ -15,7 +15,11 @@
     // si la feuille Tarifs n'a pas de lien, repli sur la section Adhésion.
     const lienAdherer = $derived(
         data.lienAdhesion
-            ? { href: data.lienAdhesion, target: "_blank", rel: "noopener noreferrer" }
+            ? {
+                  href: data.lienAdhesion,
+                  target: "_blank",
+                  rel: "noopener noreferrer",
+              }
             : { href: "#adherer" },
     );
 
@@ -53,7 +57,7 @@
     <title>{club.nom} — Escalade et canyon à Saint-Pierre de la Réunion</title>
     <meta
         name="description"
-        content="Club d’escalade et de canyonisme affilié à la FFME. Salle au gymnase Gaston Richardson, Saint-Pierre, la Réunion."
+        content="Club d’escalade et de canyon affilié à la FFME. Salle au gymnase Gaston Richardson, Saint-Pierre, la Réunion."
     />
 </svelte:head>
 
@@ -97,25 +101,14 @@
         focusable="false"
     >
         <defs>
-            <linearGradient
-                id="insta-degrade-{id}"
-                x1="0"
-                y1="1"
-                x2="1"
-                y2="0"
-            >
+            <linearGradient id="insta-degrade-{id}" x1="0" y1="1" x2="1" y2="0">
                 <stop offset="0" stop-color="#FEDA75" />
                 <stop offset="0.3" stop-color="#FA7E1E" />
                 <stop offset="0.6" stop-color="#D62976" />
                 <stop offset="1" stop-color="#4F5BD5" />
             </linearGradient>
         </defs>
-        <rect
-            width="24"
-            height="24"
-            rx="6"
-            fill="url(#insta-degrade-{id})"
-        />
+        <rect width="24" height="24" rx="6" fill="url(#insta-degrade-{id})" />
         <rect
             x="5"
             y="5"
@@ -161,22 +154,28 @@
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Facebook"
-                    title="Facebook">{@render iconeFacebook(20)}</a
+                    title="Facebook"
                 >
+                    {@render iconeFacebook(20)}
+                </a>
                 <a
                     href={club.youtube}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="YouTube"
-                    title="YouTube">{@render iconeYoutube(17)}</a
+                    title="YouTube"
                 >
+                    {@render iconeYoutube(17)}
+                </a>
                 <a
                     href={club.instagram}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Instagram"
-                    title="Instagram">{@render iconeInstagram(20, "barre")}</a
+                    title="Instagram"
                 >
+                    {@render iconeInstagram(20, "barre")}
+                </a>
             </div>
             <button
                 class="burger"
@@ -210,9 +209,9 @@
                     </a>
                 </p>
                 <h1 class="hero-titre">
-                    <span class="hero-titre-texte"
-                        >Escalade<br /><span>&amp; canyoning</span></span
-                    >
+                    <span class="hero-titre-texte">
+                        Escalade<br /><span>&amp; canyoning</span>
+                    </span>
                     <svg
                         class="carte-reunion"
                         viewBox="-2 -2 66 61"
@@ -230,7 +229,7 @@
                     </svg>
                 </h1>
                 <p class="chapeau">
-                    Débutants ou confirmés, venez partager la passion de la
+                    Débutants ou confirmés, venez partager votre passion pour la
                     verticalité, en salle à Saint-Pierre et en extérieur sur
                     toute l’île de la Réunion.
                 </p>
@@ -245,23 +244,28 @@
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label="Facebook"
-                        title="Facebook">{@render iconeFacebook(28)}</a
+                        title="Facebook"
                     >
+                        {@render iconeFacebook(28)}
+                    </a>
                     <a
                         href={club.youtube}
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label="YouTube"
-                        title="YouTube">{@render iconeYoutube(24)}</a
+                        title="YouTube"
                     >
+                        {@render iconeYoutube(24)}
+                    </a>
                     <a
                         href={club.instagram}
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label="Instagram"
                         title="Instagram"
-                        >{@render iconeInstagram(28, "hero")}</a
                     >
+                        {@render iconeInstagram(28, "hero")}
+                    </a>
                 </div>
             </div>
         </div>
@@ -271,7 +275,9 @@
         <div class="conteneur">
             <div class="entete-section">
                 <h2>Activités</h2>
-                <a class="bouton plein bouton-adherer" {...lienAdherer}>Adhérer au club</a>
+                <a class="bouton plein bouton-adherer" {...lienAdherer}>
+                    Adhérer au club
+                </a>
             </div>
             <div class="adhesion-contenu">
                 {#each adhesion.activites as rangee (rangee.discipline)}
@@ -312,7 +318,9 @@
             <div class="conteneur">
                 <div class="entete-section">
                     <h2>Actualités</h2>
-                    <a class="bouton plein bouton-adherer" {...lienAdherer}>Adhérer au club</a>
+                    <a class="bouton plein bouton-adherer" {...lienAdherer}>
+                        Adhérer au club
+                    </a>
                 </div>
                 <div class="liste-sorties">
                     {#each data.actualites as a, i (i)}
@@ -399,7 +407,9 @@
         <div class="conteneur">
             <div class="entete-section">
                 <h2>Lieu et horaires</h2>
-                <a class="bouton plein bouton-adherer" {...lienAdherer}>Adhérer au club</a>
+                <a class="bouton plein bouton-adherer" {...lienAdherer}>
+                    Adhérer au club
+                </a>
             </div>
             <div class="salle-grille">
                 <div class="salle-infos">
@@ -436,7 +446,9 @@
             <div class="conteneur etroit">
                 <div class="entete-section">
                     <h2>Charte</h2>
-                    <a class="bouton plein bouton-adherer" {...lienAdherer}>Adhérer au club</a>
+                    <a class="bouton plein bouton-adherer" {...lienAdherer}>
+                        Adhérer au club
+                    </a>
                 </div>
                 {#each charte.intro as t (t)}<p class="intro">{t}</p>{/each}
                 {#each charte.regles as r, i (r.titre)}
