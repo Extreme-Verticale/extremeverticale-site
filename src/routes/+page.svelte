@@ -28,7 +28,7 @@
         ["#activites", "Activités"],
         ["#actualites", "Actualités"],
         ["#adherer", "Adhésion"],
-        ["#salle", "Infos pratiques"],
+        ["#salle", "Lieu et horaires"],
         ...(afficherCharte ? [["#charte", "Charte"]] : []),
         ["#contact", "Contact"],
     ];
@@ -405,7 +405,7 @@
     <section id="salle" class="section" class:alt={avecActus}>
         <div class="conteneur">
             <div class="entete-section">
-                <h2>Informations pratiques</h2>
+                <h2>Lieu et horaires</h2>
                 <a class="bouton plein" href="#adherer">Adhérer au club</a>
             </div>
             <div class="salle-grille">
