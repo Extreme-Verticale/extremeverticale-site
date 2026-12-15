@@ -393,7 +393,6 @@ li {
 	border-radius: var(--rayon);
 	overflow: hidden;
 	background: var(--marine-fonce);
-	cursor: zoom-in;
 	isolation: isolate;
 }
 /* Dégradé sombre en bas pour que le texte blanc reste lisible sur toutes les photos. */
@@ -481,22 +480,6 @@ li {
 		padding-top: 0.45rem;
 	}
 }
-/* Le bouton du titre couvre toute la case : on peut cliquer n'importe où. */
-.activite-ouvrir {
-	all: unset;
-	cursor: zoom-in;
-}
-.activite-ouvrir::after {
-	content: '';
-	position: absolute;
-	inset: 0;
-	z-index: 3;
-}
-.activite-ouvrir:focus-visible::after {
-	outline: 3px solid var(--ciel);
-	outline-offset: -3px;
-	border-radius: var(--rayon);
-}
 @media (max-width: 900px) {
 	.activites {
 		grid-template-columns: repeat(2, 1fr);
@@ -511,84 +494,7 @@ li {
 	}
 }
 
-/* Case agrandie */
-.zoom {
-	width: 70vw;
-	height: 70vh;
-	max-width: none;
-	max-height: none;
-	padding: 0;
-	border: 0;
-	border-radius: var(--rayon);
-	background: #fff;
-	overflow: hidden;
-}
-.zoom::backdrop {
-	background: rgba(13, 27, 42, 0.75);
-}
-.zoom[open] {
-	animation: zoom-entree 0.2s ease-out;
-}
-@keyframes zoom-entree {
-	from {
-		opacity: 0;
-		transform: scale(0.92);
-	}
-}
-.zoom-contenu {
-	position: relative;
-	height: 100%;
-	display: flex;
-	flex-direction: column;
-}
-.zoom-photo {
-	flex: 1;
-	min-height: 0;
-	width: 100%;
-	object-fit: contain;
-	background: var(--encre);
-}
-.zoom-texte {
-	padding: 1.25rem 1.6rem 1.5rem;
-}
-.zoom-contenu:not(:has(.zoom-photo)) .zoom-texte {
-	margin: auto 0;
-	padding: 2rem 3rem;
-	font-size: 1.25rem;
-}
-.zoom-texte h4 {
-	margin: 0 0 0.4rem;
-	color: var(--marine);
-	font-size: 1.4rem;
-}
-.zoom-texte p {
-	margin: 0;
-	color: var(--doux);
-}
-.zoom-fermer {
-	position: absolute;
-	top: 0.6rem;
-	right: 0.6rem;
-	width: 2.4rem;
-	height: 2.4rem;
-	border: 0;
-	border-radius: 999px;
-	background: rgba(255, 255, 255, 0.9);
-	color: var(--encre);
-	font-size: 1.6rem;
-	line-height: 1;
-	cursor: pointer;
-}
-@media (max-width: 760px) {
-	.zoom {
-		width: 92vw;
-		height: 80vh;
-	}
-}
 @media (prefers-reduced-motion: reduce) {
-	.zoom[open] {
-		animation: none;
-	}
 	.activite-photo,
 	.activite-texte,
 	.activite::before {

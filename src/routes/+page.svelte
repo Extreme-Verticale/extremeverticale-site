@@ -14,14 +14,6 @@
     const annee = new Date().getFullYear();
     let menuOuvert = $state(false);
 
-    // Agrandissement d'une case de « L'adhésion vous ouvre » (70 % de l'écran).
-    type CaseActivite = (typeof adhesion.activites)[number]["cases"][number];
-    let fenetre: HTMLDialogElement | undefined = $state();
-    let caseOuverte: CaseActivite | null = $state(null);
-    function ouvrirCase(c: CaseActivite) {
-        caseOuverte = c;
-        fenetre?.showModal();
-    }
     let envoiEnCours = $state(false);
 
     const liens = [
@@ -228,14 +220,14 @@
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label="Facebook"
-                            title="Facebook">{@render iconeFacebook(24)}</a
+                            title="Facebook">{@render iconeFacebook(28)}</a
                         >
                         <a
                             href={club.youtube}
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label="YouTube"
-                            title="YouTube">{@render iconeYoutube(20)}</a
+                            title="YouTube">{@render iconeYoutube(24)}</a
                         >
                         <a
                             href={club.instagram}
@@ -243,7 +235,7 @@
                             rel="noopener noreferrer"
                             aria-label="Instagram"
                             title="Instagram"
-                            >{@render iconeInstagram(24, "hero")}</a
+                            >{@render iconeInstagram(28, "hero")}</a
                         >
                     </div>
                 </div>
@@ -285,16 +277,7 @@
                                     />
                                 {/if}
                                 <div class="activite-legende">
-                                    <h5>
-                                        <button
-                                            type="button"
-                                            class="activite-ouvrir"
-                                            aria-haspopup="dialog"
-                                            onclick={() => ouvrirCase(a)}
-                                        >
-                                            {a.titre}
-                                        </button>
-                                    </h5>
+                                    <h5>{a.titre}</h5>
                                     <div class="activite-texte">
                                         <p>{a.texte}</p>
                                     </div>
@@ -303,42 +286,6 @@
                         {/each}
                     </div>
                 {/each}
-                <dialog
-                    class="zoom"
-                    bind:this={fenetre}
-                    aria-labelledby="zoom-titre"
-                    onclose={() => (caseOuverte = null)}
-                    onclick={(e) => {
-                        // Clic sur le fond sombre : on ferme.
-                        if (e.target === fenetre) fenetre?.close();
-                    }}
-                >
-                    {#if caseOuverte}
-                        <div class="zoom-contenu">
-                            {#if "image" in caseOuverte && caseOuverte.image}
-                                <Photo
-                                    class="zoom-photo"
-                                    nom={caseOuverte.image}
-                                    alt={caseOuverte.imageAlt ?? ""}
-                                    sizes="(max-width: 760px) 92vw, 70vw"
-                                    loading="eager"
-                                />
-                            {/if}
-                            <div class="zoom-texte">
-                                <h4 id="zoom-titre">{caseOuverte.titre}</h4>
-                                <p>{caseOuverte.texte}</p>
-                            </div>
-                            <button
-                                type="button"
-                                class="zoom-fermer"
-                                aria-label="Fermer"
-                                onclick={() => fenetre?.close()}
-                            >
-                                ×
-                            </button>
-                        </div>
-                    {/if}
-                </dialog>
             </div>
         </div>
     </section>
