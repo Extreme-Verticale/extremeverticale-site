@@ -208,18 +208,18 @@ nav a:hover {
 	box-sizing: border-box;
 	width: var(--largeur-bouton-hero);
 	justify-content: center;
-	/* Bleu ciel de l'image fournie, texte blanc */
-	background: rgba(109, 154, 213, 0.5);
+	/* Blanc légèrement transparent, texte noir */
+	background: rgba(255, 255, 255, 0.85);
 	border-color: transparent;
 	backdrop-filter: blur(8px);
 	-webkit-backdrop-filter: blur(8px);
-	color: #fff;
+	color: #1d1d1f;
 	box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
 }
 .hero .hero-actions .bouton-adherer:hover {
-	background: rgba(91, 136, 196, 0.85);
+	background: rgba(255, 255, 255, 0.97);
 	border-color: transparent;
-	color: #fff;
+	color: #1d1d1f;
 }
 /* Icônes des réseaux calées en bas de la photo, sur une pastille blanche translucide */
 .hero .hero-reseaux {
