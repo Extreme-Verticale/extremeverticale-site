@@ -139,7 +139,7 @@ export const tarifsSecours = [
 
 // Horaires de secours, affichés tant que la feuille Google « Horaires » n'est pas branchée.
 export const salle = {
-	adresse: ['Gymnase Gaston Richardson', 'Route Départementale 29', '97410 Saint-Pierre'],
+	adresse: ['Gymnase Gaston Richardson', 'Route Départementale 29', '97410 Saint-Pierre', 'La Réunion'],
 	horaires: [
 		{ jour: 'Lundi', heures: '18h30 – 21h30' },
 		{ jour: 'Mardi', heures: '18h30 – 21h30', note: 'à partir d’octobre : début à 19h30' },

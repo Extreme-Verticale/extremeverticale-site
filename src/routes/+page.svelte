@@ -50,10 +50,10 @@
 </script>
 
 <svelte:head>
-    <title>{club.nom} — Escalade et canyonisme à Saint-Pierre</title>
+    <title>{club.nom} — Escalade et canyon à Saint-Pierre</title>
     <meta
         name="description"
-        content="Club d’escalade et de canyonisme affilié à la FFME. Salle au gymnase Gaston Richardson, Saint-Pierre."
+        content="Club d’escalade et de canyonisme affilié à la FFME. Salle au gymnase Gaston Richardson, Saint-Pierre, la Réunion."
     />
 </svelte:head>
 
@@ -111,7 +111,7 @@
 
     <section id="reseaux" class="section alt reseaux">
         <div class="conteneur reseaux-in">
-            <h2>Suis-nous sur nos réseaux</h2>
+            <h2>Suis-nous sur les réseaux</h2>
             <div class="actions">
                 <a
                     class="bouton bouton-icone"
