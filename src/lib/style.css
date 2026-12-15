@@ -107,6 +107,70 @@ p {
 	height: 38px;
 	width: auto;
 }
+/* Noël : bonnet posé sur le logo, Père Noël en rappel sous le bouton de l'accueil */
+.marque-logo {
+	position: relative;
+	display: inline-flex;
+}
+.bonnet-noel {
+	position: absolute;
+	width: 26px;
+	height: auto;
+	top: -9px;
+	left: -9px;
+	transform: rotate(-18deg);
+	pointer-events: none;
+}
+.hero-actions {
+	position: relative;
+}
+.bouton-noel {
+	position: relative;
+	/* fin liseré rouge et vert façon ruban */
+	box-shadow:
+		0 0 0 2px #d62839,
+		0 0 0 4px #1f7a3d,
+		0 6px 22px rgba(0, 0, 0, 0.35) !important;
+}
+.houx {
+	position: absolute;
+	top: -15px;
+	right: -14px;
+	width: 46px;
+	height: auto;
+	transform: rotate(18deg);
+	filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+	pointer-events: none;
+}
+.pere-noel {
+	position: absolute;
+	top: calc(100% - 2px);
+	left: calc(var(--largeur-bouton-hero, 11.5rem) / 2 - 42px);
+	width: 84px;
+	height: 199px;
+	transform-origin: 42px 0;
+	animation: rappel 3.2s ease-in-out infinite alternate;
+	filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.4));
+	pointer-events: none;
+}
+@keyframes rappel {
+	from {
+		transform: rotate(-4deg) translateY(-6px);
+	}
+	to {
+		transform: rotate(4deg) translateY(4px);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.pere-noel {
+		animation: none;
+	}
+}
+@media (max-width: 760px) {
+	.hero-actions:has(.pere-noel) + .hero-reseaux {
+		margin-top: 12.5rem;
+	}
+}
 .marque:hover {
 	text-decoration: none;
 }
@@ -258,11 +322,20 @@ nav a:hover {
 .hero .carte-reunion {
 	color: rgba(255, 255, 255, 0.9);
 }
-.hero .carte-reunion circle {
+.hero .carte-reunion {
+	overflow: visible;
+}
+.hero .carte-reunion > circle {
 	stroke: #fff;
 	stroke-width: 0.9;
 }
-.hero .carte-reunion path {
+.hero .carte-reunion .bonnet-ile path,
+.hero .carte-reunion .bonnet-ile rect,
+.hero .carte-reunion .bonnet-ile circle {
+	stroke: none;
+	filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.4));
+}
+.hero .carte-reunion > path {
 	fill: rgba(255, 255, 255, 0.12);
 	stroke-width: 1.2;
 }
