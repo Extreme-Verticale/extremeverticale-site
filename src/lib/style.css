@@ -208,15 +208,17 @@ nav a:hover {
 	box-sizing: border-box;
 	width: var(--largeur-bouton-hero);
 	justify-content: center;
-	/* Vert foncé des arbres en haut à droite de la photo, texte blanc */
-	background: #3e6649;
-	border-color: #3e6649;
+	/* Bleu ciel de l'image fournie, texte blanc */
+	background: rgba(109, 154, 213, 0.7);
+	border-color: transparent;
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px);
 	color: #fff;
 	box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
 }
 .hero .hero-actions .bouton-adherer:hover {
-	background: #4b7a58;
-	border-color: #4b7a58;
+	background: rgba(91, 136, 196, 0.85);
+	border-color: transparent;
 	color: #fff;
 }
 /* Icônes des réseaux calées en bas de la photo, sur une pastille blanche translucide */
