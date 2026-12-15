@@ -489,11 +489,11 @@ li {
 /* « L'adhésion vous ouvre » : une rangée par discipline, 3 cases par rangée.
    Grandes photos, titre blanc en bas ; le texte apparaît au survol. */
 .rangee-titre {
-	margin: 2.25rem 0 0.9rem;
-	color: var(--doux);
-	font-size: 0.85rem;
-	text-transform: uppercase;
-	letter-spacing: 0.08em;
+	margin: 2.5rem 0 1rem;
+	color: var(--encre);
+	font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+	font-weight: 700;
+	letter-spacing: -0.01em;
 }
 .activites {
 	display: grid;
