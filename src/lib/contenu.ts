@@ -103,9 +103,9 @@ export const adhesion = {
 		}
 	],
 	inclus: [
-		'Toutes les activités escalade et canyon',
+		'Activités escalade et canyon',
 		'Accès aux créneaux de la salle en fonction de votre niveau et aux soirées organisées',
-		'Sorties régulières en escalade et en canyon',
+		'Sorties régulières en extérieur',
 		'Mise à disposition du matériel nécessaire aux activités, sauf les chaussons pour l’escalade et la combinaison pour le canyon (location possible pour 10 €)',
 		'Licence FFME'
 	],

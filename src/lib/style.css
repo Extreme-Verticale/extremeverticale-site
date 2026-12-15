@@ -290,6 +290,10 @@ nav a:hover {
 .hero h1 span {
 	color: rgba(255, 255, 255, 0.78);
 }
+/* « Club » un peu en retrait par rapport à « d’escalade » */
+.hero h1 .hero-club {
+	color: rgba(255, 255, 255, 0.88);
+}
 .hero .carte-reunion {
 	color: rgba(255, 255, 255, 0.9);
 }

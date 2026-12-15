@@ -239,7 +239,7 @@
                 </p>
                 <h1 class="hero-titre">
                     <span class="hero-titre-texte">
-                        Escalade<br /><span>&amp; canyoning</span>
+                        <span class="hero-club">Club</span>&nbsp;d’escalade<br /><span>&amp; canyoning</span>
                     </span>
                     <svg
                         class="carte-reunion"
