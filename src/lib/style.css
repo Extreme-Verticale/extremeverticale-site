@@ -682,6 +682,10 @@ li {
 .bloc-adhesion .periode {
 	font-size: 0.95em;
 }
+.bloc-adhesion .note-enfants {
+	font-size: 0.95em;
+	margin-top: -0.4rem;
+}
 .bloc-adhesion .coches li {
 	padding-left: 1.8rem;
 	margin-bottom: 0.5em;

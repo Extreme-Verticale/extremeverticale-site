@@ -11,6 +11,14 @@
     // Alternance des fonds : la section Actualités (fond clair) est facultative.
     const avecActus = $derived(!!data.actualites?.length);
 
+    // Boutons « Adhérer au club » : vers HelloAsso dans un nouvel onglet ;
+    // si la feuille Tarifs n'a pas de lien, repli sur la section Adhésion.
+    const lienAdherer = $derived(
+        data.lienAdhesion
+            ? { href: data.lienAdhesion, target: "_blank", rel: "noopener noreferrer" }
+            : { href: "#adherer" },
+    );
+
     const annee = new Date().getFullYear();
     let menuOuvert = $state(false);
 
@@ -220,7 +228,7 @@
                     toute l’île de la Réunion.
                 </p>
                 <div class="actions hero-actions">
-                    <a class="bouton plein bouton-adherer" href="#adherer">
+                    <a class="bouton plein bouton-adherer" {...lienAdherer}>
                         Adhérer au club
                     </a>
                 </div>
@@ -256,7 +264,7 @@
         <div class="conteneur">
             <div class="entete-section">
                 <h2>Activités</h2>
-                <a class="bouton plein bouton-adherer" href="#adherer">Adhérer au club</a>
+                <a class="bouton plein bouton-adherer" {...lienAdherer}>Adhérer au club</a>
             </div>
             <div class="adhesion-contenu">
                 {#each adhesion.activites as rangee (rangee.discipline)}
@@ -297,7 +305,7 @@
             <div class="conteneur">
                 <div class="entete-section">
                     <h2>Actualités</h2>
-                    <a class="bouton plein bouton-adherer" href="#adherer">Adhérer au club</a>
+                    <a class="bouton plein bouton-adherer" {...lienAdherer}>Adhérer au club</a>
                 </div>
                 <div class="liste-sorties">
                     {#each data.actualites as a, i (i)}
@@ -358,6 +366,7 @@
                             </li>
                         {/each}
                     </ul>
+                    <p class="note-enfants">{adhesion.enfants}</p>
                     {#if !data.lienAdhesion}
                         <p>{adhesion.reglement}</p>
                     {/if}
@@ -366,7 +375,7 @@
                         {#each adhesion.inclus as t (t)}<li>{t}</li>{/each}
                     </ul>
                     {#if data.lienAdhesion}
-                        <a class="bouton plein bouton-adherer" href={data.lienAdhesion}>
+                        <a class="bouton plein bouton-adherer" {...lienAdherer}>
                             Adhérer au club
                         </a>
                     {:else}
@@ -383,7 +392,7 @@
         <div class="conteneur">
             <div class="entete-section">
                 <h2>Lieu et horaires</h2>
-                <a class="bouton plein bouton-adherer" href="#adherer">Adhérer au club</a>
+                <a class="bouton plein bouton-adherer" {...lienAdherer}>Adhérer au club</a>
             </div>
             <div class="salle-grille">
                 <div class="salle-infos">
@@ -418,7 +427,7 @@
             <div class="conteneur etroit">
                 <div class="entete-section">
                     <h2>Charte</h2>
-                    <a class="bouton plein bouton-adherer" href="#adherer">Adhérer au club</a>
+                    <a class="bouton plein bouton-adherer" {...lienAdherer}>Adhérer au club</a>
                 </div>
                 {#each charte.intro as t (t)}<p class="intro">{t}</p>{/each}
                 {#each charte.regles as r, i (r.titre)}

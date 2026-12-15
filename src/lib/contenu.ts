@@ -113,6 +113,7 @@ export const adhesion = {
 		'Valable 3 ans.'
 	],
 	reglement: 'Règlement en une seule fois par virement uniquement.',
+	enfants: 'L’adhésion des enfants est réservée aux enfants des adhérents du club.',
 	repartition: [
 		'Assurance personnelle : forfait de base + part facultative',
 		'FFME : fonctionnement de la fédération au niveau national',
