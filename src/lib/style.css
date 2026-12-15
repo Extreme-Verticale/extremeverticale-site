@@ -209,7 +209,7 @@ nav a:hover {
 	width: var(--largeur-bouton-hero);
 	justify-content: center;
 	/* Blanc légèrement transparent, texte noir */
-	background: rgba(255, 255, 255, 0.85);
+	background: rgba(255, 255, 255, 0.7);
 	border-color: transparent;
 	backdrop-filter: blur(8px);
 	-webkit-backdrop-filter: blur(8px);
@@ -229,9 +229,10 @@ nav a:hover {
 	box-sizing: border-box;
 	width: var(--largeur-bouton-hero);
 	justify-content: center;
-	padding: 0.6rem 1.1rem;
+	gap: 1.4rem; /* un peu plus d'air entre les icônes */
+	padding: 0.6rem 1rem;
 	border-radius: 999px;
-	background: rgba(109, 154, 213, 0.5); /* même bleu ciel translucide que le bouton */
+	background: rgba(255, 255, 255, 0.5); /* blanc translucide */
 	box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
 	backdrop-filter: blur(8px);
 	-webkit-backdrop-filter: blur(8px);
