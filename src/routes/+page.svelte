@@ -57,24 +57,130 @@
     />
 </svelte:head>
 
+<!-- Icônes des réseaux, utilisées dans la barre du haut et dans « EV sur les réseaux ». -->
+{#snippet iconeFacebook(taille: number)}
+    <svg
+        viewBox="0 0 24 24"
+        width={taille}
+        height={taille}
+        aria-hidden="true"
+        focusable="false"
+    >
+        <path
+            fill="#1877F2"
+            d="M24 12.07C24 5.41 18.63 0 12 0S0 5.41 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"
+        />
+        <path
+            fill="#fff"
+            d="M16.67 15.56l.53-3.49h-3.33V9.81c0-.96.47-1.89 1.96-1.89h1.51V4.95s-1.37-.24-2.68-.24c-2.74 0-4.53 1.67-4.53 4.69v2.66H7.08v3.49h3.05V24a12.1 12.1 0 0 0 3.74 0v-8.44h2.8z"
+        />
+    </svg>
+{/snippet}
+{#snippet iconeYoutube(taille: number)}
+    <svg
+        viewBox="0 0 28 20"
+        width={taille * 1.33}
+        height={taille}
+        aria-hidden="true"
+        focusable="false"
+    >
+        <rect width="28" height="20" rx="5" fill="#FF0000" />
+        <path fill="#fff" d="M11 5.5v9l8-4.5z" />
+    </svg>
+{/snippet}
+{#snippet iconeInstagram(taille: number, id: string)}
+    <svg
+        viewBox="0 0 24 24"
+        width={taille}
+        height={taille}
+        aria-hidden="true"
+        focusable="false"
+    >
+        <defs>
+            <linearGradient
+                id="insta-degrade-{id}"
+                x1="0"
+                y1="1"
+                x2="1"
+                y2="0"
+            >
+                <stop offset="0" stop-color="#FEDA75" />
+                <stop offset="0.3" stop-color="#FA7E1E" />
+                <stop offset="0.6" stop-color="#D62976" />
+                <stop offset="1" stop-color="#4F5BD5" />
+            </linearGradient>
+        </defs>
+        <rect
+            width="24"
+            height="24"
+            rx="6"
+            fill="url(#insta-degrade-{id})"
+        />
+        <rect
+            x="5"
+            y="5"
+            width="14"
+            height="14"
+            rx="4"
+            fill="none"
+            stroke="#fff"
+            stroke-width="1.8"
+        />
+        <circle
+            cx="12"
+            cy="12"
+            r="3.2"
+            fill="none"
+            stroke="#fff"
+            stroke-width="1.8"
+        />
+        <circle cx="16.3" cy="7.7" r="1.1" fill="#fff" />
+    </svg>
+{/snippet}
+
 <header class="barre">
     <div class="conteneur barre-in">
         <a href="#haut" class="marque">
             <img src="/logo-ev.png" alt="" width="52" height="38" />{club.nom}
         </a>
-        <button
-            class="burger"
-            aria-expanded={menuOuvert}
-            aria-controls="menu"
-            onclick={() => (menuOuvert = !menuOuvert)}
-        >
-            Menu
-        </button>
-        <nav id="menu" class:ouvert={menuOuvert}>
-            {#each liens as [href, label] (href)}
-                <a {href} onclick={() => (menuOuvert = false)}>{label}</a>
-            {/each}
-        </nav>
+        <div class="barre-droite">
+            <nav id="menu" class:ouvert={menuOuvert}>
+                {#each liens as [href, label] (href)}
+                    <a {href} onclick={() => (menuOuvert = false)}>{label}</a>
+                {/each}
+            </nav>
+            <div class="barre-reseaux">
+                <a
+                    href={club.facebook}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Facebook"
+                    title="Facebook">{@render iconeFacebook(20)}</a
+                >
+                <a
+                    href={club.youtube}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="YouTube"
+                    title="YouTube">{@render iconeYoutube(17)}</a
+                >
+                <a
+                    href={club.instagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Instagram"
+                    title="Instagram">{@render iconeInstagram(20, "barre")}</a
+                >
+            </div>
+            <button
+                class="burger"
+                aria-expanded={menuOuvert}
+                aria-controls="menu"
+                onclick={() => (menuOuvert = !menuOuvert)}
+            >
+                Menu
+            </button>
+        </div>
     </div>
 </header>
 
@@ -113,9 +219,33 @@
                     toute l’île de la Réunion.
                 </p>
                 <div class="actions">
-                    <a class="bouton bouton plein" href="#adherer">
+                    <a class="bouton plein bouton-adherer" href="#adherer">
                         Adhérer au club
                     </a>
+                    <div class="barre-reseaux hero-reseaux">
+                        <a
+                            href={club.facebook}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="Facebook"
+                            title="Facebook">{@render iconeFacebook(24)}</a
+                        >
+                        <a
+                            href={club.youtube}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="YouTube"
+                            title="YouTube">{@render iconeYoutube(20)}</a
+                        >
+                        <a
+                            href={club.instagram}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="Instagram"
+                            title="Instagram"
+                            >{@render iconeInstagram(24, "hero")}</a
+                        >
+                    </div>
                 </div>
             </div>
             <img
@@ -128,113 +258,11 @@
         </div>
     </section>
 
-    <section id="reseaux" class="section alt reseaux">
-        <div class="conteneur reseaux-in">
-            <h2>EV sur les réseaux</h2>
-            <div class="actions">
-                <a
-                    class="bouton bouton-icone"
-                    href={club.facebook}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-                    <svg
-                        viewBox="0 0 24 24"
-                        width="18"
-                        height="18"
-                        aria-hidden="true"
-                        focusable="false"
-                    >
-                        <path
-                            fill="#1877F2"
-                            d="M24 12.07C24 5.41 18.63 0 12 0S0 5.41 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"
-                        />
-                        <path
-                            fill="#fff"
-                            d="M16.67 15.56l.53-3.49h-3.33V9.81c0-.96.47-1.89 1.96-1.89h1.51V4.95s-1.37-.24-2.68-.24c-2.74 0-4.53 1.67-4.53 4.69v2.66H7.08v3.49h3.05V24a12.1 12.1 0 0 0 3.74 0v-8.44h2.8z"
-                        />
-                    </svg>Facebook
-                </a>
-                <a
-                    class="bouton bouton-icone"
-                    href={club.youtube}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-                    <svg
-                        viewBox="0 0 28 20"
-                        width="24"
-                        height="18"
-                        aria-hidden="true"
-                        focusable="false"
-                    >
-                        <rect width="28" height="20" rx="5" fill="#FF0000" />
-                        <path fill="#fff" d="M11 5.5v9l8-4.5z" />
-                    </svg>YouTube
-                </a>
-                <a
-                    class="bouton bouton-icone"
-                    href={club.instagram}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-                    <svg
-                        viewBox="0 0 24 24"
-                        width="18"
-                        height="18"
-                        aria-hidden="true"
-                        focusable="false"
-                    >
-                        <defs>
-                            <linearGradient
-                                id="insta-degrade"
-                                x1="0"
-                                y1="1"
-                                x2="1"
-                                y2="0"
-                            >
-                                <stop offset="0" stop-color="#FEDA75" />
-                                <stop offset="0.3" stop-color="#FA7E1E" />
-                                <stop offset="0.6" stop-color="#D62976" />
-                                <stop offset="1" stop-color="#4F5BD5" />
-                            </linearGradient>
-                        </defs>
-                        <rect
-                            width="24"
-                            height="24"
-                            rx="6"
-                            fill="url(#insta-degrade)"
-                        />
-                        <rect
-                            x="5"
-                            y="5"
-                            width="14"
-                            height="14"
-                            rx="4"
-                            fill="none"
-                            stroke="#fff"
-                            stroke-width="1.8"
-                        />
-                        <circle
-                            cx="12"
-                            cy="12"
-                            r="3.2"
-                            fill="none"
-                            stroke="#fff"
-                            stroke-width="1.8"
-                        />
-                        <circle cx="16.3" cy="7.7" r="1.1" fill="#fff" />
-                    </svg>Instagram
-                </a>
-            </div>
-        </div>
-    </section>
-
     <section id="activites" class="section">
         <div class="conteneur">
             <div class="entete-section">
                 <h2>Activités</h2>
-                <a class="bouton plein" href="#adherer">Adhérer au club</a>
+                <a class="bouton plein bouton-adherer" href="#adherer">Adhérer au club</a>
             </div>
             <div class="adhesion-contenu">
                 {#each adhesion.activites as rangee (rangee.discipline)}
@@ -320,7 +348,7 @@
             <div class="conteneur">
                 <div class="entete-section">
                     <h2>Actualités</h2>
-                    <a class="bouton plein" href="#adherer">Adhérer au club</a>
+                    <a class="bouton plein bouton-adherer" href="#adherer">Adhérer au club</a>
                 </div>
                 <div class="liste-sorties">
                     {#each data.actualites as a, i (i)}
@@ -389,7 +417,7 @@
                         {#each adhesion.inclus as t (t)}<li>{t}</li>{/each}
                     </ul>
                     {#if data.lienAdhesion}
-                        <a class="bouton plein" href={data.lienAdhesion}>
+                        <a class="bouton plein bouton-adherer" href={data.lienAdhesion}>
                             Adhérer au club
                         </a>
                     {:else}
@@ -406,7 +434,7 @@
         <div class="conteneur">
             <div class="entete-section">
                 <h2>Lieu et horaires</h2>
-                <a class="bouton plein" href="#adherer">Adhérer au club</a>
+                <a class="bouton plein bouton-adherer" href="#adherer">Adhérer au club</a>
             </div>
             <div class="salle-grille">
                 <div class="salle-infos">
@@ -441,7 +469,7 @@
             <div class="conteneur etroit">
                 <div class="entete-section">
                     <h2>Charte</h2>
-                    <a class="bouton plein" href="#adherer">Adhérer au club</a>
+                    <a class="bouton plein bouton-adherer" href="#adherer">Adhérer au club</a>
                 </div>
                 {#each charte.intro as t (t)}<p class="intro">{t}</p>{/each}
                 {#each charte.regles as r, i (r.titre)}
@@ -464,9 +492,45 @@
     {/if}
 
     <section
+        id="reseaux"
+        class="section reseaux"
+        class:alt={afficherCharte ? avecActus : !avecActus}
+    >
+        <div class="conteneur reseaux-in">
+            <h2>EV sur les réseaux</h2>
+            <div class="actions">
+                <a
+                    class="bouton bouton-icone"
+                    href={club.facebook}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    {@render iconeFacebook(18)}Facebook
+                </a>
+                <a
+                    class="bouton bouton-icone"
+                    href={club.youtube}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    {@render iconeYoutube(18)}YouTube
+                </a>
+                <a
+                    class="bouton bouton-icone"
+                    href={club.instagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    {@render iconeInstagram(18, "section")}Instagram
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section
         id="contact"
         class="section"
-        class:alt={afficherCharte ? avecActus : !avecActus}
+        class:alt={afficherCharte ? !avecActus : avecActus}
     >
         <div class="conteneur etroit">
             <h2>Nous écrire</h2>

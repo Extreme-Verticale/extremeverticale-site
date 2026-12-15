@@ -85,7 +85,7 @@ export const adhesion = {
 				},
 				{
 					titre: 'Sorties canyon',
-					texte: 'Des sorties régulières dans les canyons de toute l’île.',
+					texte: 'Des sorties régulières dans les canyons de toute l’île de La Réunion.',
 					image: 'sorties-canyon',
 					imageAlt:
 						'Un canyonneur casqué descend en rappel le long d’une paroi, au-dessus d’une cascade.',
