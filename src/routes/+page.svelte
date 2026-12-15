@@ -50,7 +50,7 @@
 </script>
 
 <svelte:head>
-    <title>{club.nom} — Escalade et canyon à Saint-Pierre</title>
+    <title>{club.nom} — Escalade et canyon à Saint-Pierre de la Réunion</title>
     <meta
         name="description"
         content="Club d’escalade et de canyonisme affilié à la FFME. Salle au gymnase Gaston Richardson, Saint-Pierre, la Réunion."
@@ -87,7 +87,7 @@
                         {club.federation.nom}
                     </a>
                 </p>
-                <h1>Escalade<br /><span>&amp; canyonisme</span></h1>
+                <h1>Escalade<br /><span>&amp; canyoning</span></h1>
                 <p class="chapeau">
                     Débutants ou confirmés, venez partager la passion de la
                     verticalité, en salle à Saint-Pierre et en extérieur sur
@@ -213,7 +213,10 @@
 
     <section id="activites" class="section">
         <div class="conteneur">
-            <h2>Activités</h2>
+            <div class="entete-section">
+                <h2>Activités</h2>
+                <a class="bouton plein" href="#adherer">Adhérer au club</a>
+            </div>
             <div class="adhesion-contenu">
                 {#each adhesion.activites as rangee (rangee.discipline)}
                     <h4 class="rangee-titre">{rangee.discipline}</h4>
@@ -296,7 +299,10 @@
     {#if data.actualites && data.actualites.length}
         <section id="actualites" class="section alt">
             <div class="conteneur">
-                <h2>Actualités</h2>
+                <div class="entete-section">
+                    <h2>Actualités</h2>
+                    <a class="bouton plein" href="#adherer">Adhérer au club</a>
+                </div>
                 <div class="liste-sorties">
                     {#each data.actualites as a, i (i)}
                         <article class="sortie">
@@ -381,31 +387,46 @@
     </section>
 
     <section id="salle" class="section" class:alt={avecActus}>
-        <div class="conteneur deux-col salle-grille">
-            <div>
+        <div class="conteneur">
+            <div class="entete-section">
                 <h2>Informations pratiques</h2>
-                <address>
-                    {#each salle.adresse as l (l)}<span>{l}</span>{/each}
-                </address>
-                <p><a href="mailto:{club.email}">{club.email}</a></p>
+                <a class="bouton plein" href="#adherer">Adhérer au club</a>
             </div>
-            <figure class="creneaux">
-                <img
-                    src="/creneaux.webp"
-                    width="2000"
-                    height="1240"
-                    loading="lazy"
-                    alt="Organisation des créneaux. Lundi : 18h30–19h30 escalade adultes, passeport jaune ; 19h30–21h30 escalade adultes, tous niveaux. Mardi : 18h00–19h00 escalade enfants ; 19h00–21h30 escalade adultes, tous niveaux et familles. Jeudi : 18h30–21h30 escalade adultes, passeport jaune. Les sessions de CIP (formation canyon en salle) sont organisées ponctuellement en fonction de la disponibilité des encadrants."
-                />
-                <figcaption class="petit">{salle.remarque}</figcaption>
-            </figure>
+            <div class="salle-grille">
+                <div class="salle-infos">
+                    <address>
+                        {#each salle.adresse as l (l)}<span>{l}</span>{/each}
+                    </address>
+                    <p><a href="mailto:{club.email}">{club.email}</a></p>
+                    <iframe
+                        class="carte-plan"
+                        title="Plan : gymnase Gaston Richardson, Saint-Pierre"
+                        src="https://www.google.com/maps/embed?origin=mfe&pb=!1m3!2m1!1s-21.339779829817196,55.51650594959113!6i15"
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade"
+                    ></iframe>
+                </div>
+                <figure class="creneaux">
+                    <img
+                        src="/creneaux.webp"
+                        width="2000"
+                        height="1240"
+                        loading="lazy"
+                        alt="Organisation des créneaux. Lundi : 18h30–19h30 escalade adultes, passeport jaune ; 19h30–21h30 escalade adultes, tous niveaux. Mardi : 18h00–19h00 escalade enfants ; 19h00–21h30 escalade adultes, tous niveaux et familles. Jeudi : 18h30–21h30 escalade adultes, passeport jaune. Les sessions de CIP (formation canyon en salle) sont organisées ponctuellement en fonction de la disponibilité des encadrants."
+                    />
+                    <figcaption class="petit">{salle.remarque}</figcaption>
+                </figure>
+            </div>
         </div>
     </section>
 
     {#if afficherCharte}
         <section id="charte" class="section" class:alt={!avecActus}>
             <div class="conteneur etroit">
-                <h2>Charte</h2>
+                <div class="entete-section">
+                    <h2>Charte</h2>
+                    <a class="bouton plein" href="#adherer">Adhérer au club</a>
+                </div>
                 {#each charte.intro as t (t)}<p class="intro">{t}</p>{/each}
                 {#each charte.regles as r, i (r.titre)}
                     <div class="regle">

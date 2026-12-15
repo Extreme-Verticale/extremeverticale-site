@@ -212,6 +212,18 @@ nav a:hover {
 }
 
 /* Sections */
+/* Titre de section avec le bouton « Adhérer au club » calé à droite */
+.entete-section {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem 1.5rem;
+	margin-bottom: 1.5rem;
+}
+.entete-section h2 {
+	margin: 0;
+}
 .section {
 	padding: clamp(4rem, 9vw, 7rem) 0;
 }
@@ -577,12 +589,39 @@ li {
 	gap: 2.5rem;
 	align-items: start;
 }
+/* Informations pratiques : titre au-dessus ; à gauche adresse + carte,
+   à droite l'image des créneaux. La colonne de gauche prend la hauteur de l'image. */
 .salle-grille {
+	display: grid;
 	grid-template-columns: 1fr 2fr;
-	align-items: center;
+	column-gap: 2.5rem;
+	row-gap: 0.6rem;
+	margin-top: 1.5rem;
 }
+.salle-infos {
+	grid-column: 1;
+	grid-row: 1;
+	display: flex;
+	flex-direction: column;
+}
+.salle-infos address {
+	margin-bottom: 0.5rem;
+}
+.salle-infos p {
+	margin-bottom: 0;
+}
+/* figure « transparente » : l'image va en ligne 1 (même hauteur que la colonne de gauche),
+   la légende en ligne 2. */
 .creneaux {
-	margin: 0;
+	display: contents;
+}
+.creneaux img {
+	grid-column: 2;
+	grid-row: 1;
+}
+.creneaux figcaption {
+	grid-column: 2;
+	grid-row: 2;
 }
 .creneaux img {
 	display: block;
@@ -592,8 +631,18 @@ li {
 	box-shadow: none;
 }
 .creneaux figcaption {
-	margin-top: 0.6rem;
 	text-align: center;
+}
+/* Petite carte Google Maps sous l'adresse e-mail */
+.carte-plan {
+	display: block;
+	width: 100%;
+	flex: 1;
+	min-height: 14rem;
+	margin-top: 1.25rem;
+	border: 0;
+	border-radius: var(--rayon);
+	background: var(--carte);
 }
 address {
 	font-style: normal;
@@ -690,6 +739,15 @@ footer .petit {
 	}
 	.deux-col {
 		grid-template-columns: 1fr;
+	}
+	.salle-grille {
+		grid-template-columns: 1fr;
+	}
+	.salle-infos,
+	.creneaux img,
+	.creneaux figcaption {
+		grid-column: 1;
+		grid-row: auto;
 	}
 	.etapes > li {
 		padding-left: 1.5rem;
