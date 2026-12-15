@@ -103,9 +103,11 @@ export const adhesion = {
 		}
 	],
 	inclus: [
+		'Toutes les activités escalade et canyon',
 		'Accès aux créneaux de la salle en fonction de votre niveau et aux soirées organisées',
 		'Sorties régulières en escalade et en canyon',
-		'Mise à disposition du matériel nécessaire aux activités, sauf les chaussons pour l’escalade et la combinaison pour le canyon (location possible pour 10 €)'
+		'Mise à disposition du matériel nécessaire aux activités, sauf les chaussons pour l’escalade et la combinaison pour le canyon (location possible pour 10 €)',
+		'Licence FFME'
 	],
 	intro:
 		'L’adhésion compte pour 1 an du 1er septembre au 31 août. Possibilité de faire une séance d’essai de septembre à novembre.',
