@@ -170,7 +170,7 @@ nav a:hover {
 	align-items: flex-start;
 	background: #1d1d1f;
 	color: #fff;
-	padding: clamp(2.5rem, 5vw, 4.5rem) 0 clamp(2rem, 4vw, 3rem);
+	padding: clamp(2.5rem, 5vw, 4.5rem) 0 0;
 }
 .hero-fond,
 .hero-fond .photo-cadre,
@@ -209,7 +209,7 @@ nav a:hover {
 	width: var(--largeur-bouton-hero);
 	justify-content: center;
 	/* Blanc légèrement transparent, texte noir */
-	background: rgba(255, 255, 255, 0.7);
+	background: rgba(255, 255, 255, 0.93);
 	border-color: transparent;
 	backdrop-filter: blur(8px);
 	-webkit-backdrop-filter: blur(8px);
@@ -221,15 +221,22 @@ nav a:hover {
 	border-color: transparent;
 	color: #1d1d1f;
 }
-/* Icônes des réseaux juste sous la photo de l'accueil, centrées, sans fond */
-.sous-hero {
-	display: flex;
+/* Icônes des réseaux en bas à gauche de la photo, sur le même fond que le bouton,
+   posées sur le bord bas de l'image (coins du haut légèrement arrondis) */
+.hero .hero-reseaux {
+	margin-top: auto;
+	align-self: flex-start;
+	box-sizing: border-box;
+	/* Un peu plus étroit que le bouton, mais centré sous lui */
+	width: 9.5rem;
+	margin-left: calc((var(--largeur-bouton-hero) - 9.5rem) / 2);
 	justify-content: center;
-	padding-top: 1.75rem;
-}
-/* Moins d'espace entre les icônes et la section Activités */
-.sous-hero + .section {
-	padding-top: clamp(2.5rem, 5vw, 3.75rem);
+	gap: 1rem;
+	padding: 0.45rem 0.75rem;
+	border-radius: 10px 10px 0 0;
+	background: rgba(255, 255, 255, 0.6);
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px);
 }
 .hero .surtitre {
 	color: rgba(255, 255, 255, 0.85);
@@ -273,6 +280,10 @@ nav a:hover {
 	}
 	.hero::after {
 		display: none;
+	}
+	.hero .hero-reseaux {
+		margin-top: 1.5rem;
+		border-radius: 10px;
 	}
 }
 .surtitre {

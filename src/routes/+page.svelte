@@ -224,36 +224,33 @@
                         Adhérer au club
                     </a>
                 </div>
+                <div class="barre-reseaux hero-reseaux">
+                    <a
+                        href={club.facebook}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Facebook"
+                        title="Facebook">{@render iconeFacebook(28)}</a
+                    >
+                    <a
+                        href={club.youtube}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="YouTube"
+                        title="YouTube">{@render iconeYoutube(24)}</a
+                    >
+                    <a
+                        href={club.instagram}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Instagram"
+                        title="Instagram"
+                        >{@render iconeInstagram(28, "hero")}</a
+                    >
+                </div>
             </div>
         </div>
     </section>
-
-    <div class="conteneur sous-hero">
-        <div class="barre-reseaux hero-reseaux">
-            <a
-                href={club.facebook}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Facebook"
-                title="Facebook">{@render iconeFacebook(36)}</a
-            >
-            <a
-                href={club.youtube}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="YouTube"
-                title="YouTube">{@render iconeYoutube(31)}</a
-            >
-            <a
-                href={club.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Instagram"
-                title="Instagram"
-                >{@render iconeInstagram(36, "hero")}</a
-            >
-        </div>
-    </div>
 
     <section id="activites" class="section">
         <div class="conteneur">
