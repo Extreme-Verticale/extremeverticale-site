@@ -144,7 +144,7 @@ nav a:hover {
 }
 /* Mêmes icônes à droite du bouton « Adhérer au club » dans l'accueil */
 .hero-reseaux {
-	gap: 1rem;
+	gap: 1.4rem;
 }
 .burger {
 	display: none;
@@ -221,21 +221,15 @@ nav a:hover {
 	border-color: transparent;
 	color: #1d1d1f;
 }
-/* Icônes des réseaux calées en bas de la photo, sur une pastille blanche translucide */
-.hero .hero-reseaux {
-	margin-top: auto;
-	align-self: flex-start;
-	/* Même largeur que le bouton « Adhérer au club » : icônes centrées sous lui */
-	box-sizing: border-box;
-	width: var(--largeur-bouton-hero);
+/* Icônes des réseaux juste sous la photo de l'accueil, centrées, sans fond */
+.sous-hero {
+	display: flex;
 	justify-content: center;
-	gap: 1.4rem; /* un peu plus d'air entre les icônes */
-	padding: 0.6rem 1rem;
-	border-radius: 999px;
-	background: rgba(255, 255, 255, 0.5); /* blanc translucide */
-	box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
-	backdrop-filter: blur(8px);
-	-webkit-backdrop-filter: blur(8px);
+	padding-top: 1.75rem;
+}
+/* Moins d'espace entre les icônes et la section Activités */
+.sous-hero + .section {
+	padding-top: clamp(2.5rem, 5vw, 3.75rem);
 }
 .hero .surtitre {
 	color: rgba(255, 255, 255, 0.85);
@@ -279,9 +273,6 @@ nav a:hover {
 	}
 	.hero::after {
 		display: none;
-	}
-	.hero .hero-reseaux {
-		margin-top: 1.5rem;
 	}
 }
 .surtitre {
