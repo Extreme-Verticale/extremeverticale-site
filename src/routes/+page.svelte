@@ -130,7 +130,7 @@
 
     <section id="reseaux" class="section alt reseaux">
         <div class="conteneur reseaux-in">
-            <h2>Suis-nous sur les réseaux</h2>
+            <h2>EV sur les réseaux</h2>
             <div class="actions">
                 <a
                     class="bouton bouton-icone"
