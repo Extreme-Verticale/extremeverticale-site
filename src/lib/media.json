@@ -6,8 +6,8 @@
 			1200,
 			1600
 		],
-		"largeur": 3024,
-		"hauteur": 4032
+		"largeur": 3840,
+		"hauteur": 5120
 	},
 	"escalade-salle": {
 		"largeurs": [
@@ -36,5 +36,53 @@
 		],
 		"largeur": 2256,
 		"hauteur": 4000
+	},
+	"entrainement-canyon-salle": {
+		"largeurs": [
+			400,
+			800,
+			1200,
+			1600
+		],
+		"largeur": 3840,
+		"hauteur": 5120
+	},
+	"sortie-bloc": {
+		"largeurs": [
+			400,
+			800,
+			1204
+		],
+		"largeur": 1204,
+		"hauteur": 1600
+	},
+	"grande-voie": {
+		"largeurs": [
+			400,
+			800,
+			1296
+		],
+		"largeur": 1296,
+		"hauteur": 972
+	},
+	"rose-verticale": {
+		"largeurs": [
+			400,
+			800,
+			1200,
+			1600
+		],
+		"largeur": 3840,
+		"hauteur": 5120
+	},
+	"formation-escalade": {
+		"largeurs": [
+			400,
+			800,
+			1200,
+			1600
+		],
+		"largeur": 4284,
+		"hauteur": 5712
 	}
 }

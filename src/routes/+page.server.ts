@@ -1,5 +1,5 @@
 import { fail } from '@sveltejs/kit';
-import { chargerActualites, chargerHoraires, chargerSorties, chargerTarifs } from '#lib/server/donnees.ts';
+import { chargerActualites, chargerHoraires, chargerTarifs } from '#lib/server/donnees.ts';
 import { ajouterLigne, sheetsConfigure } from '#lib/server/sheets.ts';
 import { courrielConfigure, envoyerMessage } from '#lib/server/courriel.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -7,8 +7,7 @@ import type { Actions, PageServerLoad } from './$types';
 const SUJETS = ['Contact', 'Pré-inscription', 'Séance d’essai', 'Autre'] as const;
 
 export const load: PageServerLoad = async ({ setHeaders }) => {
-	const [sorties, actualites, horaires, tarifs] = await Promise.all([
-		chargerSorties(),
+	const [actualites, horaires, tarifs] = await Promise.all([
 		chargerActualites(),
 		chargerHoraires(),
 		chargerTarifs()
@@ -18,7 +17,6 @@ export const load: PageServerLoad = async ({ setHeaders }) => {
 	setHeaders({ 'cache-control': 'public, max-age=0, s-maxage=30, stale-while-revalidate=30' });
 
 	return {
-		sorties,
 		actualites,
 		...horaires,
 		tarifsDepuisSheets: tarifs.depuisSheets,

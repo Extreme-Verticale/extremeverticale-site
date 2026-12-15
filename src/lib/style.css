@@ -205,8 +205,8 @@ nav a:hover {
 .section {
 	padding: clamp(3.5rem, 8vw, 6rem) 0;
 }
-/* Moins d'espace entre l'accueil et « Prochaines sorties » */
-#sorties {
+/* Moins d'espace entre l'accueil et « Adhérer au club » */
+#adherer {
 	padding-top: clamp(1.5rem, 3vw, 2.5rem);
 }
 .section.alt {

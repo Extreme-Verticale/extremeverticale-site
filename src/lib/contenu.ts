@@ -16,7 +16,6 @@ export const club = {
 };
 
 export const adhesion = {
-	accroche: 'Une seule adhésion, deux activités : escalade et canyon.',
 	// « L'adhésion vous ouvre » : une rangée par discipline, trois cases par rangée.
 	activites: [
 		{
@@ -35,11 +34,41 @@ export const adhesion = {
 					texte: 'Grimper sur les falaises de l’île avec les encadrants du club.',
 					image: 'escalade-exterieur',
 					imageAlt:
-						'Deux grimpeurs sur une falaise, assurés par deux membres du club au pied de la voie.'
+						'Une grimpeuse casquée, encordée sur une falaise, lève les bras en signe de victoire.',
+					imagePosition: '50% 55%'
+				},
+				{
+					titre: 'Sortie Bloc',
+					texte: 'Grimper sur des blocs de rocher, sans corde, au-dessus de crash pads.',
+					image: 'sortie-bloc',
+					imageAlt:
+						'Un grimpeur en t-shirt orange escalade un bloc de rocher au-dessus de deux crash pads, en pleine nature.',
+					imagePosition: '45% 40%'
+				},
+				{
+					titre: 'Grande Voie',
+					texte: 'Gravir de grandes parois en plusieurs longueurs de corde, en cordée avec le club.',
+					image: 'grande-voie',
+					imageAlt:
+						'Selfie d’un groupe de sept grimpeurs casqués et souriants, cordes à l’épaule, entre deux parois rocheuses.',
+					imagePosition: '50% 40%'
+				},
+				{
+					titre: 'Rose Verticale',
+					texte:
+						'Extrême Verticale propose des séances d’escalade à destination des femmes opérées d’un cancer du sein.',
+					image: 'rose-verticale',
+					imageAlt:
+						'Une séance d’escalade au gymnase : plusieurs personnes grimpent sur le grand mur, assurées depuis le sol.',
+					imagePosition: '50% 40%'
 				},
 				{
 					titre: 'Formation escalade',
-					texte: 'Apprendre à être autonome en escalade, en salle comme en falaise, en toute sécurité.'
+					texte: 'Apprendre à être autonome en escalade, en salle comme en falaise, en toute sécurité.',
+					image: 'formation-escalade',
+					imageAlt:
+						'Formation en falaise : une grimpeuse encordée explique une manœuvre depuis la paroi à un groupe casqué réuni au pied.',
+					imagePosition: '60% 55%'
 				}
 			]
 		},
@@ -56,7 +85,11 @@ export const adhesion = {
 				},
 				{
 					titre: 'Entraînement canyon en salle',
-					texte: 'Travailler les techniques de corde du canyon en salle, en toute sécurité.'
+					texte: 'Travailler les techniques de corde du canyon en salle, en toute sécurité.',
+					image: 'entrainement-canyon-salle',
+					imageAlt:
+						'Une canyonneuse s’entraîne aux manœuvres de corde sur le mur du gymnase, sous le regard d’un encadrant installé en haut.',
+					imagePosition: '45% 48%'
 				},
 				{
 					titre: 'Formation canyon',

@@ -41,7 +41,8 @@ for (const fichier of fichiers) {
 
 	// Jamais d'agrandissement : on s'arrête à la largeur de l'original.
 	const plusGrande = Math.min(width, LARGEURS.at(-1));
-	const largeurs = [...LARGEURS.filter((l) => l < plusGrande), plusGrande];
+	// Une taille standard trop proche de l'original (moins de 10 % d'écart) ferait doublon.
+	const largeurs = [...LARGEURS.filter((l) => l < plusGrande * 0.9), plusGrande];
 
 	for (const l of largeurs) {
 		const redim = base.clone().resize({ width: l });

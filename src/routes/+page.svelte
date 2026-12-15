@@ -25,9 +25,8 @@
     let envoiEnCours = $state(false);
 
     const liens = [
-        ["#sorties", "Sorties"],
-        ["#actualites", "Actualités"],
         ["#adherer", "Adhérer"],
+        ["#actualites", "Actualités"],
         ["#salle", "Horaires"],
         ...(afficherCharte ? [["#charte", "Charte"]] : []),
         ["#contact", "Contact"],
@@ -93,9 +92,6 @@
                     verticalité, en salle à Saint-Pierre et sur toute l’île.
                 </p>
                 <div class="actions">
-                    <!-- <a class="bouton plein" href="#sorties">
-                        Prochaines sorties
-                    </a> -->
                     <a class="bouton bouton plein" href="#adherer">
                         Adhérer au club
                     </a>
@@ -156,117 +152,11 @@
         </div>
     </section>
 
-    <section id="sorties" class="section">
+    <section id="adherer" class="section">
         <div class="conteneur">
-            <h2>Prochaines sorties</h2>
-            {#if data.sorties === null}
-                <p class="intro">
-                    Le programme des sorties est sur le <a
-                        href={club.tableauSorties}
-                    >
-                        tableau des sorties
-                    </a>.
-                </p>
-            {:else if data.sorties.length === 0}
-                <p class="intro">
-                    Aucune sortie programmée pour le moment. Revenez bientôt !
-                </p>
-            {:else}
-                <div class="liste-sorties">
-                    {#each data.sorties as s, i (i)}
-                        <article class="sortie">
-                            <div class="sortie-date">
-                                <span class="sortie-jour">{s.dateTexte}</span>
-                                {#if s.heure}<span class="petit">
-                                        {s.heure}
-                                    </span>{/if}
-                            </div>
-                            <div class="sortie-corps">
-                                <h3>
-                                    {#if s.activite}<span class="badge">
-                                            {s.activite}
-                                        </span>{/if}
-                                    {s.lieu}
-                                </h3>
-                                <p class="sortie-infos">
-                                    {#if s.niveau}<span>
-                                            Niveau : {s.niveau}
-                                        </span>{/if}
-                                    {#if s.places}<span>
-                                            Places : {s.places}
-                                        </span>{/if}
-                                    {#if s.encadrant}<span>
-                                            Encadrant : {s.encadrant}
-                                        </span>{/if}
-                                </p>
-                                {#if s.description}<p class="texte-libre">
-                                        {s.description}
-                                    </p>{/if}
-                                {#if s.lien}<a
-                                        class="lien-fleche"
-                                        href={s.lien}
-                                    >
-                                        S’inscrire
-                                    </a>{/if}
-                            </div>
-                        </article>
-                    {/each}
-                </div>
-            {/if}
-        </div>
-    </section>
-
-    {#if data.actualites && data.actualites.length}
-        <section id="actualites" class="section alt">
-            <div class="conteneur">
-                <h2>Actualités</h2>
-                <div class="liste-sorties">
-                    {#each data.actualites as a, i (i)}
-                        <article class="sortie" class:avec-photo={a.photo}>
-                            <div class="sortie-date">
-                                {#if a.dateTexte}<span
-                                        class="sortie-jour date-actu"
-                                    >
-                                        {a.dateTexte}
-                                    </span>{/if}
-                            </div>
-                            <div class="sortie-corps">
-                                <h3>{a.titre}</h3>
-                                {#if a.texte}<p class="texte-libre">
-                                        {a.texte}
-                                    </p>{/if}
-                                {#if a.lien}<a
-                                        class="lien-fleche"
-                                        href={a.lien}
-                                    >
-                                        En savoir plus
-                                    </a>{/if}
-                            </div>
-                            {#if a.photo}
-                                <img
-                                    class="miniature"
-                                    src={a.photo}
-                                    alt=""
-                                    loading="lazy"
-                                    referrerpolicy="no-referrer"
-                                />
-                            {/if}
-                        </article>
-                    {/each}
-                </div>
-            </div>
-        </section>
-    {:else}
-        <span id="actualites"></span>
-    {/if}
-
-    <section id="adherer" class="section" class:alt={!avecActus}>
-        <div class="conteneur">
-            <h2>Adhérer au club</h2>
-            <p class="intro">{adhesion.accroche}</p>
+            <h2>Envie de</h2>
             <div class="adhesion-grille">
                 <div class="adhesion-contenu">
-                    <h3>L’adhésion vous ouvre</h3>
                     {#each adhesion.activites as rangee (rangee.discipline)}
                         <h4 class="rangee-titre">{rangee.discipline}</h4>
                         <div class="activites">
@@ -383,7 +273,51 @@
         </div>
     </section>
 
-    <section id="salle" class="section" class:alt={avecActus}>
+    {#if data.actualites && data.actualites.length}
+        <section id="actualites" class="section alt">
+            <div class="conteneur">
+                <h2>Actualités</h2>
+                <div class="liste-sorties">
+                    {#each data.actualites as a, i (i)}
+                        <article class="sortie" class:avec-photo={a.photo}>
+                            <div class="sortie-date">
+                                {#if a.dateTexte}<span
+                                        class="sortie-jour date-actu"
+                                    >
+                                        {a.dateTexte}
+                                    </span>{/if}
+                            </div>
+                            <div class="sortie-corps">
+                                <h3>{a.titre}</h3>
+                                {#if a.texte}<p class="texte-libre">
+                                        {a.texte}
+                                    </p>{/if}
+                                {#if a.lien}<a
+                                        class="lien-fleche"
+                                        href={a.lien}
+                                    >
+                                        En savoir plus
+                                    </a>{/if}
+                            </div>
+                            {#if a.photo}
+                                <img
+                                    class="miniature"
+                                    src={a.photo}
+                                    alt=""
+                                    loading="lazy"
+                                    referrerpolicy="no-referrer"
+                                />
+                            {/if}
+                        </article>
+                    {/each}
+                </div>
+            </div>
+        </section>
+    {:else}
+        <span id="actualites"></span>
+    {/if}
+
+    <section id="salle" class="section" class:alt={!avecActus}>
         <div class="conteneur deux-col salle-grille">
             <div>
                 <h2>Salle et horaires</h2>
@@ -406,7 +340,7 @@
     </section>
 
     {#if afficherCharte}
-        <section id="charte" class="section" class:alt={!avecActus}>
+        <section id="charte" class="section" class:alt={avecActus}>
             <div class="conteneur etroit">
                 <h2>Charte</h2>
                 {#each charte.intro as t (t)}<p class="intro">{t}</p>{/each}
@@ -432,7 +366,7 @@
     <section
         id="contact"
         class="section"
-        class:alt={afficherCharte ? avecActus : !avecActus}
+        class:alt={afficherCharte ? !avecActus : avecActus}
     >
         <div class="conteneur etroit">
             <h2>Nous écrire</h2>
