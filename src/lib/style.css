@@ -262,10 +262,6 @@ nav a:hover {
 		box-shadow 0.2s,
 		transform 0.2s;
 }
-.bouton.bouton-adherer::after {
-	content: '→';
-	transition: transform 0.2s;
-}
 .bouton.bouton-adherer:hover {
 	background: #0058b0;
 	border-color: #0058b0;
@@ -273,20 +269,15 @@ nav a:hover {
 	box-shadow: 0 8px 24px rgba(0, 113, 227, 0.4);
 	transform: translateY(-1px);
 }
-.bouton.bouton-adherer:hover::after {
-	transform: translateX(3px);
-}
 .bouton.bouton-adherer:focus-visible {
 	outline: 3px solid rgba(0, 113, 227, 0.45);
 	outline-offset: 3px;
 }
 @media (prefers-reduced-motion: reduce) {
-	.bouton.bouton-adherer,
-	.bouton.bouton-adherer::after {
+	.bouton.bouton-adherer {
 		transition: none;
 	}
-	.bouton.bouton-adherer:hover,
-	.bouton.bouton-adherer:hover::after {
+	.bouton.bouton-adherer:hover {
 		transform: none;
 	}
 }
