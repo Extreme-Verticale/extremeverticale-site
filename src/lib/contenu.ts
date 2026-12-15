@@ -104,10 +104,8 @@ export const adhesion = {
 	],
 	inclus: [
 		'Les sorties canyon et escalade avec le club sont comprises dans le prix de l’adhésion.',
-		'Le club fournit le matériel nécessaire à la pratique de l’escalade et du canyon.'
+		'Le club fournit le matériel nécessaire à la pratique de l’escalade et du canyon, sauf la combinaison pour le canyon (location possible pour 10 €) et les chaussons pour l’escalade.'
 	],
-	nonInclus:
-		'Sauf la combinaison pour le canyon (location possible pour 10 €) et les chaussons pour l’escalade.',
 	intro:
 		'L’adhésion compte pour 1 an du 1er septembre au 31 août. Possibilité de faire une séance d’essai de septembre à novembre.',
 	certificat: [
@@ -115,7 +113,6 @@ export const adhesion = {
 		'Valable 3 ans.'
 	],
 	reglement: 'Règlement en une seule fois par virement uniquement.',
-	reglementEnLigne: 'Paiement en ligne par carte bancaire via HelloAsso.',
 	repartition: [
 		'Assurance personnelle : forfait de base + part facultative',
 		'FFME : fonctionnement de la fédération au niveau national',

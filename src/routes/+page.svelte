@@ -87,7 +87,26 @@
                         {club.federation.nom}
                     </a>
                 </p>
-                <h1>Escalade<br /><span>&amp; canyoning</span></h1>
+                <h1 class="hero-titre">
+                    <span class="hero-titre-texte"
+                        >Escalade<br /><span>&amp; canyoning</span></span
+                    >
+                    <svg
+                        class="carte-reunion"
+                        viewBox="-2 -2 66 61"
+                        role="img"
+                        aria-label="Carte de La Réunion, Saint-Pierre signalé"
+                    >
+                        <path
+                            d="M23 3 L31 4 L38 6 L44 11 L47 15 L49 18 L56 28 L60 35 L58 43 L53 51 L47 53 L39 54 L34.5 51 L26 49 L19.5 44 L15 42 L8.5 32 L4.5 25 L2 20 L6.5 15 L8.5 9 L12 8 L18.5 3 Z"
+                            fill="#fff"
+                            stroke="currentColor"
+                            stroke-width="0.8"
+                            stroke-linejoin="round"
+                        />
+                        <circle cx="28" cy="42" r="2" fill="var(--ciel-texte)" />
+                    </svg>
+                </h1>
                 <p class="chapeau">
                     Débutants ou confirmés, venez partager la passion de la
                     verticalité, en salle à Saint-Pierre et en extérieur sur
@@ -362,16 +381,13 @@
                             </li>
                         {/each}
                     </ul>
-                    <p>
-                        {data.lienAdhesion
-                            ? adhesion.reglementEnLigne
-                            : adhesion.reglement}
-                    </p>
+                    {#if !data.lienAdhesion}
+                        <p>{adhesion.reglement}</p>
+                    {/if}
                     <h3>Compris dans l’adhésion</h3>
                     <ul class="coches">
                         {#each adhesion.inclus as t (t)}<li>{t}</li>{/each}
                     </ul>
-                    <p class="petit">{adhesion.nonInclus}</p>
                     {#if data.lienAdhesion}
                         <a class="bouton plein" href={data.lienAdhesion}>
                             Adhérer au club
