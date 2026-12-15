@@ -608,7 +608,8 @@
             © {annee}
             {club.nom} ·
             <a href={club.facebook}>Facebook</a> ·
-            <a href="#contact">Contact</a>
+            <a href={club.instagram}>Instagram</a> ·
+            <a href={club.youtube}>YouTube</a>
         </p>
     </div>
 </footer>
