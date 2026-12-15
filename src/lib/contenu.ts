@@ -30,7 +30,7 @@ export const adhesion = {
 					imagePosition: '50% 30%'
 				},
 				{
-					titre: 'Sorties en extérieur',
+					titre: 'Sorties Falaise',
 					texte: 'Grimper sur les falaises de l’île avec les encadrants du club.',
 					image: 'escalade-exterieur',
 					imageAlt:
@@ -38,7 +38,7 @@ export const adhesion = {
 					imagePosition: '50% 55%'
 				},
 				{
-					titre: 'Sortie Bloc',
+					titre: 'Sorties Bloc',
 					texte: 'Grimper sur des blocs de rocher, sans corde, au-dessus de crash pads.',
 					image: 'sortie-bloc',
 					imageAlt:
