@@ -35,8 +35,8 @@ export const adhesion = {
 					texte: 'Trois créneaux par semaine au gymnase Gaston Richardson, à Saint-Pierre.',
 					image: 'escalade-salle',
 					imageAlt:
-						'Photo en noir et blanc : deux grimpeurs vérifient leur matériel devant le mur d’escalade du gymnase.',
-					imagePosition: '50% 30%'
+						'Un grimpeur encordé progresse sur le mur du gymnase, assuré depuis le sol ; d’autres membres du club s’équipent derrière lui.',
+					imagePosition: '55% 35%'
 				},
 				{
 					titre: 'Sorties Falaise',

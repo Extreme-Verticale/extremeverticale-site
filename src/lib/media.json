@@ -14,11 +14,12 @@
 		"largeurs": [
 			400,
 			800,
-			1000
+			1200,
+			1342
 		],
-		"largeur": 1000,
-		"hauteur": 667,
-		"v": "2d4483c5"
+		"largeur": 1342,
+		"hauteur": 1756,
+		"v": "b381987c"
 	},
 	"formation-canyon": {
 		"largeurs": [
