@@ -1,16 +1,19 @@
 :root {
-	/* Couleurs tirées du logo EV */
-	--marine: #044a80;
-	--marine-fonce: #032f52;
-	--ciel: #56aaeb;
-	--ciel-texte: #1d6fb8;
-	--glacier: #bde3f5;
-	--fond: #f5f9fc;
-	--fond-alt: #e7f2fb;
-	--encre: #0d1b2a;
-	--doux: #52606d;
-	--rayon: 14px;
-	--max: 1080px;
+	/* Palette sobre, façon Apple / Salomon : blanc, gris très clair, texte presque noir.
+	   Un seul accent (bleu) pour les liens. */
+	--marine: #1d1d1f;
+	--marine-fonce: #000;
+	--ciel: #d2d2d7;
+	--ciel-texte: #0066cc;
+	--glacier: #d2d2d7;
+	--fond: #fff;
+	--fond-alt: #f5f5f7;
+	--encre: #1d1d1f;
+	--doux: #6e6e73;
+	--rayon: 18px;
+	--max: 1120px;
+	/* Fond des cartes : gris sur section blanche, blanc sur section grise. */
+	--carte: var(--fond-alt);
 	color-scheme: light;
 }
 
@@ -27,31 +30,34 @@ html {
 
 body {
 	margin: 0;
-	font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+	font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 	font-size: 1.0625rem;
-	line-height: 1.65;
+	line-height: 1.6;
+	-webkit-font-smoothing: antialiased;
 	color: var(--encre);
 	background: var(--fond);
 }
 
 a {
 	color: var(--ciel-texte);
-	text-underline-offset: 3px;
+	text-decoration: none;
 }
 a:hover {
-	color: var(--marine);
+	text-decoration: underline;
+	text-underline-offset: 3px;
 }
 
 h1,
 h2,
 h3 {
-	line-height: 1.15;
-	letter-spacing: -0.01em;
+	line-height: 1.1;
+	letter-spacing: -0.02em;
 	margin: 0 0 0.6em;
 }
 h2 {
-	font-size: clamp(1.8rem, 4vw, 2.6rem);
-	color: var(--marine);
+	font-size: clamp(2rem, 5vw, 3.2rem);
+	font-weight: 700;
+	color: var(--encre);
 }
 h3 {
 	font-size: 1.2rem;
@@ -74,9 +80,10 @@ p {
 	position: sticky;
 	top: 0;
 	z-index: 10;
-	background: rgba(255, 255, 255, 0.95);
-	border-bottom: 1px solid var(--fond-alt);
-	backdrop-filter: blur(6px);
+	background: rgba(255, 255, 255, 0.8);
+	border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+	backdrop-filter: saturate(180%) blur(20px);
+	-webkit-backdrop-filter: saturate(180%) blur(20px);
 }
 .barre-in {
 	display: flex;
@@ -90,18 +97,18 @@ p {
 	align-items: center;
 	gap: 0.7rem;
 	color: var(--marine);
-	font-weight: 800;
+	font-weight: 700;
 	text-decoration: none;
-	letter-spacing: 0.04em;
+	letter-spacing: 0.02em;
 	text-transform: uppercase;
-	font-size: 0.95rem;
+	font-size: 0.9rem;
 }
 .marque img {
 	height: 38px;
 	width: auto;
 }
 .marque:hover {
-	color: var(--ciel-texte);
+	text-decoration: none;
 }
 nav {
 	display: flex;
@@ -109,18 +116,19 @@ nav {
 }
 nav a {
 	color: var(--encre);
-	text-decoration: none;
-	font-size: 0.95rem;
+	opacity: 0.8;
+	font-size: 0.9rem;
 }
 nav a:hover {
-	color: var(--ciel-texte);
+	opacity: 1;
+	text-decoration: none;
 }
 .burger {
 	display: none;
 	background: none;
 	border: 1px solid var(--glacier);
-	color: var(--marine);
-	border-radius: 8px;
+	color: var(--encre);
+	border-radius: 999px;
 	padding: 0.35rem 0.8rem;
 	font: inherit;
 	font-size: 0.9rem;
@@ -129,17 +137,15 @@ nav a:hover {
 
 /* Bandeau d’accueil */
 .hero {
-	background:
-		radial-gradient(circle at 85% 30%, var(--fond-alt) 0, transparent 55%),
-		linear-gradient(180deg, #fff 0%, var(--fond) 100%);
+	background: #fff;
 	color: var(--encre);
 	padding: clamp(4rem, 12vw, 8rem) 0 clamp(2rem, 4vw, 3rem);
 }
 .surtitre {
 	text-transform: uppercase;
-	letter-spacing: 0.14em;
+	letter-spacing: 0.12em;
 	font-size: 0.8rem;
-	color: var(--ciel-texte);
+	color: var(--doux);
 	font-weight: 600;
 }
 .surtitre a {
@@ -147,14 +153,15 @@ nav a:hover {
 }
 .hero h1 {
 	font-size: clamp(2.6rem, 6.5vw, 4.6rem);
-	font-weight: 900;
+	font-weight: 800;
+	letter-spacing: -0.03em;
 	margin: 0.3em 0 0.4em;
 }
 .hero h1 {
-	color: var(--marine);
+	color: var(--encre);
 }
 .hero h1 span {
-	color: var(--ciel);
+	color: var(--doux);
 	white-space: nowrap;
 }
 .chapeau {
@@ -173,22 +180,25 @@ nav a:hover {
 	display: inline-block;
 	padding: 0.75rem 1.4rem;
 	border-radius: 999px;
-	border: 2px solid currentColor;
-	color: inherit;
+	border: 1px solid var(--glacier);
+	background: #fff;
+	color: var(--encre);
 	text-decoration: none;
-	font-weight: 600;
-}
-.bouton {
-	color: var(--marine);
+	font-weight: 500;
+	transition: background 0.2s, border-color 0.2s, color 0.2s;
 }
 .bouton.plein {
-	background: var(--marine);
-	border-color: var(--marine);
+	background: var(--encre);
+	border-color: var(--encre);
 	color: #fff;
 }
 .bouton:hover {
-	background: var(--ciel-texte);
-	border-color: var(--ciel-texte);
+	text-decoration: none;
+	border-color: var(--encre);
+}
+.bouton.plein:hover {
+	background: #424245;
+	border-color: #424245;
 	color: #fff;
 }
 
@@ -203,14 +213,29 @@ nav a:hover {
 
 /* Sections */
 .section {
-	padding: clamp(3.5rem, 8vw, 6rem) 0;
+	padding: clamp(4rem, 9vw, 7rem) 0;
 }
-/* Moins d'espace entre l'accueil et « Adhérer au club » */
-#adherer {
-	padding-top: clamp(1.5rem, 3vw, 2.5rem);
+/* Bandeau « Suis-nous sur nos réseaux », juste sous l'accueil */
+.reseaux {
+	padding: clamp(2.5rem, 5vw, 3.5rem) 0;
+}
+.reseaux-in {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem 2rem;
+}
+.reseaux h2 {
+	margin: 0;
+	font-size: clamp(1.5rem, 3vw, 2rem);
+}
+.reseaux .actions {
+	margin-top: 0;
 }
 .section.alt {
 	background: var(--fond-alt);
+	--carte: #fff;
 }
 .intro {
 	font-size: 1.15rem;
@@ -235,16 +260,15 @@ li {
 	margin-top: 1.5rem;
 }
 .carte {
-	background: #fff;
+	background: var(--carte);
 	border-radius: var(--rayon);
-	padding: 1.6rem;
-	border-top: 5px solid var(--ciel);
-	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+	padding: clamp(1.6rem, 3vw, 2.5rem);
 	display: flex;
 	flex-direction: column;
 }
 .carte h3 {
-	color: var(--marine);
+	color: var(--encre);
+	font-size: 1.5rem;
 }
 .adhesion-grille {
 	display: grid;
@@ -257,10 +281,11 @@ li {
 	color: var(--marine);
 	margin-top: 0;
 }
-/* « L'adhésion vous ouvre » : une rangée par discipline, 3 cases par rangée */
+/* « L'adhésion vous ouvre » : une rangée par discipline, 3 cases par rangée.
+   Grandes photos, titre blanc en bas ; le texte apparaît au survol. */
 .rangee-titre {
-	margin: 1.25rem 0 0.6rem;
-	color: var(--ciel-texte);
+	margin: 2.25rem 0 0.9rem;
+	color: var(--doux);
 	font-size: 0.85rem;
 	text-transform: uppercase;
 	letter-spacing: 0.08em;
@@ -271,21 +296,98 @@ li {
 	gap: 1rem;
 }
 .activite {
-	background: #fff;
-	border-radius: var(--rayon);
-	padding: 1.2rem 1.3rem;
-	border-top: 5px solid var(--ciel);
-	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-	overflow: hidden;
-}
-.activite {
 	position: relative;
+	aspect-ratio: 7 / 8;
+	border-radius: var(--rayon);
+	overflow: hidden;
+	background: var(--marine-fonce);
 	cursor: zoom-in;
-	transition: transform 0.15s, box-shadow 0.15s;
+	isolation: isolate;
 }
-.activite:hover {
-	transform: translateY(-2px);
-	box-shadow: 0 6px 18px rgba(4, 74, 128, 0.15);
+/* Dégradé sombre en bas pour que le texte blanc reste lisible sur toutes les photos. */
+.activite::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	background: linear-gradient(to top, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.25) 40%, transparent 65%);
+	transition: background 0.3s;
+	pointer-events: none;
+}
+.activite:hover::before,
+.activite:focus-within::before {
+	background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.45) 55%, transparent 85%);
+}
+.photo-cadre {
+	display: contents;
+}
+.activite-photo {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	transition: transform 0.5s ease;
+}
+.activite:hover .activite-photo,
+.activite:focus-within .activite-photo {
+	transform: scale(1.05);
+}
+/* Case illustrée par un logo : affiché en entier sur fond blanc. */
+.activite-logo {
+	background: #fff;
+}
+.activite-logo .activite-photo {
+	object-fit: contain;
+	padding: 1.25rem 1.25rem 4.5rem;
+}
+.activite-legende {
+	position: absolute;
+	inset: auto 0 0 0;
+	z-index: 2;
+	padding: 1.25rem 1.4rem;
+	color: #fff;
+}
+.activite h5 {
+	margin: 0;
+	color: #fff;
+	font-size: 1.35rem;
+	font-weight: 600;
+	line-height: 1.2;
+	text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+/* Le texte se déplie au survol (grille 0fr → 1fr). */
+.activite-texte {
+	display: grid;
+	grid-template-rows: 0fr;
+	opacity: 0;
+	transition: grid-template-rows 0.3s ease, opacity 0.3s ease;
+}
+.activite-texte p {
+	overflow: hidden;
+	margin: 0;
+	color: rgba(255, 255, 255, 0.92);
+	font-size: 0.95rem;
+	line-height: 1.5;
+}
+.activite:hover .activite-texte,
+.activite:focus-within .activite-texte {
+	grid-template-rows: 1fr;
+	opacity: 1;
+}
+.activite:hover .activite-texte p,
+.activite:focus-within .activite-texte p {
+	padding-top: 0.45rem;
+}
+/* Écrans tactiles (pas de survol) : le texte est toujours visible. */
+@media (hover: none) {
+	.activite-texte {
+		grid-template-rows: 1fr;
+		opacity: 1;
+	}
+	.activite-texte p {
+		padding-top: 0.45rem;
+	}
 }
 /* Le bouton du titre couvre toute la case : on peut cliquer n'importe où. */
 .activite-ouvrir {
@@ -296,11 +398,25 @@ li {
 	content: '';
 	position: absolute;
 	inset: 0;
+	z-index: 3;
 }
 .activite-ouvrir:focus-visible::after {
-	outline: 3px solid var(--ciel-texte);
+	outline: 3px solid var(--ciel);
 	outline-offset: -3px;
 	border-radius: var(--rayon);
+}
+@media (max-width: 900px) {
+	.activites {
+		grid-template-columns: repeat(2, 1fr);
+	}
+}
+@media (max-width: 520px) {
+	.activites {
+		grid-template-columns: 1fr;
+	}
+	.activite {
+		aspect-ratio: 4 / 3;
+	}
 }
 
 /* Case agrandie */
@@ -381,36 +497,14 @@ li {
 	.zoom[open] {
 		animation: none;
 	}
-	.activite,
-	.activite:hover {
+	.activite-photo,
+	.activite-texte,
+	.activite::before {
 		transition: none;
-		transform: none;
 	}
-}
-.photo-cadre {
-	display: contents;
-}
-.activite-photo {
-	display: block;
-	width: calc(100% + 2.6rem);
-	height: 10rem;
-	margin: -1.2rem -1.3rem 0.9rem;
-	object-fit: cover;
-	object-position: center 35%;
-}
-.activite h5 {
-	margin: 0 0 0.35rem;
-	color: var(--marine);
-	font-size: 1.1rem;
-}
-.activite p {
-	margin: 0;
-	color: var(--doux);
-	font-size: 0.97rem;
-}
-@media (max-width: 760px) {
-	.activites {
-		grid-template-columns: 1fr;
+	.activite:hover .activite-photo,
+	.activite:focus-within .activite-photo {
+		transform: none;
 	}
 }
 .coches {
@@ -425,12 +519,12 @@ li {
 	content: '✓';
 	position: absolute;
 	left: 0;
-	color: var(--ciel-texte);
+	color: var(--encre);
 	font-weight: 700;
 }
 .periode {
 	display: block;
-	color: var(--ciel-texte);
+	color: var(--doux);
 	font-weight: 600;
 	margin-top: 0.15rem;
 }
@@ -457,7 +551,7 @@ li {
 .etapes > li {
 	counter-increment: etape;
 	position: relative;
-	background: #fff;
+	background: var(--carte);
 	border-radius: var(--rayon);
 	padding: 1.5rem 1.5rem 1.2rem 4.5rem;
 	margin: 0;
@@ -470,7 +564,7 @@ li {
 	width: 2.1rem;
 	height: 2.1rem;
 	border-radius: 50%;
-	background: var(--ciel);
+	background: var(--encre);
 	color: #fff;
 	display: grid;
 	place-items: center;
@@ -495,7 +589,7 @@ li {
 	width: 100%;
 	height: auto;
 	border-radius: 12px;
-	box-shadow: 0 6px 24px rgba(4, 74, 128, 0.12);
+	box-shadow: none;
 }
 .creneaux figcaption {
 	margin-top: 0.6rem;
@@ -511,7 +605,7 @@ address {
 .horaires {
 	width: 100%;
 	border-collapse: collapse;
-	background: #fff;
+	background: var(--carte);
 	border-radius: var(--rayon);
 	overflow: hidden;
 }
@@ -519,7 +613,7 @@ address {
 .horaires td {
 	text-align: left;
 	padding: 1rem 1.25rem;
-	border-bottom: 1px solid var(--fond-alt);
+	border-bottom: 1px solid var(--glacier);
 	vertical-align: top;
 }
 .horaires tr:last-child th,
@@ -545,7 +639,7 @@ address {
 .num {
 	font-weight: 900;
 	font-size: 1.4rem;
-	color: var(--ciel-texte);
+	color: var(--doux);
 }
 .conclusion {
 	margin-top: 1.5rem;
@@ -559,15 +653,17 @@ address {
 }
 
 footer {
-	background: var(--marine-fonce);
-	color: #cfe3f3;
-	padding: 2.5rem 0;
+	background: var(--fond-alt);
+	color: var(--doux);
+	border-top: 1px solid var(--glacier);
+	padding: 2rem 0;
+	font-size: 0.85rem;
 }
 footer a {
-	color: #fff;
+	color: var(--encre);
 }
 footer .petit {
-	color: #8fb2cf;
+	color: var(--doux);
 }
 
 @media (max-width: 760px) {
@@ -583,7 +679,7 @@ footer .petit {
 		flex-direction: column;
 		gap: 0;
 		background: #fff;
-		border-bottom: 1px solid var(--fond-alt);
+		border-bottom: 1px solid rgba(0, 0, 0, 0.08);
 		padding: 0.5rem 1.25rem 1rem;
 	}
 	nav.ouvert {
@@ -642,21 +738,9 @@ footer .petit {
 	grid-template-columns: 11rem minmax(0, 1fr);
 	align-items: start;
 	gap: 1.25rem;
-	background: #fff;
+	background: var(--carte);
 	border-radius: var(--rayon);
-	padding: 1.25rem 1.5rem;
-	border-left: 5px solid var(--ciel);
-}
-/* Actualité avec photo : miniature à droite */
-.sortie.avec-photo {
-	grid-template-columns: 11rem minmax(0, 1fr) 8rem;
-}
-.miniature {
-	width: 8rem;
-	aspect-ratio: 1;
-	object-fit: cover;
-	border-radius: calc(var(--rayon) / 2);
-	background: var(--fond-alt);
+	padding: 1.5rem 1.75rem;
 }
 .sortie-date {
 	display: flex;
@@ -664,8 +748,8 @@ footer .petit {
 }
 .sortie-jour {
 	display: block;
-	font-weight: 700;
-	color: var(--marine);
+	font-weight: 600;
+	color: var(--doux);
 }
 .sortie-jour::first-letter,
 .date-actu::first-letter {
@@ -715,9 +799,9 @@ footer .petit {
 	display: grid;
 	gap: 1rem;
 	margin-top: 1.5rem;
-	background: #fff;
+	background: var(--carte);
 	border-radius: var(--rayon);
-	padding: 1.5rem;
+	padding: clamp(1.5rem, 3vw, 2.5rem);
 }
 .champ {
 	display: flex;
@@ -732,7 +816,7 @@ footer .petit {
 .champ label {
 	font-weight: 600;
 	font-size: 0.95rem;
-	color: var(--marine);
+	color: var(--encre);
 }
 .champ input,
 .champ select,
@@ -740,16 +824,16 @@ footer .petit {
 	font: inherit;
 	padding: 0.65rem 0.8rem;
 	border: 1px solid var(--glacier);
-	border-radius: 10px;
-	background: var(--fond);
+	border-radius: 12px;
+	background: #fff;
 	color: var(--encre);
 }
 .champ input:focus,
 .champ select:focus,
 .champ textarea:focus {
-	outline: 2px solid var(--ciel);
+	outline: 2px solid var(--ciel-texte);
 	outline-offset: 1px;
-	border-color: var(--ciel);
+	border-color: var(--ciel-texte);
 }
 .erreur {
 	color: #b42318;
@@ -789,19 +873,6 @@ footer .petit {
 	.sortie {
 		grid-template-columns: 1fr;
 		gap: 0.4rem;
-	}
-	.sortie.avec-photo {
-		grid-template-columns: minmax(0, 1fr) 5.5rem;
-		column-gap: 1rem;
-	}
-	.avec-photo .sortie-date,
-	.avec-photo .sortie-corps {
-		grid-column: 1;
-	}
-	.avec-photo .miniature {
-		grid-column: 2;
-		grid-row: 1 / span 2;
-		width: 5.5rem;
 	}
 	.champs-2 {
 		grid-template-columns: 1fr;

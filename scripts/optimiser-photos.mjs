@@ -51,6 +51,8 @@ for (const fichier of fichiers) {
 			redim.clone().webp({ quality: 72, effort: 6 }).toFile(join(SORTIE, `${nom}-${l}.webp`)),
 			redim
 				.clone()
+				// Le JPEG n'a pas de transparence : fond blanc plutôt que noir.
+				.flatten({ background: '#ffffff' })
 				.jpeg({ quality: 76, mozjpeg: true, progressive: true })
 				.toFile(join(SORTIE, `${nom}-${l}.jpg`))
 		]);

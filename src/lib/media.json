@@ -65,16 +65,6 @@
 		"largeur": 1296,
 		"hauteur": 972
 	},
-	"rose-verticale": {
-		"largeurs": [
-			400,
-			800,
-			1200,
-			1600
-		],
-		"largeur": 3840,
-		"hauteur": 5120
-	},
 	"formation-escalade": {
 		"largeurs": [
 			400,
@@ -84,5 +74,12 @@
 		],
 		"largeur": 4284,
 		"hauteur": 5712
+	},
+	"rose-verticale-logo": {
+		"largeurs": [
+			400
+		],
+		"largeur": 400,
+		"hauteur": 392
 	}
 }

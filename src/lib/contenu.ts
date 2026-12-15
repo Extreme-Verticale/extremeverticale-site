@@ -9,6 +9,7 @@ export const club = {
 	email: 'extremeverticale@gmail.com',
 	facebook: 'https://www.facebook.com/ExtremeVerticale/',
 	youtube: 'https://www.youtube.com/@Extremeverticale',
+	instagram: 'https://www.instagram.com/extreme_verticale_97410/',
 	listeDiffusion: 'https://groups.google.com/g/extreme-verticale',
 	formulaire: 'https://forms.gle/ebFo7d8qyov4XP9t6',
 	tableauSorties:
@@ -21,6 +22,14 @@ export const adhesion = {
 		{
 			discipline: 'Escalade',
 			cases: [
+				{
+					titre: 'Formation escalade',
+					texte: 'Apprendre à être autonome en escalade, en salle comme en falaise, en toute sécurité.',
+					image: 'formation-escalade',
+					imageAlt:
+						'Formation en falaise : une grimpeuse encordée explique une manœuvre depuis la paroi à un groupe casqué réuni au pied.',
+					imagePosition: '60% 55%'
+				},
 				{
 					titre: 'Escalade en salle',
 					texte: 'Trois créneaux par semaine au gymnase Gaston Richardson, à Saint-Pierre.',
@@ -56,25 +65,24 @@ export const adhesion = {
 				{
 					titre: 'Rose Verticale',
 					texte:
-						'Extrême Verticale propose des séances d’escalade à destination des femmes opérées d’un cancer du sein.',
-					image: 'rose-verticale',
-					imageAlt:
-						'Une séance d’escalade au gymnase : plusieurs personnes grimpent sur le grand mur, assurées depuis le sol.',
-					imagePosition: '50% 40%'
-				},
-				{
-					titre: 'Formation escalade',
-					texte: 'Apprendre à être autonome en escalade, en salle comme en falaise, en toute sécurité.',
-					image: 'formation-escalade',
-					imageAlt:
-						'Formation en falaise : une grimpeuse encordée explique une manœuvre depuis la paroi à un groupe casqué réuni au pied.',
-					imagePosition: '60% 55%'
+						'En partenariat avec ODYSSEA Réunion, Extrême Verticale propose des séances d’escalade à destination des femmes opérées d’un cancer du sein.',
+					image: 'rose-verticale-logo',
+					imageAlt: 'Logo Rose Verticale : un ruban rose sur lequel grimpe une silhouette encordée.',
+					// Logo : affiché en entier sur fond blanc, sans recadrage.
+					imageLogo: true
 				}
 			]
 		},
 		{
 			discipline: 'Canyon',
 			cases: [
+				{
+					titre: 'Formation canyon',
+					texte: 'Apprendre à être autonome en canyon : manœuvres de corde, rappels et sécurité.',
+					image: 'formation-canyon',
+					imageAlt:
+						'Un groupe du club en formation canyon : des membres installent les cordes en haut d’une paroi, d’autres attendent au pied.'
+				},
 				{
 					titre: 'Sorties canyon',
 					texte: 'Des sorties régulières dans les canyons de toute l’île.',
@@ -90,13 +98,6 @@ export const adhesion = {
 					imageAlt:
 						'Une canyonneuse s’entraîne aux manœuvres de corde sur le mur du gymnase, sous le regard d’un encadrant installé en haut.',
 					imagePosition: '45% 48%'
-				},
-				{
-					titre: 'Formation canyon',
-					texte: 'Apprendre à être autonome en canyon : manœuvres de corde, rappels et sécurité.',
-					image: 'formation-canyon',
-					imageAlt:
-						'Un groupe du club en formation canyon : des membres installent les cordes en haut d’une paroi, d’autres attendent au pied.'
 				}
 			]
 		}
