@@ -299,7 +299,7 @@
                     </a>
                     {#if themeNoel}
                         <!-- Père Noël en descente de canyon, encordé sous le bouton (décoration saisonnière) -->
-                        <svg class="pere-noel" viewBox="0 28 60 142" aria-hidden="true">
+                        <svg class="pere-noel" viewBox="0 40 60 130" aria-hidden="true">
                             <!-- corde : brin tendu jusqu'au descendeur, puis brin de freinage qui pend -->
                             <line x1="30" y1="0" x2="30" y2="112" stroke="#e9b949" stroke-width="2" />
                             <path d="M30 116 C29 130 22 136 23 166" fill="none" stroke="#e9b949" stroke-width="2" />

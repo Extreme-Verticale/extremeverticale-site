@@ -134,9 +134,9 @@ p {
 }
 .houx {
 	position: absolute;
-	top: -15px;
-	right: -14px;
-	width: 46px;
+	top: -22px;
+	right: -20px;
+	width: 66px;
 	height: auto;
 	transform: rotate(18deg);
 	filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
@@ -147,11 +147,16 @@ p {
 	top: calc(100% - 2px);
 	left: calc(var(--largeur-bouton-hero, 11.5rem) / 2 - 42px);
 	width: 84px;
-	height: 199px;
+	height: 182px;
 	transform-origin: 42px 0;
 	animation: rappel 3.2s ease-in-out infinite alternate;
 	filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.4));
 	pointer-events: none;
+}
+@media (max-width: 760px) {
+	.hero-actions:has(.pere-noel) + .hero-reseaux {
+		margin-top: 11.5rem;
+	}
 }
 @keyframes rappel {
 	from {
@@ -164,11 +169,6 @@ p {
 @media (prefers-reduced-motion: reduce) {
 	.pere-noel {
 		animation: none;
-	}
-}
-@media (max-width: 760px) {
-	.hero-actions:has(.pere-noel) + .hero-reseaux {
-		margin-top: 12.5rem;
 	}
 }
 .marque:hover {
