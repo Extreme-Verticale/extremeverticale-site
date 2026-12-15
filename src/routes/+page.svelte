@@ -268,7 +268,7 @@
                 <p class="chapeau">
                     Débutants ou confirmés, venez partager votre passion pour la
                     verticalité, en salle à Saint-Pierre et en extérieur sur
-                    toute l’île de la Réunion.
+                    toute l’Île de la Réunion.
                 </p>
                 <div class="actions hero-actions">
                     <a
