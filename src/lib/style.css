@@ -145,8 +145,6 @@ nav a:hover {
 /* Mêmes icônes à droite du bouton « Adhérer au club » dans l'accueil */
 .hero-reseaux {
 	gap: 1rem;
-	/* Calées sur le bord droit de la colonne de gauche */
-	margin-left: auto;
 }
 .burger {
 	display: none;
@@ -161,10 +159,117 @@ nav a:hover {
 }
 
 /* Bandeau d’accueil */
+/* Accueil : la photo du groupe au pied de la cascade occupe toute la largeur.
+   Le texte, en blanc, est posé en haut à gauche (rocher et cascade), au-dessus du groupe. */
 .hero {
-	background: #fff;
-	color: var(--encre);
-	padding: clamp(4rem, 12vw, 8rem) 0 clamp(2rem, 4vw, 3rem);
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+	height: clamp(36rem, 62vw, 54rem);
+	display: flex;
+	align-items: flex-start;
+	background: #1d1d1f;
+	color: #fff;
+	padding: clamp(2.5rem, 5vw, 4.5rem) 0 clamp(2rem, 4vw, 3rem);
+}
+.hero-fond,
+.hero-fond .photo-cadre,
+.hero-fond img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	z-index: -2;
+}
+.hero::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background:
+		radial-gradient(ellipse 70% 75% at 10% 15%, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.35) 55%, transparent 80%),
+		linear-gradient(to bottom, rgba(0, 0, 0, 0.25), transparent 40%);
+}
+.hero .hero-grille {
+	width: 100%;
+	align-self: stretch;
+	align-items: stretch;
+}
+/* Colonne de texte sur toute la hauteur : bouton et réseaux calés en bas de la photo */
+.hero .hero-grille > div:first-child {
+	display: flex;
+	flex-direction: column;
+}
+.hero {
+	--largeur-bouton-hero: 11.5rem;
+}
+.hero .hero-actions .bouton-adherer {
+	box-sizing: border-box;
+	width: var(--largeur-bouton-hero);
+	justify-content: center;
+}
+/* Icônes des réseaux calées en bas de la photo, sur une pastille blanche translucide */
+.hero .hero-reseaux {
+	margin-top: auto;
+	align-self: flex-start;
+	/* Même largeur que le bouton « Adhérer au club » : icônes centrées sous lui */
+	box-sizing: border-box;
+	width: var(--largeur-bouton-hero);
+	justify-content: center;
+	padding: 0.6rem 1.1rem;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.28);
+	box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px);
+}
+.hero .surtitre {
+	color: rgba(255, 255, 255, 0.85);
+}
+.hero .chapeau {
+	color: #fff;
+	font-weight: 500;
+	text-shadow: 0 1px 12px rgba(0, 0, 0, 0.55);
+}
+/* Bouton et réseaux à droite de l'accueil, en bas du bloc de texte */
+/* Bouton sous le texte, icônes des réseaux juste en dessous */
+.hero h1,
+.hero h1 .hero-titre-texte {
+	color: #fff;
+}
+.hero h1 span {
+	color: rgba(255, 255, 255, 0.78);
+}
+.hero .carte-reunion {
+	color: rgba(255, 255, 255, 0.9);
+}
+.hero .carte-reunion circle {
+	stroke: #fff;
+	stroke-width: 0.9;
+}
+.hero .carte-reunion path {
+	fill: rgba(255, 255, 255, 0.12);
+	stroke-width: 1.2;
+}
+/* Sur téléphone : la photo en bandeau au-dessus, le texte en dessous sur fond sombre */
+@media (max-width: 760px) {
+	.hero {
+		display: block;
+		height: auto;
+		padding: 0 0 2.5rem;
+	}
+	.hero-fond {
+		position: relative;
+		height: 62vw;
+		margin-bottom: 1.5rem;
+	}
+	.hero::after {
+		display: none;
+	}
+	.hero .hero-reseaux {
+		margin-top: 1.5rem;
+	}
 }
 .surtitre {
 	text-transform: uppercase;
@@ -182,11 +287,7 @@ nav a:hover {
 	letter-spacing: -0.03em;
 	margin: 0.3em 0 0.4em;
 }
-.hero h1 {
-	color: var(--encre);
-}
 .hero h1 span {
-	color: var(--doux);
 	white-space: nowrap;
 }
 /* Contour de La Réunion à droite du titre, haut comme les deux lignes « Escalade / & canyoning » */
@@ -796,20 +897,9 @@ footer .petit {
 	align-items: center;
 	gap: 2rem;
 }
-.hero-logo {
-	width: 100%;
-	max-width: 380px;
-	height: auto;
-	justify-self: end;
-}
 @media (max-width: 760px) {
 	.hero-grille {
 		grid-template-columns: 1fr;
-	}
-	.hero-logo {
-		order: -1;
-		max-width: 180px;
-		justify-self: start;
 	}
 }
 

@@ -81,5 +81,16 @@
 		],
 		"largeur": 400,
 		"hauteur": 392
+	},
+	"hero-canyon": {
+		"largeurs": [
+			400,
+			800,
+			1200,
+			1600,
+			2400
+		],
+		"largeur": 3230,
+		"hauteur": 2256
 	}
 }

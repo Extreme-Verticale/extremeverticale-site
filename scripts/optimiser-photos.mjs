@@ -11,7 +11,7 @@ import { readdir, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, parse } from 'node:path';
 import sharp from 'sharp';
 
-const LARGEURS = [400, 800, 1200, 1600];
+const LARGEURS = [400, 800, 1200, 1600, 2400];
 const SORTIE = 'static/media';
 const MANIFESTE = 'src/lib/media.json';
 

@@ -178,6 +178,15 @@
 
 <main id="haut">
     <section class="hero">
+        <div class="hero-fond" aria-hidden="true">
+            <Photo
+                nom="hero-canyon"
+                alt=""
+                sizes="100vw"
+                position="62% 55%"
+                loading="eager"
+            />
+        </div>
         <div class="conteneur hero-grille">
             <div>
                 <p class="surtitre">
@@ -210,43 +219,36 @@
                     verticalité, en salle à Saint-Pierre et en extérieur sur
                     toute l’île de la Réunion.
                 </p>
-                <div class="actions">
+                <div class="actions hero-actions">
                     <a class="bouton plein bouton-adherer" href="#adherer">
                         Adhérer au club
                     </a>
-                    <div class="barre-reseaux hero-reseaux">
-                        <a
-                            href={club.facebook}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label="Facebook"
-                            title="Facebook">{@render iconeFacebook(28)}</a
-                        >
-                        <a
-                            href={club.youtube}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label="YouTube"
-                            title="YouTube">{@render iconeYoutube(24)}</a
-                        >
-                        <a
-                            href={club.instagram}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label="Instagram"
-                            title="Instagram"
-                            >{@render iconeInstagram(28, "hero")}</a
-                        >
-                    </div>
+                </div>
+                <div class="barre-reseaux hero-reseaux">
+                    <a
+                        href={club.facebook}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Facebook"
+                        title="Facebook">{@render iconeFacebook(28)}</a
+                    >
+                    <a
+                        href={club.youtube}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="YouTube"
+                        title="YouTube">{@render iconeYoutube(24)}</a
+                    >
+                    <a
+                        href={club.instagram}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Instagram"
+                        title="Instagram"
+                        >{@render iconeInstagram(28, "hero")}</a
+                    >
                 </div>
             </div>
-            <img
-                class="hero-logo"
-                src="/logo-ev.png"
-                alt="Logo {club.nom}"
-                width="600"
-                height="439"
-            />
         </div>
     </section>
 
