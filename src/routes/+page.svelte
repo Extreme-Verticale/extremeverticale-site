@@ -141,7 +141,13 @@
 <header class="barre">
     <div class="conteneur barre-in">
         <a href="#haut" class="marque">
-            <img src="/logo-ev.png" alt="" width="52" height="38" />{club.nom}
+            <img
+                src="/logo-ev-104.png"
+                srcset="/logo-ev-52.png 1x, /logo-ev-104.png 2x, /logo-ev-156.png 3x"
+                alt=""
+                width="52"
+                height="38"
+            />{club.nom}
         </a>
         <div class="barre-droite">
             <nav id="menu" class:ouvert={menuOuvert}>
@@ -193,6 +199,7 @@
                 sizes="100vw"
                 position="62% 55%"
                 loading="eager"
+                fetchpriority="high"
             />
         </div>
         <div class="conteneur hero-grille">
@@ -410,7 +417,9 @@
                 </div>
                 <figure class="creneaux">
                     <img
-                        src="/creneaux.webp"
+                        src="/creneaux-800.webp"
+                        srcset="/creneaux-800.webp 800w, /creneaux-1500.webp 1500w"
+                        sizes="(max-width: 760px) 92vw, 740px"
                         width="2000"
                         height="1240"
                         loading="lazy"

@@ -7,7 +7,8 @@
 			1600
 		],
 		"largeur": 3840,
-		"hauteur": 5120
+		"hauteur": 5120,
+		"v": "4911c971"
 	},
 	"escalade-salle": {
 		"largeurs": [
@@ -16,7 +17,8 @@
 			1000
 		],
 		"largeur": 1000,
-		"hauteur": 667
+		"hauteur": 667,
+		"v": "2d4483c5"
 	},
 	"formation-canyon": {
 		"largeurs": [
@@ -25,7 +27,8 @@
 			1200
 		],
 		"largeur": 1200,
-		"hauteur": 1600
+		"hauteur": 1600,
+		"v": "5abf3799"
 	},
 	"sorties-canyon": {
 		"largeurs": [
@@ -35,7 +38,8 @@
 			1600
 		],
 		"largeur": 2256,
-		"hauteur": 4000
+		"hauteur": 4000,
+		"v": "fe649c50"
 	},
 	"entrainement-canyon-salle": {
 		"largeurs": [
@@ -45,7 +49,8 @@
 			1600
 		],
 		"largeur": 3840,
-		"hauteur": 5120
+		"hauteur": 5120,
+		"v": "5c2570f5"
 	},
 	"sortie-bloc": {
 		"largeurs": [
@@ -54,7 +59,8 @@
 			1204
 		],
 		"largeur": 1204,
-		"hauteur": 1600
+		"hauteur": 1600,
+		"v": "38c9616c"
 	},
 	"grande-voie": {
 		"largeurs": [
@@ -63,7 +69,8 @@
 			1296
 		],
 		"largeur": 1296,
-		"hauteur": 972
+		"hauteur": 972,
+		"v": "91b74cdd"
 	},
 	"formation-escalade": {
 		"largeurs": [
@@ -73,14 +80,16 @@
 			1600
 		],
 		"largeur": 4284,
-		"hauteur": 5712
+		"hauteur": 5712,
+		"v": "6828c37c"
 	},
 	"rose-verticale-logo": {
 		"largeurs": [
 			400
 		],
 		"largeur": 400,
-		"hauteur": 392
+		"hauteur": 392,
+		"v": "02b52def"
 	},
 	"hero-canyon": {
 		"largeurs": [
@@ -90,7 +99,8 @@
 			1600,
 			2400
 		],
-		"largeur": 3230,
-		"hauteur": 2256
+		"largeur": 3320,
+		"hauteur": 2256,
+		"v": "bfde2a22"
 	}
 }

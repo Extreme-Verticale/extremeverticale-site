@@ -11,6 +11,8 @@
         class?: string;
         position?: string;
         loading?: "lazy" | "eager";
+        /** "high" pour la photo visible dès l'ouverture de la page. */
+        fetchpriority?: "high" | "low" | "auto";
     };
     let {
         nom,
@@ -19,11 +21,15 @@
         class: classe,
         position,
         loading = "lazy",
+        fetchpriority = "auto",
     }: Props = $props();
 
     const infos = $derived((media as Record<string, (typeof media)[keyof typeof media]>)[nom]);
+    // ?v=… : empreinte de l'original, change quand la photo est remplacée (cache navigateur long).
+    const url = (l: number, ext: string) =>
+        `/media/${nom}-${l}.${ext}` + ("v" in infos ? `?v=${infos.v}` : "");
     const srcset = (ext: string) =>
-        infos.largeurs.map((l) => `/media/${nom}-${l}.${ext} ${l}w`).join(", ");
+        infos.largeurs.map((l) => `${url(l, ext)} ${l}w`).join(", ");
     const defaut = $derived(infos.largeurs[Math.min(1, infos.largeurs.length - 1)]);
 </script>
 
@@ -32,14 +38,15 @@
     <source type="image/webp" srcset={srcset("webp")} {sizes} />
     <img
         class={classe}
-        src="/media/{nom}-{defaut}.jpg"
+        src={url(defaut, "jpg")}
         srcset={srcset("jpg")}
         {sizes}
         {alt}
         width={infos.largeur}
         height={infos.hauteur}
         {loading}
-        decoding="async"
+        {fetchpriority}
+        decoding={fetchpriority === "high" ? "sync" : "async"}
         style:object-position={position}
     />
 </picture>

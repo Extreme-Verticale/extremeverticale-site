@@ -9,6 +9,7 @@
 
 import { readdir, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, parse } from 'node:path';
+import { createHash } from 'node:crypto';
 import sharp from 'sharp';
 
 const LARGEURS = [400, 800, 1200, 1600, 2400];
@@ -57,7 +58,10 @@ for (const fichier of fichiers) {
 				.toFile(join(SORTIE, `${nom}-${l}.jpg`))
 		]);
 	}
-	manifeste[nom] = { largeurs, largeur: width, hauteur: height };
+	// Empreinte de l'original : ajoutée aux adresses (?v=…), elle change quand la photo change,
+	// ce qui permet aux navigateurs de garder les images en cache très longtemps.
+	const v = createHash('sha1').update(await readFile(join(source, fichier))).digest('hex').slice(0, 8);
+	manifeste[nom] = { largeurs, largeur: width, hauteur: height, v };
 	console.log(`${nom} : ${width}×${height} → ${largeurs.join(', ')} px`);
 }
 
