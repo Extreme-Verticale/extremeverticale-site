@@ -210,7 +210,7 @@
                             stroke-width="0.8"
                             stroke-linejoin="round"
                         />
-                        <circle cx="28" cy="42" r="2" fill="var(--ciel-texte)" />
+                        <circle cx="28" cy="42" r="2" fill="#044a80" />
                     </svg>
                 </h1>
                 <p class="chapeau">
