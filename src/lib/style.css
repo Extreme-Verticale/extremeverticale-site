@@ -245,17 +245,17 @@ nav a:hover {
 	color: #fff;
 }
 
-/* « Adhérer au club » : le seul bouton en couleur du site, pour qu'on le repère tout de suite. */
+/* « Adhérer au club » : bleu foncé du logo EV, le seul bouton en couleur du site. */
 .bouton.bouton-adherer {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.5em;
-	background: #0071e3;
-	border-color: #0071e3;
+	background: #044a80;
+	border-color: #044a80;
 	color: #fff;
 	font-weight: 600;
 	padding: 0.85rem 1.6rem;
-	box-shadow: 0 6px 18px rgba(0, 113, 227, 0.3);
+	box-shadow: 0 6px 18px rgba(4, 74, 128, 0.3);
 	transition:
 		background 0.2s,
 		border-color 0.2s,
@@ -263,14 +263,14 @@ nav a:hover {
 		transform 0.2s;
 }
 .bouton.bouton-adherer:hover {
-	background: #0058b0;
-	border-color: #0058b0;
+	background: #032f52;
+	border-color: #032f52;
 	color: #fff;
-	box-shadow: 0 8px 24px rgba(0, 113, 227, 0.4);
+	box-shadow: 0 8px 24px rgba(4, 74, 128, 0.4);
 	transform: translateY(-1px);
 }
 .bouton.bouton-adherer:focus-visible {
-	outline: 3px solid rgba(0, 113, 227, 0.45);
+	outline: 3px solid rgba(4, 74, 128, 0.45);
 	outline-offset: 3px;
 }
 @media (prefers-reduced-motion: reduce) {
