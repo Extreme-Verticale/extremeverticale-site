@@ -105,7 +105,8 @@ export async function chargerActualites(): Promise<Actualite[] | null> {
 	if (!lignes) return null;
 	const jour = aujourdhui();
 	return lignes
-		.filter((l) => l.titre && oui(l.publie ?? 'oui'))
+		// Seules les lignes dont la colonne « Publié » vaut « oui » sont affichées (vide ou « non » : masquée).
+		.filter((l) => l.titre && /^oui$/i.test((l.publie ?? '').trim()))
 		.map((l) => {
 			const date = lireDate(l.date ?? '');
 			return {
