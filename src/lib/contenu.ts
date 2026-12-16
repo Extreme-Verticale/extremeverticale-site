@@ -55,6 +55,8 @@ export const adhesion = {
 					imagePosition: '45% 40%'
 				},
 				{
+					// masque: true → la case est conservée mais n’est pas affichée sur le site
+					masque: true,
 					titre: 'Grande Voie',
 					texte: 'Gravir de grandes parois en plusieurs longueurs de corde, en cordée avec le club.',
 					image: 'grande-voie',

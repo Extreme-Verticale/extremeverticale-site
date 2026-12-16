@@ -343,7 +343,7 @@
                 {#each adhesion.activites as rangee (rangee.discipline)}
                     <h4 class="rangee-titre">{rangee.discipline}</h4>
                     <div class="activites">
-                        {#each rangee.cases as a (a.titre)}
+                        {#each rangee.cases.filter((c) => !("masque" in c && c.masque)) as a (a.titre)}
                             <article
                                 class="activite"
                                 class:activite-logo={"imageLogo" in a}
