@@ -2281,7 +2281,7 @@ footer .petit {
 .bo-emprunts-aide {
 	margin: 0 0 0.75rem;
 	color: var(--doux);
-	font-size: 0.85rem;
+	font-size: 1.05rem;
 }
 /* Actualités : bouton « Je m’inscris » à droite de l'actualité (« Nécessite inscription ? » = oui) */
 .sortie.actu-evenement {
