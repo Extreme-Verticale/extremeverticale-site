@@ -1,5 +1,5 @@
 // Textes fixes du site (présentation, charte, liens).
-// Les sorties, actualités, horaires et tarifs viennent de Google Sheets (voir CONFIGURATION.md) ;
+// Les sorties, actualités et tarifs viennent de Google Sheets (voir CONFIGURATION.md) ;
 // les valeurs ci-dessous ne servent que de secours si une feuille n'est pas branchée.
 
 export const club = {
@@ -140,14 +140,9 @@ export const tarifsSecours = [
 	}
 ];
 
-// Horaires de secours, affichés tant que la feuille Google « Horaires » n'est pas branchée.
+// Adresse de la salle (les créneaux sont dans l'image static/creneaux.webp).
 export const salle = {
 	adresse: ['Gymnase Gaston Richardson', 'Route Départementale 29', '97410 Saint-Pierre', 'La Réunion'],
-	horaires: [
-		{ jour: 'Lundi', heures: '18h30 – 21h30' },
-		{ jour: 'Mardi', heures: '18h30 – 21h30', note: 'à partir d’octobre : début à 19h30' },
-		{ jour: 'Jeudi', heures: '18h30 – 21h30' }
-	],
 	remarque: 'Salle fermée les jours fériés'
 };
 

@@ -1,22 +1,27 @@
 // Transforme les lignes des feuilles Google en données prêtes à afficher.
 // Si une feuille n'est pas configurée ou ne répond pas, le site garde le contenu de secours de contenu.ts.
-import { salle as salleSecours, tarifsSecours } from '#lib/contenu.ts';
-import { lireFeuille, sheetsConfigure, type Ligne, type NomFeuille } from './sheets.ts';
+import { tarifsSecours } from '#lib/contenu.ts';
+import { lireFeuille, numeroterColonne, sheetsConfigure, type Ligne, type NomFeuille } from './sheets.ts';
 
 export type Sortie = {
+	cle: string; // colonne « Clé » (S-001…), reprise dans « Log sorties »
 	date: string; // AAAA-MM-JJ
 	dateTexte: string;
-	heure: string;
+	nom: string; // colonne « Nom de la sortie »
 	activite: string;
 	lieu: string;
 	niveau: string;
 	places: string;
 	encadrant: string;
-	description: string;
-	lien: string;
+	commentaire: string; // colonne « Commentaire de l’encadrant »
 };
-export type Actualite = { date: string; dateTexte: string; titre: string; texte: string; lien: string; photo: string };
-export type Horaire = { jour: string; heures: string; note?: string };
+export type Actualite = {
+	date: string;
+	dateTexte: string;
+	titre: string;
+	texte: string;
+	evenement: boolean; // colonne « Nécessite inscription ? » = « oui » : bouton « Je m’inscris »
+};
 export type Tarif = { libelle: string; montant: string; detail: string; lien?: string; periode?: string };
 
 const FUSEAU = 'Indian/Reunion';
@@ -75,28 +80,43 @@ async function lireOuSecours(nom: NomFeuille): Promise<Ligne[] | null> {
 	}
 }
 
+/** Identifiant de secours d'une sortie (date, titre et lieu), pour une ligne qui n'a pas encore de « Clé ». */
+export function cleSortie(date: string, titre: string, lieu: string): string {
+	const n = (t: string) => t.trim().toLowerCase();
+	return [lireDate(date) || date, n(titre), n(lieu)].join('|');
+}
+
 export async function chargerSorties(): Promise<Sortie[] | null> {
-	const lignes = await lireOuSecours('sorties');
+	let lignes = await lireOuSecours('sorties');
 	if (!lignes) return null;
+	// Nouvelle sortie sans clé : le site lui en attribue une (S-001, S-002…), puis relit l'onglet.
+	if (lignes.some((l) => !(l.cle ?? '').trim())) {
+		try {
+			if (await numeroterColonne('sorties', 'cle', 'S-')) lignes = (await lireOuSecours('sorties')) ?? lignes;
+		} catch (e) {
+			console.error('Sorties : attribution des clés impossible', e);
+		}
+	}
 	const jour = aujourdhui();
 	return lignes
 		.map((l) => {
 			const date = lireDate(l.date ?? '');
+			const nom = (l.nom_de_la_sortie ?? l.nom ?? '').trim();
 			return {
+				cle: (l.cle ?? '').trim() || cleSortie(date, nom || (l.lieu ?? ''), l.lieu ?? ''),
 				date,
 				dateTexte: dateLisible(date),
-				heure: l.heure ?? '',
+				nom,
 				activite: l.activite ?? '',
 				lieu: l.lieu ?? '',
 				niveau: l.niveau ?? '',
 				places: l.places ?? '',
 				encadrant: l.encadrant ?? '',
-				description: l.description ?? '',
-				lien: lienSur(l.lien ?? '')
+				commentaire: (l.commentaire_de_l_encadrant ?? l.commentaire ?? '').trim()
 			};
 		})
-		.filter((s) => s.date && s.date >= jour && (s.lieu || s.activite))
-		.sort((a, b) => a.date.localeCompare(b.date) || a.heure.localeCompare(b.heure))
+		.filter((s) => s.date && s.date >= jour && (s.nom || s.lieu || s.activite))
+		.sort((a, b) => a.date.localeCompare(b.date) || a.nom.localeCompare(b.nom))
 		.slice(0, 12);
 }
 
@@ -105,8 +125,8 @@ export async function chargerActualites(): Promise<Actualite[] | null> {
 	if (!lignes) return null;
 	const jour = aujourdhui();
 	return lignes
-		// Seules les lignes dont la colonne « Publié » vaut « oui » sont affichées (vide ou « non » : masquée).
-		.filter((l) => l.titre && /^oui$/i.test((l.publie ?? '').trim()))
+		// Toute ligne qui a un titre est affichée.
+		.filter((l) => l.titre)
 		.map((l) => {
 			const date = lireDate(l.date ?? '');
 			return {
@@ -114,28 +134,13 @@ export async function chargerActualites(): Promise<Actualite[] | null> {
 				dateTexte: dateLisible(date, true),
 				titre: l.titre,
 				texte: l.texte ?? '',
-				lien: lienSur(l.lien ?? ''),
-				photo: lienPhoto(l.photo ?? '')
+				evenement: /^oui$/i.test((l.necessite_inscription ?? l.evenement ?? '').trim())
 			};
 		})
 		// Actualités passées masquées ; la plus proche en haut, la plus lointaine en bas, celles sans date à la fin.
 		.filter((a) => !a.date || a.date >= jour)
 		.sort((a, b) => (!a.date ? 1 : 0) - (!b.date ? 1 : 0) || a.date.localeCompare(b.date))
 		.slice(0, 6);
-}
-
-export async function chargerHoraires(): Promise<{ horaires: Horaire[]; depuisSheets: boolean }> {
-	const lignes = await lireOuSecours('horaires');
-	const horaires = (lignes ?? [])
-		.filter((l) => l.jour)
-		.map((l) => ({
-			jour: l.jour,
-			heures: [l.debut, l.fin].filter(Boolean).join(' – '),
-			note: l.remarque || undefined
-		}));
-	return horaires.length
-		? { horaires, depuisSheets: true }
-		: { horaires: salleSecours.horaires, depuisSheets: false };
 }
 
 /** « 1er septembre 2026 », « 31 août 2027 » (texte d'origine si ce n'est pas une date reconnue). */

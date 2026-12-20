@@ -177,6 +177,45 @@ nav a:hover {
 .barre-reseaux a:hover {
 	opacity: 1;
 }
+/* Petits écrans : barre plus serrée pour garder logo, icônes et bouton Menu sur une ligne */
+@media (max-width: 760px) {
+	.barre-droite {
+		gap: 0.45rem;
+	}
+	.barre-reseaux {
+		gap: 0.4rem;
+	}
+}
+/* Icône de connexion à droite des réseaux */
+.barre-reseaux .lien-connexion {
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	margin-left: 0.6rem;
+	border-radius: 50%;
+	/* Bleu intermédiaire du logo EV (bas du « E » et du « A ») */
+	background: #55aded;
+	color: #fff;
+	opacity: 1;
+	transition: background 0.2s;
+}
+.barre-reseaux .lien-connexion:hover {
+	background: #3b98de;
+}
+.barre-reseaux .lien-connexion:focus-visible {
+	outline: 3px solid rgba(85, 173, 237, 0.5);
+	outline-offset: 2px;
+}
+.barre-reseaux .lien-connexion svg {
+	width: 16px;
+	height: 16px;
+}
+@media (max-width: 760px) {
+	.barre-reseaux .lien-connexion {
+		margin-left: 0.35rem;
+	}
+}
 /* Mêmes icônes à droite du bouton « Adhérer au club » dans l'accueil */
 .hero-reseaux {
 	gap: 1.4rem;
@@ -255,6 +294,36 @@ nav a:hover {
 	background: rgba(255, 255, 255, 0.97);
 	border-color: transparent;
 	color: #1d1d1f;
+}
+/* « Connexion » à côté d'« Adhérer au club » : contour blanc, fond transparent */
+.hero .hero-actions .bouton-connexion {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: var(--largeur-bouton-hero);
+	padding: 0.85rem 1.6rem;
+	font-weight: 600;
+	color: #fff;
+	background: rgba(0, 0, 0, 0.25);
+	border: 1px solid rgba(255, 255, 255, 0.85);
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px);
+}
+.hero .hero-actions .bouton-connexion:hover {
+	background: rgba(0, 0, 0, 0.4);
+	border-color: #fff;
+	color: #fff;
+}
+.hero .hero-actions .bouton-connexion:focus-visible {
+	outline: 3px solid rgba(255, 255, 255, 0.7);
+	outline-offset: 3px;
+}
+/* Les deux boutons du hero l'un sous l'autre */
+.hero .hero-actions {
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 1.1rem;
 }
 /* Icônes des réseaux en bas à gauche de la photo, sur le même fond que le bouton,
    posées sur le bord bas de l'image (coins du haut légèrement arrondis) */
@@ -970,7 +1039,8 @@ footer .petit {
 }
 @media (max-width: 760px) {
 	.hero-grille {
-		grid-template-columns: 1fr;
+		/* minmax(0, …) : la colonne ne dépasse jamais la largeur de l'écran */
+		grid-template-columns: minmax(0, 1fr);
 	}
 }
 
@@ -1124,4 +1194,1168 @@ footer .petit {
 	.champs-2 {
 		grid-template-columns: 1fr;
 	}
+}
+
+/* Page de connexion au back office */
+.page-connexion {
+	min-height: 100vh;
+	min-height: 100dvh;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 1.5rem;
+	padding: 2rem 1.25rem;
+	position: relative;
+	isolation: isolate;
+	background: #1d1d1f;
+}
+/* Photo du bandeau d'accueil en fond, légèrement assombrie */
+.connexion-fond,
+.connexion-fond .photo-cadre,
+.connexion-fond img {
+	position: fixed;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	z-index: -2;
+}
+.connexion-fond {
+	opacity: 0.5;
+}
+.page-connexion::after {
+	content: '';
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	background: rgba(0, 0, 0, 0.35);
+}
+.connexion-logo {
+	display: block;
+	width: fit-content;
+	margin: 0 auto 1rem;
+}
+.connexion-logo img {
+	display: block;
+	height: auto;
+}
+.connexion-carte {
+	width: 100%;
+	max-width: 400px;
+	background: #fff;
+	border-radius: var(--rayon);
+	padding: clamp(1.75rem, 5vw, 2.5rem);
+	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+}
+.connexion-carte h1 {
+	font-size: 1.75rem;
+	text-align: center;
+	margin-bottom: 1.25rem;
+}
+.connexion-intro {
+	text-align: center;
+	color: var(--doux);
+	margin-bottom: 1.5rem;
+}
+.connexion-carte .message-erreur {
+	margin-bottom: 1.25rem;
+	font-size: 0.95rem;
+}
+.connexion-formulaire {
+	display: grid;
+	gap: 1rem;
+}
+.connexion-formulaire button {
+	width: 100%;
+	margin-top: 0.5rem;
+	cursor: pointer;
+	font: inherit;
+	font-weight: 600;
+}
+.connexion-formulaire button:disabled {
+	opacity: 0.6;
+	cursor: wait;
+}
+.connexion-retour {
+	display: block;
+	width: 100%;
+	margin-top: 0.75rem;
+	text-align: center;
+	font: inherit;
+	font-weight: 600;
+	text-decoration: none;
+	box-sizing: border-box;
+}
+.connexion-aide {
+	color: var(--doux);
+	font-size: 0.85rem;
+}
+
+/* Back office */
+.bo-barre {
+	position: sticky;
+	top: 0;
+	z-index: 10;
+	background: rgba(255, 255, 255, 0.9);
+	border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+	backdrop-filter: saturate(180%) blur(20px);
+	-webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+.bo-barre-in {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 60px;
+	gap: 1rem;
+}
+.bo-titre {
+	font-weight: 700;
+	/* Le logo est plus « lourd » vers le bas : on descend un peu le nom pour l'aligner à l'œil */
+	position: relative;
+	top: 2px;
+}
+/* Déconnexion : même disque bleu que l'icône de connexion de la page d'accueil */
+.bo-deconnexion {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: #55aded;
+	color: #fff;
+	cursor: pointer;
+	transition: background 0.2s;
+}
+.bo-deconnexion:hover {
+	background: #3b98de;
+}
+.bo-deconnexion:focus-visible {
+	outline: 3px solid rgba(85, 173, 237, 0.5);
+	outline-offset: 2px;
+}
+.bo-section {
+	padding: clamp(2.75rem, 6vw, 4.75rem) 0;
+}
+.bo-infos {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 0.5rem 1.5rem;
+	margin: 0;
+	max-width: 60rem;
+}
+.bo-infos dt {
+	color: var(--doux);
+}
+.bo-infos dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+.bo-bientot {
+	color: var(--doux);
+	margin: 0;
+}
+
+/* Texte lu par les lecteurs d'écran, invisible à l'écran */
+.visuellement-cache {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+.bo-barre .barre-droite form {
+	display: flex;
+}
+/* Back office : logo remonté de quelques pixels dans l'en-tête */
+.bo-barre .marque-logo {
+	position: relative;
+	top: -2px;
+}
+/* Back office : modification du lieu de covoiturage */
+.bo-valeur {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+.bo-editer {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: 1px solid var(--glacier);
+	border-radius: 50%;
+	background: #fff;
+	color: #00497e;
+	cursor: pointer;
+	transition: background 0.2s, border-color 0.2s;
+}
+.bo-editer:hover {
+	background: var(--fond-alt);
+	border-color: #55aded;
+}
+.bo-editer:focus-visible {
+	outline: 3px solid rgba(85, 173, 237, 0.5);
+	outline-offset: 2px;
+}
+.bo-edition {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+}
+.bo-edition input,
+.bo-edition select {
+	flex: 1 1 16rem;
+	min-width: 0;
+	font: inherit;
+	padding: 0.45rem 0.7rem;
+	border: 1px solid var(--glacier);
+	border-radius: 8px;
+}
+.bo-edition select {
+	background: #fff;
+	max-width: 22rem;
+}
+.bo-edition input:focus,
+.bo-edition select:focus {
+	outline: 2px solid #55aded;
+	outline-offset: 1px;
+}
+.bo-petit-bouton {
+	padding: 0.45rem 1rem;
+	font-size: 0.9rem;
+	cursor: pointer;
+}
+.bo-erreur {
+	flex-basis: 100%;
+	margin: 0;
+	color: #b3261e;
+	font-size: 0.9rem;
+}
+.bo-ok {
+	margin-left: 0.6rem;
+	color: #1f7a3d;
+	font-size: 0.9rem;
+}
+/* Back office : encart (ex. location de combinaisons) */
+.bo-encart {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 1rem;
+	margin-top: 1.75rem;
+	padding: 1.4rem 1.6rem;
+	max-width: 46rem;
+	background: #fff;
+	border: 1px solid var(--glacier);
+	border-radius: var(--rayon);
+}
+.bo-encart h3 {
+	margin: 0 0 0.4rem;
+	font-size: 1.15rem;
+}
+.bo-encart p {
+	margin: 0;
+	color: var(--doux);
+}
+/* Petits écrans : libellé au-dessus de la valeur dans « Mes informations » */
+@media (max-width: 560px) {
+	.bo-infos {
+		grid-template-columns: 1fr;
+		gap: 0.15rem;
+	}
+	.bo-infos dd {
+		margin-bottom: 0.75rem;
+	}
+}
+/* Back office : fiche « Correspondance des tailles », affichée au survol ou au toucher */
+.bo-survol {
+	position: relative;
+	display: inline-flex;
+}
+.bo-survol-lien {
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	font-size: 0.85rem;
+	color: #00497e;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+	cursor: pointer;
+}
+.bo-survol-carte {
+	display: none;
+	position: absolute;
+	/* au-dessus du lien : la ligne est en bas de page, la fiche y serait coupée */
+	bottom: calc(100% + 8px);
+	left: 0;
+	z-index: 20;
+	width: max-content;
+	max-width: calc(100vw - 2.5rem);
+	padding: 1rem 1.1rem;
+	background: #fff;
+	border: 1px solid var(--glacier);
+	border-radius: var(--rayon);
+	box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+	color: var(--encre);
+	font-size: 0.85rem;
+}
+/* petite zone invisible entre le lien et la fiche, pour ne pas la perdre en descendant la souris */
+.bo-survol-carte::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: -10px;
+	height: 10px;
+}
+.bo-survol:hover .bo-survol-carte,
+.bo-survol:focus-within .bo-survol-carte,
+.bo-survol.ouvert .bo-survol-carte {
+	display: block;
+}
+.bo-survol-titre {
+	display: block;
+	margin-bottom: 0.5rem;
+	font-size: 0.95rem;
+}
+.bo-survol-carte table {
+	border-collapse: collapse;
+}
+.bo-survol-carte th,
+.bo-survol-carte td {
+	padding: 0.25rem 0.9rem 0.25rem 0;
+	text-align: left;
+	white-space: nowrap;
+	border-bottom: 1px solid var(--fond-alt);
+}
+.bo-survol-carte thead th {
+	color: var(--doux);
+	font-weight: 600;
+}
+.bo-survol-carte tbody th {
+	font-weight: 600;
+}
+/* Petits écrans : le lien passe sous la valeur, et la fiche reste dans l'écran */
+@media (max-width: 560px) {
+	.bo-valeur {
+		flex-wrap: wrap;
+	}
+	.bo-survol {
+		flex-basis: 100%;
+	}
+	.bo-survol-carte {
+		max-width: calc(100vw - 2.5rem);
+		padding: 0.8rem 0.9rem;
+	}
+	.bo-survol-carte th,
+	.bo-survol-carte td {
+		padding-right: 0.6rem;
+		white-space: normal;
+	}
+}
+.bo-valeur .bo-petit-bouton {
+	margin-left: 0.4rem;
+	text-decoration: none;
+}
+@media (max-width: 560px) {
+	.bo-valeur .bo-petit-bouton {
+		margin-left: 0;
+	}
+}
+/* Valeur, liens et bouton d'une ligne de « Mes informations » : sans coupure à l'intérieur */
+.bo-valeur {
+	flex-wrap: wrap;
+	row-gap: 0.4rem;
+}
+.bo-valeur .bo-petit-bouton,
+.bo-survol-lien {
+	white-space: nowrap;
+}
+/* Back office : sous-section « Matériel nécessaire pour les activités » */
+.bo-materiel {
+	margin-top: 2.5rem;
+	padding-top: 2rem;
+	border-top: 1px solid var(--glacier);
+}
+.bo-materiel h3 {
+	margin: 0 0 1.25rem;
+	font-size: 1.35rem;
+}
+.bo-materiel h4 {
+	margin: 0 0 0.75rem;
+	font-size: 1.05rem;
+	color: #00497e;
+}
+/* Escalade puis Canyon, l'une sous l'autre */
+.bo-materiel-grille {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 2rem;
+}
+.bo-materiel-intro {
+	margin: -0.5rem 0 0.6rem;
+	color: var(--doux);
+	max-width: 46rem;
+}
+/* Besoin en matériel : noir si équipé, bleu (mis en avant) si non équipé */
+.bo-a-preter {
+	color: #00497e;
+	font-weight: 700;
+}
+/* Back office : frais de covoiturage */
+.bo-tableau-defile {
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
+	margin-bottom: 2rem;
+}
+.bo-tableau-covoit {
+	border-collapse: collapse;
+	min-width: 46rem;
+	background: #fff;
+	font-size: 0.95rem;
+}
+.bo-tableau-covoit th,
+.bo-tableau-covoit td {
+	border: 1px solid #c9dbe8;
+	padding: 0.45rem 0.7rem;
+}
+.bo-tableau-covoit thead th {
+	background: #e6f2fb;
+	color: var(--encre);
+	font-weight: 600;
+	text-align: center;
+}
+.bo-tableau-covoit thead th:first-child {
+	text-align: left;
+}
+.bo-tableau-covoit .bo-covoit-titre {
+	background: #00497e;
+	color: #fff;
+	font-size: 1.05rem;
+}
+.bo-tableau-covoit .bo-covoit-sous-titre {
+	background: #cfe6f7;
+}
+.bo-tableau-covoit .bo-covoit-n {
+	background: #8fcaf0;
+	min-width: 4rem;
+}
+.bo-tableau-covoit tbody th {
+	text-align: left;
+	font-weight: 400;
+	white-space: nowrap;
+}
+.bo-covoit-cout {
+	text-align: right;
+	white-space: nowrap;
+}
+.bo-covoit-part {
+	text-align: center;
+	font-weight: 600;
+	color: #00497e;
+	white-space: nowrap;
+}
+.bo-precisions {
+	background: #e6f2fb;
+	border: 1px solid #c9dbe8;
+	border-radius: 12px;
+	padding: 1.25rem 1.5rem;
+	max-width: 60rem;
+}
+.bo-precisions h3 {
+	margin: 0 0 0.9rem;
+	text-decoration: underline;
+}
+.bo-precisions p {
+	margin: 0 0 0.8rem;
+}
+.bo-precisions p:last-child {
+	margin-bottom: 0;
+}
+.bo-souligne {
+	text-decoration: underline;
+}
+.bo-exemple {
+	font-style: italic;
+}
+@media (max-width: 560px) {
+	.bo-tableau-covoit {
+		min-width: 40rem;
+		font-size: 0.88rem;
+	}
+	.bo-tableau-covoit tbody th {
+		white-space: normal;
+		min-width: 9rem;
+	}
+	.bo-tableau-covoit thead th:nth-child(2) {
+		min-width: 5.5rem;
+	}
+}
+.bo-covoit-intro {
+	margin: -0.5rem 0 1.5rem;
+	color: var(--doux);
+}
+/* Back office : cartes de sortie sur fond blanc */
+.bo-section:not(.alt) .sortie {
+	border: 1px solid var(--glacier);
+}
+@media (max-width: 560px) {
+	.bo-section .sortie {
+		grid-template-columns: 1fr;
+		gap: 0.5rem;
+		padding: 1.1rem 1.2rem;
+	}
+}
+.bo-sortie-activite {
+	align-self: flex-start;
+	margin: 0.5rem 0 0;
+	/* Sans pastille : le texte s'aligne à gauche sur la date */
+	background: none;
+	padding: 0;
+	border-radius: 0;
+}
+/* Back office : bouton « Je m'inscris » à droite de chaque sortie */
+.bo-sortie {
+	grid-template-columns: 11rem minmax(0, 1fr) auto;
+}
+.bo-sortie-action {
+	align-self: center;
+}
+.bo-sortie-action .bouton {
+	white-space: nowrap;
+	text-decoration: none;
+	font: inherit;
+	font-weight: 600;
+	font-size: 0.95rem;
+	line-height: 1.2;
+	padding: 0.7rem 1.3rem;
+	cursor: pointer;
+}
+@media (max-width: 560px) {
+	.bo-section .bo-sortie {
+		grid-template-columns: 1fr;
+	}
+	.bo-sortie-action {
+		align-self: stretch;
+	}
+	.bo-sortie-action .bouton {
+		width: 100%;
+		text-align: center;
+	}
+}
+.bo-materiel-puces {
+	margin: 0 0 1.5rem;
+	padding-left: 1.25rem;
+	color: var(--doux);
+	max-width: 46rem;
+}
+.bo-materiel-puces li + li {
+	margin-top: 0.3rem;
+}
+/* Back office : fenêtre d'inscription à une sortie */
+.bo-fenetre {
+	border: none;
+	border-radius: 16px;
+	padding: 0;
+	width: min(36rem, calc(100vw - 2rem));
+	max-height: calc(100vh - 2rem);
+	box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+}
+.bo-fenetre::backdrop {
+	background: rgba(10, 20, 35, 0.55);
+}
+.bo-inscription {
+	padding: 1.5rem 1.75rem 1.75rem;
+}
+.bo-fenetre-entete {
+	display: flex;
+	align-items: start;
+	justify-content: space-between;
+	gap: 1rem;
+	margin-bottom: 1.25rem;
+}
+.bo-fenetre-entete h2 {
+	margin: 0;
+	font-size: 1.5rem;
+}
+.bo-fenetre-fermer {
+	border: none;
+	background: none;
+	font-size: 1.8rem;
+	line-height: 1;
+	cursor: pointer;
+	color: var(--doux);
+	padding: 0 0.25rem;
+}
+.bo-inscription-infos {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 0.6rem 1.25rem;
+	margin: 0 0 1.5rem;
+}
+.bo-inscription-infos dt {
+	color: var(--doux);
+}
+.bo-inscription-infos dd {
+	margin: 0;
+	font-weight: 600;
+}
+.bo-majuscule::first-letter {
+	text-transform: uppercase;
+}
+.bo-inscription-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 0.75rem;
+}
+.bo-inscription-actions .bouton {
+	white-space: nowrap;
+}
+/* « Se désinscrire » à gauche, à l'écart des deux autres boutons */
+.bo-inscription-actions .bouton-desinscrire {
+	margin-right: auto;
+	order: -1;
+}
+@media (max-width: 560px) {
+	.bo-inscription-infos {
+		grid-template-columns: 1fr;
+		gap: 0.15rem;
+	}
+	.bo-inscription-infos dd {
+		margin-bottom: 0.6rem;
+	}
+}
+/* Inscription à une sortie : confirmation et repère « Inscrit(e) » */
+.bo-inscription-ok {
+	color: #1e7b34;
+	font-weight: 600;
+	margin: 0 0 1rem;
+}
+.bo-inscription .bo-erreur {
+	margin: 0 0 1rem;
+}
+.bo-inscription-actions .bouton {
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+.bo-inscription-actions .bouton:disabled {
+	opacity: 0.6;
+	cursor: wait;
+}
+.bo-inscrit {
+	display: inline-block;
+	font-weight: 700;
+	color: #1e7b34;
+	white-space: nowrap;
+	padding: 0.7rem 0.4rem;
+}
+/* Back office : page en cours dans le menu */
+.bo-barre nav a[aria-current='page'] {
+	color: var(--encre);
+	font-weight: 700;
+}
+/* Page « Covoiturage » : texte un peu plus petit */
+.bo-page-covoit .entete-section h2 {
+	font-size: clamp(1.6rem, 3.2vw, 2.3rem);
+}
+.bo-page-covoit .bo-covoit-intro,
+.bo-page-covoit .bo-precisions {
+	font-size: 0.9rem;
+}
+.bo-page-covoit .bo-precisions h3 {
+	font-size: 1rem;
+}
+.bo-page-covoit .bo-tableau-covoit {
+	font-size: 0.85rem;
+}
+/* Inscription : matériel à emprunter pour la sortie */
+.bo-inscription-materiel {
+	border: 1px solid var(--trait, #dde3ea);
+	border-radius: 12px;
+	padding: 1rem 1.25rem 1.1rem;
+	margin: 0 0 1.25rem;
+}
+.bo-inscription-materiel legend {
+	font-weight: 700;
+	padding: 0 0.4rem;
+}
+.bo-inscription-aide {
+	color: var(--doux);
+	font-size: 0.85rem;
+	margin: 0 0 0.75rem;
+}
+.bo-inscription-ligne {
+	display: grid;
+	grid-template-columns: 9rem minmax(8rem, 1fr) auto;
+	align-items: center;
+	gap: 0.75rem;
+	margin-bottom: 0.5rem;
+}
+.bo-inscription-ligne select {
+	font: inherit;
+	padding: 0.4rem 0.5rem;
+	border: 1px solid #c9d3dd;
+	border-radius: 8px;
+	background: #fff;
+}
+@media (max-width: 560px) {
+	.bo-inscription-ligne {
+		grid-template-columns: 1fr;
+		gap: 0.25rem;
+	}
+}
+/* Back office : sorties en cartes */
+.bo-cartes-sorties {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+	gap: 1.5rem;
+}
+.bo-carte-sortie {
+	--teinte-1: #3b4a5a;
+	--teinte-2: #7b8a9a;
+	display: flex;
+	flex-direction: column;
+	background: #fff;
+	border-radius: 20px;
+	overflow: hidden;
+	box-shadow:
+		0 1px 2px rgba(15, 30, 50, 0.06),
+		0 8px 24px rgba(15, 30, 50, 0.08);
+	transition:
+		transform 0.2s ease,
+		box-shadow 0.2s ease;
+}
+.bo-carte-sortie[data-type='canyon'] {
+	--teinte-1: #00497e;
+	--teinte-2: #55aded;
+}
+.bo-carte-sortie[data-type='escalade'] {
+	--teinte-1: #b4410f;
+	--teinte-2: #f2a33a;
+}
+.bo-carte-sortie:hover {
+	transform: translateY(-4px);
+	box-shadow:
+		0 2px 4px rgba(15, 30, 50, 0.06),
+		0 18px 40px rgba(15, 30, 50, 0.14);
+}
+.bo-carte-bandeau {
+	position: relative;
+	display: flex;
+	align-items: flex-end;
+	gap: 1rem;
+	padding: 1.25rem 1.25rem 1.1rem;
+	min-height: 7.5rem;
+	color: #fff;
+	background:
+		radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.22), transparent 45%),
+		linear-gradient(135deg, var(--teinte-1), var(--teinte-2));
+}
+.bo-carte-date {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	min-width: 4.2rem;
+	padding: 0.5rem 0.6rem;
+	border-radius: 14px;
+	background: rgba(255, 255, 255, 0.95);
+	color: var(--teinte-1);
+	line-height: 1;
+	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+}
+.bo-carte-jour {
+	font-size: 1.9rem;
+	font-weight: 800;
+	letter-spacing: -0.03em;
+}
+.bo-carte-mois {
+	margin-top: 0.2rem;
+	font-size: 0.75rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+}
+.bo-carte-haut {
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+	min-width: 0;
+}
+.bo-carte-activite {
+	align-self: flex-start;
+	margin-bottom: 0.5rem;
+	padding: 0.3rem 0.8rem;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--teinte-2) 18%, #fff);
+	color: var(--teinte-1);
+	font-size: 0.9rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+}
+.bo-carte-semaine {
+	margin-bottom: 0.15rem;
+	font-size: 0.7rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	opacity: 0.75;
+}
+.bo-carte-statut {
+	position: absolute;
+	top: 0.9rem;
+	right: 0.9rem;
+	padding: 0.4rem 0.9rem;
+	border-radius: 999px;
+	background: #fff;
+	color: #1e7b34;
+	font-size: 0.95rem;
+	font-weight: 700;
+	white-space: nowrap;
+}
+.bo-carte-corps {
+	flex: 1;
+	padding: 1.2rem 1.25rem 0.5rem;
+}
+.bo-carte-corps h3 {
+	margin: 0 0 0.85rem;
+	font-size: 1.25rem;
+	line-height: 1.2;
+}
+.bo-carte-infos {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.45rem;
+}
+.bo-carte-infos svg {
+	width: 15px;
+	height: 15px;
+	flex: none;
+	fill: none;
+	stroke: var(--teinte-1);
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.bo-carte-pied {
+	padding: 1rem 1.25rem 1.25rem;
+}
+.bo-carte-bouton {
+	width: 100%;
+	padding: 0.8rem 1rem;
+	border: none;
+	border-radius: 12px;
+	background: var(--teinte-1);
+	color: #fff;
+	font: inherit;
+	font-weight: 700;
+	cursor: pointer;
+	transition:
+		filter 0.15s ease,
+		transform 0.15s ease;
+}
+.bo-carte-bouton:hover {
+	filter: brightness(1.12);
+}
+.bo-carte-bouton:active {
+	transform: scale(0.98);
+}
+.bo-carte-bouton:focus-visible {
+	outline: 3px solid var(--teinte-2);
+	outline-offset: 2px;
+}
+.bo-carte-bouton.inscrit {
+	background: #eef7f0;
+	color: #1e7b34;
+}
+@media (prefers-reduced-motion: reduce) {
+	.bo-carte-sortie,
+	.bo-carte-bouton {
+		transition: none;
+	}
+	.bo-carte-sortie:hover {
+		transform: none;
+	}
+}
+/* Cartes de sorties : l'une au-dessus de l'autre, informations avec libellés */
+.bo-cartes-sorties {
+	grid-template-columns: 1fr;
+	gap: 1.25rem;
+}
+.bo-carte-sortie {
+	flex-direction: row;
+	align-items: stretch;
+}
+.bo-carte-sortie:hover {
+	transform: translateY(-2px);
+}
+.bo-carte-bandeau {
+	flex: 0 0 11rem;
+	flex-direction: column;
+	align-items: flex-start;
+	justify-content: center;
+	gap: 0.8rem;
+	min-height: 0;
+	padding: 1.25rem 1.4rem;
+}
+.bo-carte-statut {
+	position: static;
+	order: 3;
+}
+.bo-carte-corps {
+	padding: 1.25rem 1.5rem;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+}
+.bo-carte-corps h3 {
+	font-size: 1.35rem;
+	margin-bottom: 1rem;
+}
+.bo-carte-infos {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 0.9rem 1.25rem;
+}
+@media (max-width: 1000px) {
+	.bo-carte-infos {
+		grid-template-columns: 1fr 1fr;
+	}
+}
+.bo-carte-infos > div {
+	min-width: 0;
+}
+.bo-carte-infos dt {
+	white-space: nowrap;
+	display: flex;
+	align-items: center;
+	gap: 0.35rem;
+	margin-bottom: 0.2rem;
+	color: var(--doux);
+	font-size: 0.72rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+}
+.bo-carte-infos dd {
+	margin: 0;
+	font-weight: 600;
+	font-size: 0.95rem;
+	color: var(--encre);
+	overflow-wrap: anywhere;
+}
+.bo-carte-pied {
+	flex: 0 0 11.5rem;
+	display: flex;
+	align-items: center;
+	padding: 1.25rem 1.5rem 1.25rem 0;
+}
+@media (max-width: 760px) {
+	.bo-carte-sortie {
+		flex-direction: column;
+	}
+	.bo-carte-bandeau {
+		flex: none;
+		flex-direction: row;
+		align-items: center;
+		flex-wrap: wrap;
+	}
+	.bo-carte-statut {
+		margin-left: auto;
+	}
+	.bo-carte-corps {
+		padding: 1.2rem 1.25rem 0.5rem;
+	}
+	.bo-carte-infos {
+		grid-template-columns: 1fr 1fr;
+	}
+	.bo-carte-pied {
+		flex: none;
+		padding: 1rem 1.25rem 1.25rem;
+	}
+}
+/* Inscription : rappel de « Mes informations » (onglet Adherents) */
+.bo-pastille-profil {
+	display: inline-block;
+	padding: 0.2rem 0.55rem;
+	border-radius: 999px;
+	background: #e6f0f8;
+	color: #00497e;
+	font-size: 0.75rem;
+	font-weight: 700;
+	white-space: nowrap;
+}
+/* Cartes de sorties : titre à droite de l'étiquette d'activité, sur la même ligne */
+.bo-carte-tete {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4rem 0.75rem;
+	margin-bottom: 1rem;
+}
+.bo-carte-tete .bo-carte-activite {
+	margin-bottom: 0;
+}
+.bo-carte-corps .bo-carte-tete h3 {
+	margin: 0;
+}
+/* Formulaire d'inscription : « Louer une combi » (canyon, combinaison demandée) */
+.bo-inscription-combi {
+	margin: 1.5rem 0 0.25rem;
+	padding-top: 1.25rem;
+	border-top: 1px solid var(--ligne, #e3e6ea);
+	text-align: center;
+}
+.bo-inscription-combi .bouton {
+	text-decoration: none;
+}
+/* « Mon espace » : une seule section, deux parties (sorties, emprunts de matériel) */
+.bo-partie + .bo-partie {
+	margin-top: 3.5rem;
+	padding-top: 2.5rem;
+	border-top: 1px solid var(--ligne, #e3e6ea);
+}
+.bo-partie-titre {
+	margin: 0 0 1.25rem;
+	font-size: 1.6rem;
+	line-height: 1.2;
+}
+.bo-partie {
+	scroll-margin-top: 5rem;
+}
+#mon-espace .entete-section h1 {
+	margin: 0;
+	font-size: clamp(2rem, 5vw, 3.2rem);
+	font-weight: 700;
+	color: var(--encre);
+}
+/* « Location de combinaisons de canyon » : texte libre sur toute la largeur, sans encadré */
+.bo-location-texte {
+	color: var(--doux);
+	margin: 0 0 1.25rem;
+}
+#location-combi .bouton {
+	text-decoration: none;
+}
+/* « Mes emprunts matériels » : matériel confié et pas encore rendu */
+.bo-emprunts-defile {
+	overflow-x: auto;
+}
+.bo-emprunts {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.95rem;
+}
+.bo-emprunts th,
+.bo-emprunts td {
+	padding: 0.6rem 0.8rem;
+	border-bottom: 1px solid var(--ligne, #e3e6ea);
+	text-align: left;
+	white-space: nowrap;
+}
+.bo-emprunts thead th {
+	color: var(--doux);
+	font-size: 0.75rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+}
+.bo-emprunts-aide {
+	margin: 0 0 0.75rem;
+	color: var(--doux);
+	font-size: 0.85rem;
+}
+/* Actualités : bouton « Je m’inscris » à droite de l'actualité (« Nécessite inscription ? » = oui) */
+.sortie.actu-evenement {
+	grid-template-columns: 11rem minmax(0, 1fr) auto;
+}
+.actu-action {
+	align-self: center;
+}
+.bouton-evenement {
+	text-decoration: none;
+	white-space: nowrap;
+}
+@media (max-width: 760px) {
+	.sortie.actu-evenement {
+		grid-template-columns: 1fr;
+	}
+	.actu-action .bouton {
+		width: 100%;
+		text-align: center;
+	}
+}
+/* Formulaire d'inscription : bouton « Se désinscrire » */
+.bouton-desinscrire {
+	color: #b42318;
+	border-color: #f1b5ae;
+}
+.bouton-desinscrire:hover:not(:disabled) {
+	background: #fdecea;
+	border-color: #b42318;
+}
+/* Boutons « Louer une combi » : bleu foncé du logo, pour ressortir */
+.bouton.bouton-combi {
+	background: #00497e;
+	border-color: #00497e;
+	color: #fff;
+}
+.bouton.bouton-combi:hover {
+	background: #003a66;
+	border-color: #003a66;
+}
+/* Carte de sortie : matériel demandé quand le membre est inscrit */
+.bo-carte-demande {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4rem 0.6rem;
+	margin-top: 0.9rem;
+	padding-top: 0.75rem;
+	border-top: 1px solid var(--ligne, #e3e6ea);
+}
+.bo-carte-demande-titre {
+	color: var(--doux);
+	font-size: 0.7rem;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+.bo-carte-demande ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.bo-carte-demande li {
+	padding: 0.15rem 0.6rem;
+	border-radius: 999px;
+	background: #e6f0f8;
+	color: #00497e;
+	font-size: 0.85rem;
+	font-weight: 600;
+}
+.bo-carte-demande-vide {
+	font-size: 0.85rem;
+	color: var(--doux);
 }

@@ -9,10 +9,17 @@ export type Ligne = Record<string, string>;
 export const FEUILLES = {
 	sorties: { onglet: 'Sorties', variable: 'SHEET_ID_SORTIES' },
 	actualites: { onglet: 'Actualites', variable: 'SHEET_ID_ACTUALITES' },
-	horaires: { onglet: 'Horaires', variable: 'SHEET_ID_HORAIRES' },
 	tarifs: { onglet: 'Tarifs', variable: 'SHEET_ID_TARIFS' },
-	formulaire: { onglet: 'Formulaire', variable: 'SHEET_ID_FORMULAIRE' }
+	formulaire: { onglet: 'Contacts', variable: 'SHEET_ID_FORMULAIRE' },
+	adherents: { onglet: 'Adherents', variable: 'SHEET_ID_ADHERENTS' },
+	emprunts: { onglet: 'Emprunt matériel', variable: 'SHEET_ID_ADHERENTS' },
+	logSorties: { onglet: 'Log sorties', variable: 'SHEET_ID_ADHERENTS' }
 } as const;
+
+/** Nom d'onglet pour une plage A1 : entre apostrophes, pour les noms avec espaces ou accents. */
+function ongletA1(onglet: string): string {
+	return `'${onglet.replace(/'/g, "''")}'`;
+}
 
 export type NomFeuille = keyof typeof FEUILLES;
 
@@ -79,15 +86,18 @@ function normaliser(entete: string): string {
 
 const cache = new Map<NomFeuille, { lignes: Ligne[]; expire: number }>();
 
-/** Lit une feuille et renvoie une liste d'objets, la première ligne servant d'en-têtes. */
-export async function lireFeuille(nom: NomFeuille): Promise<Ligne[]> {
+/**
+ * Lit une feuille et renvoie une liste d'objets, la première ligne servant d'en-têtes.
+ * `frais` : ignore le cache (pour une donnée qui doit refléter le classeur à l'instant même).
+ */
+export async function lireFeuille(nom: NomFeuille, { frais = false } = {}): Promise<Ligne[]> {
 	const enCache = cache.get(nom);
-	if (enCache && enCache.expire > Date.now()) return enCache.lignes;
+	if (!frais && enCache && enCache.expire > Date.now()) return enCache.lignes;
 
 	const id = classeur(nom);
 	if (!sheetsConfigure(nom) || !id) return [];
 
-	const plage = encodeURIComponent(`${FEUILLES[nom].onglet}!A:Z`);
+	const plage = encodeURIComponent(`${ongletA1(FEUILLES[nom].onglet)}!A:ZZ`);
 	const reponse = await fetch(`${API}/${id}/values/${plage}?valueRenderOption=FORMATTED_VALUE`, {
 		headers: { authorization: `Bearer ${await jetonAcces()}` }
 	});
@@ -109,7 +119,7 @@ export async function ajouterLigne(nom: NomFeuille, valeurs: string[]): Promise<
 	const id = classeur(nom);
 	if (!sheetsConfigure(nom) || !id) throw new Error('Google Sheets n’est pas configuré');
 
-	const plage = encodeURIComponent(`${FEUILLES[nom].onglet}!A:Z`);
+	const plage = encodeURIComponent(`${ongletA1(FEUILLES[nom].onglet)}!A:Z`);
 	const reponse = await fetch(
 		`${API}/${id}/values/${plage}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
 		{
@@ -122,4 +132,152 @@ export async function ajouterLigne(nom: NomFeuille, valeurs: string[]): Promise<
 		}
 	);
 	if (!reponse.ok) throw new Error(`Écriture dans la feuille ${FEUILLES[nom].onglet} impossible (${reponse.status})`);
+	cache.delete(nom); // la prochaine lecture verra la nouvelle ligne
+}
+
+/** Lettre de colonne Google Sheets : 0 → A, 25 → Z, 26 → AA. */
+function lettreColonne(index: number): string {
+	let n = index + 1;
+	let lettres = '';
+	while (n > 0) {
+		const reste = (n - 1) % 26;
+		lettres = String.fromCharCode(65 + reste) + lettres;
+		n = Math.floor((n - 1) / 26);
+	}
+	return lettres;
+}
+
+/**
+ * Modifie une seule cellule : la colonne dont l'en-tête vaut `colonne` (une des formes acceptées),
+ * sur la première ligne pour laquelle `estLaLigne` répond vrai. Lecture fraîche, sans cache,
+ * pour viser la bonne ligne même si le classeur vient d'être trié. Valeur écrite telle quelle (RAW).
+ */
+export async function modifierCellule(
+	nom: NomFeuille,
+	estLaLigne: (ligne: Ligne) => boolean,
+	colonnes: string[],
+	valeur: string
+): Promise<void> {
+	const id = classeur(nom);
+	if (!sheetsConfigure(nom) || !id) throw new Error('Google Sheets n’est pas configuré');
+	const onglet = FEUILLES[nom].onglet;
+	const jetonCourant = await jetonAcces();
+
+	const lecture = await fetch(
+		`${API}/${id}/values/${encodeURIComponent(`${ongletA1(onglet)}!A:ZZ`)}?valueRenderOption=FORMATTED_VALUE`,
+		{ headers: { authorization: `Bearer ${jetonCourant}` } }
+	);
+	if (!lecture.ok) throw new Error(`Lecture de la feuille ${onglet} impossible (${lecture.status})`);
+	const { values = [] } = (await lecture.json()) as { values?: string[][] };
+	const [entetes = [], ...donnees] = values;
+	const cles = entetes.map(normaliser);
+
+	const indexColonne = cles.findIndex((c) => colonnes.includes(c));
+	if (indexColonne < 0) throw new Error(`Colonne « ${colonnes[0]} » absente de la feuille ${onglet}`);
+
+	const indexLigne = donnees.findIndex((ligne) =>
+		estLaLigne(Object.fromEntries(cles.map((c, i) => [c, String(ligne[i] ?? '').trim()])))
+	);
+	if (indexLigne < 0) throw new Error(`Ligne introuvable dans la feuille ${onglet}`);
+
+	// +2 : les lignes commencent à 1 et la ligne 1 contient les en-têtes.
+	const cellule = `${ongletA1(onglet)}!${lettreColonne(indexColonne)}${indexLigne + 2}`;
+	const ecriture = await fetch(`${API}/${id}/values/${encodeURIComponent(cellule)}?valueInputOption=RAW`, {
+		method: 'PUT',
+		headers: { authorization: `Bearer ${jetonCourant}`, 'content-type': 'application/json' },
+		body: JSON.stringify({ values: [[valeur]] })
+	});
+	if (!ecriture.ok) throw new Error(`Écriture dans la feuille ${onglet} impossible (${ecriture.status})`);
+
+	cache.delete(nom); // la prochaine lecture verra la nouvelle valeur tout de suite
+}
+
+/**
+ * Modifie plusieurs cellules d'une même ligne en une seule écriture : `valeurs` associe
+ * l'en-tête normalisé de chaque colonne à sa nouvelle valeur. La ligne visée est la première
+ * pour laquelle `estLaLigne` répond vrai. Lecture fraîche, sans cache ; valeurs écrites telles quelles (RAW).
+ */
+export async function modifierCellules(
+	nom: NomFeuille,
+	estLaLigne: (ligne: Ligne) => boolean,
+	valeurs: Record<string, string>
+): Promise<void> {
+	const id = classeur(nom);
+	if (!sheetsConfigure(nom) || !id) throw new Error('Google Sheets n’est pas configuré');
+	const onglet = FEUILLES[nom].onglet;
+	const jetonCourant = await jetonAcces();
+
+	const lecture = await fetch(
+		`${API}/${id}/values/${encodeURIComponent(`${ongletA1(onglet)}!A:ZZ`)}?valueRenderOption=FORMATTED_VALUE`,
+		{ headers: { authorization: `Bearer ${jetonCourant}` } }
+	);
+	if (!lecture.ok) throw new Error(`Lecture de la feuille ${onglet} impossible (${lecture.status})`);
+	const { values = [] } = (await lecture.json()) as { values?: string[][] };
+	const [entetes = [], ...donnees] = values;
+	const cles = entetes.map(normaliser);
+
+	const indexLigne = donnees.findIndex((ligne) =>
+		estLaLigne(Object.fromEntries(cles.map((c, i) => [c, String(ligne[i] ?? '').trim()])))
+	);
+	if (indexLigne < 0) throw new Error(`Ligne introuvable dans la feuille ${onglet}`);
+
+	const data = Object.entries(valeurs).map(([colonne, valeur]) => {
+		const indexColonne = cles.indexOf(colonne);
+		if (indexColonne < 0) throw new Error(`Colonne « ${colonne} » absente de la feuille ${onglet}`);
+		// +2 : les lignes commencent à 1 et la ligne 1 contient les en-têtes.
+		return { range: `${ongletA1(onglet)}!${lettreColonne(indexColonne)}${indexLigne + 2}`, values: [[valeur]] };
+	});
+	const ecriture = await fetch(`${API}/${id}/values:batchUpdate`, {
+		method: 'POST',
+		headers: { authorization: `Bearer ${jetonCourant}`, 'content-type': 'application/json' },
+		body: JSON.stringify({ valueInputOption: 'RAW', data })
+	});
+	if (!ecriture.ok) throw new Error(`Écriture dans la feuille ${onglet} impossible (${ecriture.status})`);
+
+	cache.delete(nom);
+}
+
+/**
+ * Numérote automatiquement une colonne d'identifiants (ex. « Clé » : S-001, S-002…) :
+ * chaque ligne non vide qui n'a pas encore de valeur reçoit le numéro suivant le plus grand existant.
+ * Une clé attribuée n'est jamais modifiée. Renvoie le nombre de clés ajoutées.
+ */
+export async function numeroterColonne(nom: NomFeuille, colonne: string, prefixe: string): Promise<number> {
+	const id = classeur(nom);
+	if (!sheetsConfigure(nom) || !id) return 0;
+	const onglet = FEUILLES[nom].onglet;
+	const jetonCourant = await jetonAcces();
+	const lecture = await fetch(
+		`${API}/${id}/values/${encodeURIComponent(`${ongletA1(onglet)}!A:ZZ`)}?valueRenderOption=FORMATTED_VALUE`,
+		{ headers: { authorization: `Bearer ${jetonCourant}` } }
+	);
+	if (!lecture.ok) throw new Error(`Lecture de la feuille ${onglet} impossible (${lecture.status})`);
+	const { values = [] } = (await lecture.json()) as { values?: string[][] };
+	const [entetes = [], ...donnees] = values;
+	const indexColonne = entetes.map(normaliser).indexOf(colonne);
+	if (indexColonne < 0) return 0;
+
+	const motif = new RegExp(`^${prefixe}(\\d+)$`);
+	let max = 0;
+	for (const ligne of donnees) {
+		const m = String(ligne[indexColonne] ?? '').trim().match(motif);
+		if (m) max = Math.max(max, Number(m[1]));
+	}
+	const data: { range: string; values: string[][] }[] = [];
+	donnees.forEach((ligne, i) => {
+		const remplie = ligne.some((c, j) => j !== indexColonne && String(c ?? '').trim() !== '');
+		if (remplie && !String(ligne[indexColonne] ?? '').trim()) {
+			const cle = `${prefixe}${String(++max).padStart(3, '0')}`;
+			data.push({ range: `${ongletA1(onglet)}!${lettreColonne(indexColonne)}${i + 2}`, values: [[cle]] });
+		}
+	});
+	if (!data.length) return 0;
+	const ecriture = await fetch(`${API}/${id}/values:batchUpdate`, {
+		method: 'POST',
+		headers: { authorization: `Bearer ${jetonCourant}`, 'content-type': 'application/json' },
+		body: JSON.stringify({ valueInputOption: 'RAW', data })
+	});
+	if (!ecriture.ok) throw new Error(`Écriture dans la feuille ${onglet} impossible (${ecriture.status})`);
+	cache.delete(nom);
+	return data.length;
 }

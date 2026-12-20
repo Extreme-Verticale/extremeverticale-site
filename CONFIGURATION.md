@@ -1,6 +1,6 @@
 # Configuration : Google Sheets + Vercel
 
-Le site lit ses **sorties**, **actualités**, **horaires** et **tarifs** dans Google Sheets. Il écrit les messages du **formulaire de contact** dans une autre feuille.
+Le site lit ses **sorties**, **actualités** et **tarifs** dans Google Sheets. Il écrit les messages du **formulaire de contact** dans une autre feuille.
 Tant qu'une feuille n'est pas branchée, le site affiche le contenu de secours (`src/lib/contenu.ts`). Il ne tombe donc jamais en panne.
 
 ## 1. Les feuilles Google
@@ -10,11 +10,11 @@ Vous pouvez aussi répartir les onglets dans plusieurs classeurs : voir l'étape
 
 | Onglet | Colonnes (ligne 1) | Remarques |
 |---|---|---|
-| `Sorties` | Date, Heure, Activité, Lieu, Niveau, Places, Encadrant, Description, Lien | Seules les sorties à venir s'affichent (12 au maximum). Date au format `20/12/2026` ou `2026-12-20`. « Lien » peut pointer vers un formulaire d'inscription. |
-| `Actualites` | Date, Titre, Texte, Lien, Publié, Photo | « Publié » = `Non` pour cacher une ligne (brouillon). Les 6 prochaines s'affichent, de la plus proche (en haut) à la plus lointaine ; les dates passées sont masquées, les lignes sans date viennent à la fin. « Photo » (facultatif) : lien vers une image, affichée en miniature à droite (voir ci-dessous). |
-| `Horaires` | Jour, Début, Fin, Remarque | Une ligne par créneau. |
+| `Sorties` | Clé (remplie automatiquement par le site : S-001, S-002…), Date, Nom de la sortie, Activité, Lieu, Niveau, Places, Encadrant, Commentaire de l’encadrant | Seules les sorties à venir s'affichent (12 au maximum). Date au format `20/12/2026` ou `2026-12-20`. |
+| `Log sorties` | Clé (la même que dans `Sorties`), Statut (« Inscrit » ou « Désinscrit », rempli par le site ; à la désinscription, les colonnes « Demandé – … » sont vidées mais « Confié » et « Rendu » restent ; une ligne « Désinscrit » est ignorée, et une réinscription remet la même ligne à « Inscrit »), Nom, Prénom, Email, Date, Activité, Titre de l’activité, Lieu, Niveau, puis trois parties de matériel, chacune pour l’escalade et le canyon : « Demandé – … », « Confié – … » et « Rendu – … » | Une ligne par inscription, ajoutée par le back office avec le matériel **demandé**. Les colonnes « Confié – … » et « Rendu – … » sont remplies à la main par le club. |
+| `Actualites` | Date, Titre, Texte, Nécessite inscription ? | Toute ligne qui a un titre s'affiche. Les 6 prochaines s'affichent, de la plus proche (en haut) à la plus lointaine ; les dates passées sont masquées, les lignes sans date viennent à la fin. « Nécessite inscription ? » = `oui` : un bouton « Je m’inscris » apparaît sous l’actualité et mène à l’espace membres ; sinon laisser vide. |
 | `Tarifs` | Libellé, Montant, Détail, Début, Fin, Lien | « Montant » en chiffres : le site ajoute « € ». « Début » et « Fin » : dates de l'adhésion au format `01/09/2026`, affichées sous le tarif (« Du 1er septembre 2026 au 31 août 2027 »).<br>« Lien » : adresse de la page d'adhésion **HelloAsso**. Le bouton « Adhérer sur HelloAsso » utilise le premier lien renseigné. Un autre lien sur une autre ligne ajoute un lien « Adhérer à ce tarif ». Sans lien, le bouton renvoie vers l'ancien formulaire. |
-| `Formulaire` | Date, Nom, E-mail, Téléphone, Sujet, Message | Laissez seulement la ligne d'en-têtes : le site ajoute une ligne par message. |
+| `Contacts` | Date, Nom, E-mail, Téléphone, Sujet, Message | Laissez seulement la ligne d'en-têtes : le site ajoute une ligne par message. |
 
 Des modèles prêts à importer se trouvent dans le dossier `modeles-google-sheets/`. Pour chacun : *Fichier → Importer → Importer* le fichier CSV, puis choisissez *Insérer de nouvelles feuilles*. Renommez ensuite l'onglet si besoin.
 
@@ -54,12 +54,12 @@ La photo s'affiche en petit carré à droite de l'actualité (recadrée au centr
 ## 4. Feuilles dans des classeurs séparés (facultatif)
 
 Si un onglet est dans un autre classeur, ajoutez la variable correspondante avec l'ID de ce classeur :
-`SHEET_ID_SORTIES`, `SHEET_ID_ACTUALITES`, `SHEET_ID_HORAIRES`, `SHEET_ID_TARIFS`, `SHEET_ID_FORMULAIRE`.
+`SHEET_ID_SORTIES`, `SHEET_ID_ACTUALITES`, `SHEET_ID_TARIFS`, `SHEET_ID_FORMULAIRE`.
 L'onglet doit toujours porter le nom indiqué à l'étape 1. Pensez à partager ce classeur avec le compte de service.
 
 ## 5. Recevoir les messages du formulaire par e-mail
 
-Chaque message du formulaire est **envoyé par e-mail** au club et **archivé** dans la feuille `Formulaire`. Il suffit qu'une des deux voies fonctionne pour qu'aucun message ne soit perdu.
+Chaque message du formulaire est **envoyé par e-mail** au club et **archivé** dans la feuille `Contacts`. Il suffit qu'une des deux voies fonctionne pour qu'aucun message ne soit perdu.
 L'e-mail part du compte Gmail du club, grâce à un **mot de passe d'application**. Ce n'est pas le mot de passe du compte, mais un code de 16 lettres réservé au site.
 
 1. Connectez-vous à Google avec **extremeverticale@gmail.com**.

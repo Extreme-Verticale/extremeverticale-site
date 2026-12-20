@@ -13,10 +13,11 @@ export const variables = defineEnvVars({
 	GOOGLE_SHEET_ID: facultative('ID du classeur Google Sheets commun à toutes les feuilles'),
 	SHEET_ID_SORTIES: facultative('ID d’un classeur séparé pour la feuille « Sorties »'),
 	SHEET_ID_ACTUALITES: facultative('ID d’un classeur séparé pour la feuille « Actualites »'),
-	SHEET_ID_HORAIRES: facultative('ID d’un classeur séparé pour la feuille « Horaires »'),
 	SHEET_ID_TARIFS: facultative('ID d’un classeur séparé pour la feuille « Tarifs »'),
 	SHEET_ID_FORMULAIRE: facultative('ID d’un classeur séparé pour la feuille « Formulaire »'),
 	GMAIL_USER: facultative('Adresse Gmail qui envoie les messages du formulaire (extremeverticale@gmail.com)'),
 	GMAIL_APP_PASSWORD: facultative('Mot de passe d’application Gmail (16 lettres)'),
-	CONTACT_EMAIL: facultative('Adresse qui reçoit les messages (par défaut : GMAIL_USER)')
+	CONTACT_EMAIL: facultative('Adresse qui reçoit les messages (par défaut : GMAIL_USER)'),
+	SHEET_ID_ADHERENTS: facultative('ID d’un classeur séparé pour la feuille « Adherents » (espace membres)'),
+	SESSION_SECRET: facultative('Clé secrète qui signe les sessions de l’espace membres (par défaut : dérivée de la clé Google)')
 });

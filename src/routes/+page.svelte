@@ -205,6 +205,27 @@
                 >
                     {@render iconeInstagram(20, "barre")}
                 </a>
+                <a
+                    href="/connexion"
+                    class="lien-connexion"
+                    aria-label="Connexion à l’espace membres"
+                    title="Connexion"
+                >
+                    <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                        ><circle cx="12" cy="8" r="4" /><path
+                            d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"
+                        /></svg
+                    >
+                </a>
             </div>
             <button
                 class="burger"
@@ -297,6 +318,7 @@
                             </svg>
                         {/if}
                     </a>
+                    <a class="bouton bouton-connexion" href="/connexion">Connexion</a>
                 </div>
                 <div class="barre-reseaux hero-reseaux">
                     <a
@@ -384,7 +406,7 @@
                 </div>
                 <div class="liste-sorties">
                     {#each data.actualites as a, i (i)}
-                        <article class="sortie">
+                        <article class="sortie" class:actu-evenement={a.evenement}>
                             <div class="sortie-date">
                                 {#if a.dateTexte}<span
                                         class="sortie-jour date-actu"
@@ -397,13 +419,13 @@
                                 {#if a.texte}<p class="texte-libre">
                                         {a.texte}
                                     </p>{/if}
-                                {#if a.lien}<a
-                                        class="lien-fleche"
-                                        href={a.lien}
-                                    >
-                                        En savoir plus
-                                    </a>{/if}
                             </div>
+                            {#if a.evenement}
+                                <!-- Inscription dans l'espace membres (page de connexion si besoin) -->
+                                <div class="actu-action">
+                                    <a class="bouton plein bouton-evenement" href="/back-office">Je m’inscris</a>
+                                </div>
+                            {/if}
                         </article>
                     {/each}
                 </div>

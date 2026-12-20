@@ -1,5 +1,5 @@
 import { fail } from '@sveltejs/kit';
-import { chargerActualites, chargerHoraires, chargerTarifs } from '#lib/server/donnees.ts';
+import { chargerActualites, chargerTarifs } from '#lib/server/donnees.ts';
 import { ajouterLigne, sheetsConfigure } from '#lib/server/sheets.ts';
 import { courrielConfigure, envoyerMessage } from '#lib/server/courriel.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -7,11 +7,7 @@ import type { Actions, PageServerLoad } from './$types';
 const SUJETS = ['Contact', 'Pré-inscription', 'Séance d’essai', 'Autre'] as const;
 
 export const load: PageServerLoad = async ({ setHeaders }) => {
-	const [actualites, horaires, tarifs] = await Promise.all([
-		chargerActualites(),
-		chargerHoraires(),
-		chargerTarifs()
-	]);
+	const [actualites, tarifs] = await Promise.all([chargerActualites(), chargerTarifs()]);
 
 	// Le CDN de Vercel garde la page 30 s, puis la sert encore (jusqu'à 1 jour) pendant qu'il la
 	// recalcule en arrière-plan : aucun visiteur n'attend Google Sheets, et une modification du
@@ -20,7 +16,6 @@ export const load: PageServerLoad = async ({ setHeaders }) => {
 
 	return {
 		actualites,
-		...horaires,
 		tarifsDepuisSheets: tarifs.depuisSheets,
 		tarifs: tarifs.tarifs,
 		lienAdhesion: tarifs.lienAdhesion,
@@ -65,7 +60,7 @@ export const actions: Actions = {
 			timeZone: 'Indian/Reunion'
 		}).format(new Date());
 
-		// Le message est envoyé par e-mail au club ET archivé dans la feuille « Formulaire ».
+		// Le message est envoyé par e-mail au club ET archivé dans la feuille « Contacts ».
 		// Il suffit qu'une des deux voies réussisse pour qu'il ne soit pas perdu.
 		const [courriel, feuille] = await Promise.allSettled([
 			viaCourriel ? envoyerMessage({ ...valeurs, date }) : Promise.reject(new Error('e-mail non configuré')),
