@@ -122,25 +122,33 @@ export async function chargerSorties(): Promise<Sortie[] | null> {
 		.slice(0, 12);
 }
 
+/**
+ * Section « Actualités » de la page d'accueil : générée depuis l'onglet « Evenements ».
+ * Tous les événements à venir qui ont un nom (ou un lieu) sont affichés ; ceux dont
+ * « Nécessite inscription ? » vaut « oui » ont un bouton « Je m’inscris ».
+ */
 export async function chargerActualites(): Promise<Actualite[] | null> {
-	const lignes = await lireOuSecours('actualites');
+	const lignes = await lireOuSecours('sorties');
 	if (!lignes) return null;
 	const jour = aujourdhui();
 	return lignes
-		// Toute ligne qui a un titre est affichée.
-		.filter((l) => l.titre)
 		.map((l) => {
 			const date = lireDate(l.date ?? '');
+			const nom = (l.nom ?? l.nom_de_la_sortie ?? '').trim();
+			const lieu = (l.lieu ?? '').trim();
+			// Détails sur une ligne (activité · lieu · niveau), puis le commentaire de l'encadrant.
+			const details = [l.activite, nom ? lieu : '', l.niveau].map((x) => (x ?? '').trim()).filter(Boolean).join(' · ');
+			const commentaire = (l.commentaire_de_l_encadrant ?? l.commentaire ?? '').trim();
 			return {
 				date,
 				dateTexte: dateLisible(date, true),
-				titre: l.titre,
-				texte: l.texte ?? '',
-				evenement: /^oui$/i.test((l.necessite_inscription ?? l.evenement ?? '').trim())
+				titre: nom || lieu,
+				texte: [details, commentaire].filter(Boolean).join('\n'),
+				evenement: /^oui$/i.test((l.necessite_inscription ?? '').trim())
 			};
 		})
-		// Actualités passées masquées ; la plus proche en haut, la plus lointaine en bas, celles sans date à la fin.
-		.filter((a) => !a.date || a.date >= jour)
+		// Sans titre : ignoré. Événements passés masqués ; le plus proche en haut, ceux sans date à la fin.
+		.filter((a) => a.titre && (!a.date || a.date >= jour))
 		.sort((a, b) => (!a.date ? 1 : 0) - (!b.date ? 1 : 0) || a.date.localeCompare(b.date))
 		.slice(0, 6);
 }
