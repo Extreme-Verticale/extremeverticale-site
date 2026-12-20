@@ -7,12 +7,11 @@ export type Ligne = Record<string, string>;
 
 /** Les feuilles utilisées par le site. Chacune peut vivre dans son propre classeur. */
 export const FEUILLES = {
-	sorties: { onglet: 'Sorties', variable: 'SHEET_ID_SORTIES' },
+	sorties: { onglet: 'Evenements', variable: 'SHEET_ID_SORTIES' },
 	actualites: { onglet: 'Actualites', variable: 'SHEET_ID_ACTUALITES' },
 	tarifs: { onglet: 'Tarifs', variable: 'SHEET_ID_TARIFS' },
 	formulaire: { onglet: 'Contacts', variable: 'SHEET_ID_FORMULAIRE' },
 	adherents: { onglet: 'Adherents', variable: 'SHEET_ID_ADHERENTS' },
-	emprunts: { onglet: 'Emprunt matériel', variable: 'SHEET_ID_ADHERENTS' },
 	logSorties: { onglet: 'Log sorties', variable: 'SHEET_ID_ADHERENTS' }
 } as const;
 

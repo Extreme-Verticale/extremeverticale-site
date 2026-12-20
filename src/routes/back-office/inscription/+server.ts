@@ -1,5 +1,5 @@
 // Inscription du membre connecté à une sortie. Le membre vient de la session, jamais de la requête ;
-// la sortie est retrouvée dans l'onglet « Sorties » à partir de sa clé (les détails envoyés sont ignorés).
+// la sortie est retrouvée dans l'onglet « Evenements » à partir de sa clé (les détails envoyés sont ignorés).
 import { json } from '@sveltejs/kit';
 import { chargerSorties } from '#lib/server/donnees.ts';
 import {

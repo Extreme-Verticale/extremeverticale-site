@@ -134,7 +134,7 @@ export async function inscrire(membre: Membre, sortie: Sortie, materiel: ChoixMa
 	const esc = type === 'escalade' ? materiel : {};
 	const can = type === 'canyon' ? materiel : {};
 	await ajouterLigne('logSorties', [
-		sortie.cle, // colonne « Clé » : la même que dans l'onglet « Sorties »
+		sortie.cle, // colonne « Clé » : la même que dans l'onglet « Evenements »
 		INSCRIT, // colonne « Statut »
 		membre.nom,
 		membre.prenom,

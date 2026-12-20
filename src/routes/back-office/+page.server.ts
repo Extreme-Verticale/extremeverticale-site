@@ -8,9 +8,9 @@ import type { Actions, PageServerLoad } from './$types';
 // L'accès est contrôlé par +layout.server.ts ; on revérifie ici par prudence.
 export const load: PageServerLoad = async ({ locals }) => {
 	if (!locals.membre) redirect(303, '/connexion');
-	// Sorties à venir (onglet « Sorties ») : null si la feuille ne répond pas.
+	// Sorties à venir (onglet « Evenements ») : null si la feuille ne répond pas.
 	const sorties = await chargerSorties().catch((erreur) => {
-		console.error('Back office : lecture de « Sorties » impossible', erreur);
+		console.error('Back office : lecture de « Evenements » impossible', erreur);
 		return null;
 	});
 	// Sorties auxquelles le membre est déjà inscrit (ses lignes de « Log sorties »),
