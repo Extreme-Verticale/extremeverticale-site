@@ -12,7 +12,6 @@ export const variables = defineEnvVars({
 	GOOGLE_PRIVATE_KEY: facultative('Clé privée du compte de service (champ private_key du fichier JSON)'),
 	GOOGLE_SHEET_ID: facultative('ID du classeur Google Sheets commun à toutes les feuilles'),
 	SHEET_ID_SORTIES: facultative('ID d’un classeur séparé pour la feuille « Evenements »'),
-	SHEET_ID_ACTUALITES: facultative('ID d’un classeur séparé pour la feuille « Actualites »'),
 	SHEET_ID_TARIFS: facultative('ID d’un classeur séparé pour la feuille « Tarifs »'),
 	SHEET_ID_FORMULAIRE: facultative('ID d’un classeur séparé pour la feuille « Formulaire »'),
 	GMAIL_USER: facultative('Adresse Gmail qui envoie les messages du formulaire (extremeverticale@gmail.com)'),

@@ -5,14 +5,14 @@ Tant qu'une feuille n'est pas branchée, le site affiche le contenu de secours (
 
 ## 1. Les feuilles Google
 
-Créez un classeur Google Sheets avec ces 5 onglets. Les noms doivent être **exacts**, sans accent pour « Actualites ».
+Créez un classeur Google Sheets avec ces onglets : `Evenements`, `Log Événements`, `Adherents`, `Tarifs` et `Contacts`. Les noms doivent être **exacts**.
+La section « Actualités » de la page d’accueil est générée depuis l’onglet `Evenements` : les 6 prochains événements, avec un bouton « Je m’inscris » quand « Nécessite inscription ? » vaut `oui`.
 Vous pouvez aussi répartir les onglets dans plusieurs classeurs : voir l'étape 4.
 
 | Onglet | Colonnes (ligne 1) | Remarques |
 |---|---|---|
 | `Evenements` | Clé (remplie automatiquement par le site : S-001, S-002…), Date, Nom, Nécessite inscription ? (`oui` : l’événement apparaît dans l’espace membres, avec inscription ; vide : il n’y apparaît pas), Activité, Lieu, Niveau, Places, Encadrant, Commentaire de l’encadrant | Seules les sorties à venir s'affichent (12 au maximum). Date au format `20/12/2026` ou `2026-12-20`. |
 | `Log Événements` | Clé (la même que dans `Evenements`), Statut (« Inscrit » ou « Désinscrit », rempli par le site ; à la désinscription, les colonnes « Demandé – … » sont vidées mais « Confié » et « Rendu » restent ; une ligne « Désinscrit » est ignorée, et une réinscription remet la même ligne à « Inscrit »), Nom, Prénom, Email, Date, Activité, Titre de l’activité, Lieu, Niveau, puis trois parties de matériel, chacune pour l’escalade et le canyon : « Demandé – … », « Confié – … » et « Rendu – … » | Une ligne par inscription, ajoutée par le back office avec le matériel **demandé**. Les colonnes « Confié – … » et « Rendu – … » sont remplies à la main par le club. |
-| `Actualites` | *(plus utilisée par le site)* | La section « Actualités » de la page d’accueil est maintenant générée depuis l’onglet `Evenements` : les 6 prochains événements, avec un bouton « Je m’inscris » quand « Nécessite inscription ? » vaut `oui`. |
 | `Tarifs` | Libellé, Montant, Détail, Début, Fin, Lien | « Montant » en chiffres : le site ajoute « € ». « Début » et « Fin » : dates de l'adhésion au format `01/09/2026`, affichées sous le tarif (« Du 1er septembre 2026 au 31 août 2027 »).<br>« Lien » : adresse de la page d'adhésion **HelloAsso**. Le bouton « Adhérer sur HelloAsso » utilise le premier lien renseigné. Un autre lien sur une autre ligne ajoute un lien « Adhérer à ce tarif ». Sans lien, le bouton renvoie vers l'ancien formulaire. |
 | `Contacts` | Date, Nom, E-mail, Téléphone, Sujet, Message | Laissez seulement la ligne d'en-têtes : le site ajoute une ligne par message. |
 
@@ -54,7 +54,7 @@ La photo s'affiche en petit carré à droite de l'actualité (recadrée au centr
 ## 4. Feuilles dans des classeurs séparés (facultatif)
 
 Si un onglet est dans un autre classeur, ajoutez la variable correspondante avec l'ID de ce classeur :
-`SHEET_ID_SORTIES`, `SHEET_ID_ACTUALITES`, `SHEET_ID_TARIFS`, `SHEET_ID_FORMULAIRE`.
+`SHEET_ID_SORTIES` (onglet `Evenements`), `SHEET_ID_TARIFS`, `SHEET_ID_FORMULAIRE` (onglet `Contacts`), `SHEET_ID_ADHERENTS` (onglets `Adherents` et `Log Événements`).
 L'onglet doit toujours porter le nom indiqué à l'étape 1. Pensez à partager ce classeur avec le compte de service.
 
 ## 5. Recevoir les messages du formulaire par e-mail

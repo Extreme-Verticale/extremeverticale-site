@@ -6,7 +6,7 @@ Site du club d'escalade et de canyonisme, fait avec SvelteKit et hébergé sur V
 
 | Contenu | Où le modifier |
 |---|---|
-| Sorties, actualités, tarifs | **Google Sheets** (feuilles `Evenements`, `Actualites`, `Tarifs`) |
+| Sorties, actualités, tarifs | **Google Sheets** (feuilles `Evenements`, `Tarifs`) |
 | Messages du formulaire de contact | Arrivent dans la feuille `Formulaire` |
 | Présentation, activités, charte, liens | `src/lib/contenu.ts` |
 
