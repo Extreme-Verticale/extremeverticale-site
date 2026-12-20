@@ -4,7 +4,7 @@ import { tarifsSecours } from '#lib/contenu.ts';
 import { lireFeuille, numeroterColonne, sheetsConfigure, type Ligne, type NomFeuille } from './sheets.ts';
 
 export type Sortie = {
-	cle: string; // colonne « Clé » (S-001…), reprise dans « Log sorties »
+	cle: string; // colonne « Clé » (S-001…), reprise dans « Log Événements »
 	date: string; // AAAA-MM-JJ
 	dateTexte: string;
 	nom: string; // colonne « Nom de la sortie »
@@ -99,9 +99,11 @@ export async function chargerSorties(): Promise<Sortie[] | null> {
 	}
 	const jour = aujourdhui();
 	return lignes
+		// Seuls les événements dont « Nécessite inscription ? » vaut « oui » vont dans l'espace membres.
+		.filter((l) => /^oui$/i.test((l.necessite_inscription ?? '').trim()))
 		.map((l) => {
 			const date = lireDate(l.date ?? '');
-			const nom = (l.nom_de_la_sortie ?? l.nom ?? '').trim();
+			const nom = (l.nom ?? l.nom_de_la_sortie ?? '').trim();
 			return {
 				cle: (l.cle ?? '').trim() || cleSortie(date, nom || (l.lieu ?? ''), l.lieu ?? ''),
 				date,

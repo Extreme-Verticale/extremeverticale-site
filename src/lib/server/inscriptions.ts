@@ -1,4 +1,4 @@
-// Inscriptions aux sorties : une ligne par inscription dans l'onglet « Log sorties ».
+// Inscriptions aux sorties : une ligne par inscription dans l'onglet « Log Événements ».
 // Le matériel choisi dans le formulaire est enregistré ici seulement : l'onglet « Adherents » n'est jamais modifié.
 import { ajouterLigne, lireFeuille, modifierCellules } from './sheets.ts';
 import { cleSortie, type Sortie } from './donnees.ts';
@@ -37,19 +37,19 @@ export function validerMateriel(type: 'escalade' | 'canyon' | null, recu: unknow
 	return choix;
 }
 
-/** Clé de la sortie d'une ligne de « Log sorties » (colonne « Clé », sinon date + titre + lieu). */
+/** Clé de la sortie d'une ligne de « Log Événements » (colonne « Clé », sinon date + titre + lieu). */
 function cleDuLog(l: Record<string, string>): string {
 	return (l.cle ?? '').trim() || cleSortie(l.date ?? '', l.titre_de_l_activite ?? '', l.lieu ?? '');
 }
 
-/** Une ligne de « Log sorties » est une inscription active sauf si son « Statut » vaut « Désinscrit ». */
+/** Une ligne de « Log Événements » est une inscription active sauf si son « Statut » vaut « Désinscrit ». */
 export const INSCRIT = 'Inscrit';
 export const DESINSCRIT = 'Désinscrit';
 function estDesinscrit(l: Record<string, string>): boolean {
 	return /^d[ée]sinscrit/i.test((l.statut ?? '').trim());
 }
 
-/** Colonne « Demandé – <Activité> – <Pièce> » de « Log sorties », une fois l'en-tête normalisé. */
+/** Colonne « Demandé – <Activité> – <Pièce> » de « Log Événements », une fois l'en-tête normalisé. */
 const COLONNE_DEMANDE: Record<'escalade' | 'canyon', Record<string, string>> = {
 	escalade: {
 		casque: 'demande_escalade_casque',
@@ -68,7 +68,7 @@ const COLONNE_DEMANDE: Record<'escalade' | 'canyon', Record<string, string>> = {
 };
 
 /**
- * Inscriptions du membre (ses propres lignes de « Log sorties » seulement) :
+ * Inscriptions du membre (ses propres lignes de « Log Événements » seulement) :
  * pour chaque sortie, le matériel demandé tel qu'il a été enregistré.
  */
 export async function inscriptionsDetaillees(
@@ -161,7 +161,7 @@ export async function inscrire(membre: Membre, sortie: Sortie, materiel: ChoixMa
 
 /**
  * Met à jour le matériel demandé d'une inscription existante (ligne du membre pour cette sortie
- * dans « Log sorties »). Seules les colonnes « Demandé – … » de l'activité de la sortie sont écrites ;
+ * dans « Log Événements »). Seules les colonnes « Demandé – … » de l'activité de la sortie sont écrites ;
  * les colonnes « Confié – … » et « Rendu – … » ne sont jamais touchées.
  */
 export async function modifierInscription(email: string, sortie: Sortie, materiel: ChoixMateriel): Promise<void> {
@@ -210,7 +210,7 @@ const LIBELLE_PIECE: Record<string, string> = {
 };
 
 export type EmpruntEnCours = {
-	date: string; // telle qu'écrite dans « Log sorties »
+	date: string; // telle qu'écrite dans « Log Événements »
 	sortie: string;
 	activite: string;
 	materiel: string;
@@ -218,7 +218,7 @@ export type EmpruntEnCours = {
 };
 
 /**
- * Matériel prêté au membre et pas encore rendu, d'après ses lignes de « Log sorties » :
+ * Matériel prêté au membre et pas encore rendu, d'après ses lignes de « Log Événements » :
  * une pièce est en prêt si sa colonne « Confié – <Activité> – <Pièce> » est remplie
  * et que la colonne « Rendu – <Activité> – <Pièce> » correspondante est vide.
  */

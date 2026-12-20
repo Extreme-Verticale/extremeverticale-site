@@ -15,7 +15,7 @@ import type { RequestHandler } from './$types';
 
 /**
  * À l'ouverture du formulaire : état à l'instant même (lectures sans cache).
- * - déjà inscrit à la sortie → matériel demandé enregistré dans « Log sorties » ;
+ * - déjà inscrit à la sortie → matériel demandé enregistré dans « Log Événements » ;
  * - sinon → réponses de l'onglet « Adherents » (ligne du membre connecté), pour le préremplissage.
  */
 export const GET: RequestHandler = async ({ locals, url, setHeaders }) => {
@@ -58,7 +58,7 @@ export const POST: RequestHandler = async ({ request, locals, url }) => {
 	}
 };
 
-/** Modification du matériel demandé d'une inscription existante (même ligne de « Log sorties »). */
+/** Modification du matériel demandé d'une inscription existante (même ligne de « Log Événements »). */
 export const PUT: RequestHandler = async ({ request, locals, url }) => {
 	if (!locals.membre) return json({ ok: false, message: 'Votre session a expiré. Reconnectez-vous.' }, { status: 401 });
 	if (request.headers.get('origin') !== url.origin) return json({ ok: false, message: 'Requête refusée.' }, { status: 403 });

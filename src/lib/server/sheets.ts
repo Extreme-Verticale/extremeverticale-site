@@ -12,7 +12,7 @@ export const FEUILLES = {
 	tarifs: { onglet: 'Tarifs', variable: 'SHEET_ID_TARIFS' },
 	formulaire: { onglet: 'Contacts', variable: 'SHEET_ID_FORMULAIRE' },
 	adherents: { onglet: 'Adherents', variable: 'SHEET_ID_ADHERENTS' },
-	logSorties: { onglet: 'Log sorties', variable: 'SHEET_ID_ADHERENTS' }
+	logSorties: { onglet: 'Log Événements', variable: 'SHEET_ID_ADHERENTS' }
 } as const;
 
 /** Nom d'onglet pour une plage A1 : entre apostrophes, pour les noms avec espaces ou accents. */

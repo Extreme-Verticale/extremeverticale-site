@@ -13,10 +13,10 @@ export const load: PageServerLoad = async ({ locals }) => {
 		console.error('Back office : lecture de « Evenements » impossible', erreur);
 		return null;
 	});
-	// Sorties auxquelles le membre est déjà inscrit (ses lignes de « Log sorties »),
+	// Sorties auxquelles le membre est déjà inscrit (ses lignes de « Log Événements »),
 	// avec le matériel demandé à l'inscription.
 	const materielInscrit = await inscriptionsDetaillees(locals.membre.email).catch((erreur) => {
-		console.error('Back office : lecture de « Log sorties » impossible', erreur);
+		console.error('Back office : lecture de « Log Événements » impossible', erreur);
 		return {} as Awaited<ReturnType<typeof inscriptionsDetaillees>>;
 	});
 	// Matériel de l'onglet « Adherents » : sert seulement à préremplir le formulaire d'inscription.
@@ -24,7 +24,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		console.error('Back office : lecture du matériel impossible', erreur);
 		return undefined;
 	});
-	// Matériel confié et pas encore rendu (colonnes « Confié » / « Rendu » de « Log sorties »).
+	// Matériel confié et pas encore rendu (colonnes « Confié » / « Rendu » de « Log Événements »).
 	const emprunts = await empruntsEnCours(locals.membre.email).catch((erreur) => {
 		console.error('Back office : lecture des emprunts impossible', erreur);
 		return null;

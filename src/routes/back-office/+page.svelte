@@ -58,7 +58,7 @@
         if (/escalade|grimpe|bloc|grande voie/i.test(activite)) return "escalade";
         return null;
     }
-    // Résumé de la carte : matériel demandé à l'inscription (enregistré dans « Log sorties »).
+    // Résumé de la carte : matériel demandé à l'inscription (enregistré dans « Log Événements »).
     function materielDemande(s: SortieAffichee): string[] {
         const type = typeDeSortie(s.activite);
         const choix = materielEnregistre[s.cle] ?? data.materielInscrit?.[s.cle] ?? {};
@@ -120,7 +120,7 @@
             materielInscription = preremplir(type, data.materiel);
         }
         fenetreInscription?.showModal();
-        // …puis relecture du classeur à l'instant même (« Log sorties », sinon « Adherents »).
+        // …puis relecture du classeur à l'instant même (« Log Événements », sinon « Adherents »).
         // (`jeton` : on ignore une réponse arrivée après l'ouverture d'une autre sortie.)
         const jeton = ++ouverture;
         chargementInscription = true;
@@ -155,7 +155,7 @@
         retourInscription = null;
         try {
             const reponse = await fetch("/back-office/inscription", {
-                // Déjà inscrit : mise à jour de la même ligne de « Log sorties ».
+                // Déjà inscrit : mise à jour de la même ligne de « Log Événements ».
                 method: modification ? "PUT" : "POST",
                 headers: { "content-type": "application/json" },
                 body: JSON.stringify({
