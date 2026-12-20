@@ -2359,3 +2359,34 @@ footer .petit {
 	font-size: 0.85rem;
 	color: var(--doux);
 }
+/* Page Covoiturage : lieu de covoiturage habituel modifiable */
+.bo-covoit-lieu {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 1rem;
+	margin: 0 0 1.75rem;
+	padding: 1rem 1.25rem;
+	border-radius: var(--rayon, 14px);
+	background: #e6f0f8;
+}
+.bo-covoit-lieu-libelle {
+	color: var(--doux);
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+.bo-covoit-lien {
+	margin-left: auto;
+	color: #00497e;
+	font-weight: 600;
+	font-size: 0.9rem;
+}
+@media (max-width: 560px) {
+	.bo-covoit-lieu-libelle,
+	.bo-covoit-lien {
+		flex-basis: 100%;
+		margin-left: 0;
+	}
+}

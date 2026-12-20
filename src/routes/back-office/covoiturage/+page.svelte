@@ -1,4 +1,25 @@
 <script lang="ts">
+    import { enhance } from "$app/forms";
+    import { tick } from "svelte";
+    import type { PageProps } from "./$types";
+
+    let { data, form }: PageProps = $props();
+    // Lieu de covoiturage habituel (onglet « Adherents ») : affiché à jour après un enregistrement.
+    const lieu = $derived(form?.enregistre ? form.valeur : data.membre.covoiturage);
+    let edition = $state(false);
+    let enregistrement = $state(false);
+    let enregistre = $state(false);
+    let minuterie: ReturnType<typeof setTimeout> | undefined;
+    let saisie: HTMLInputElement | undefined = $state();
+    async function editer() {
+        clearTimeout(minuterie);
+        enregistre = false;
+        edition = true;
+        await tick();
+        saisie?.focus();
+        saisie?.select();
+    }
+
     // Frais de covoiturage : coût du trajet par voiture, au départ de Saint-Pierre.
     const zonesCovoiturage = [
         ["Entre-Deux", "", 15],
@@ -20,10 +41,71 @@
 
 <section id="covoiturage" class="section bo-section bo-page-covoit">
     <div class="conteneur">
+        <!-- Lieu de covoiturage habituel : même champ que dans « Mes informations » -->
+        <div class="bo-covoit-lieu">
+            <span class="bo-covoit-lieu-libelle">Mon lieu de covoiturage habituel</span>
+            {#if edition}
+                <form
+                    method="POST"
+                    action="?/covoiturage"
+                    class="bo-edition"
+                    use:enhance={() => {
+                        enregistrement = true;
+                        return async ({ result, update }) => {
+                            await update({ reset: false });
+                            enregistrement = false;
+                            if (result.type === "success") {
+                                edition = false;
+                                enregistre = true;
+                                minuterie = setTimeout(() => (enregistre = false), 7000);
+                            }
+                        };
+                    }}
+                >
+                    <label class="visuellement-cache" for="lieu-covoiturage">Lieu de covoiturage habituel</label>
+                    <input
+                        bind:this={saisie}
+                        id="lieu-covoiturage"
+                        name="valeur"
+                        type="text"
+                        maxlength="120"
+                        value={form && !form.enregistre ? form.valeur : lieu}
+                        placeholder="Ex. : Saint-Pierre, parking du front de mer"
+                        onkeydown={(e) => {
+                            if (e.key === "Escape") edition = false;
+                        }}
+                    />
+                    <button type="submit" class="bouton plein bo-petit-bouton" disabled={enregistrement}>
+                        {enregistrement ? "Enregistrement…" : "Enregistrer"}
+                    </button>
+                    <button type="button" class="bouton bo-petit-bouton" onclick={() => (edition = false)}>Annuler</button>
+                    {#if form?.erreur}<p class="bo-erreur" role="alert">{form.erreur}</p>{/if}
+                </form>
+            {:else}
+                <span class="bo-valeur">
+                    <strong>{lieu || "Non renseigné"}</strong>
+                    <button
+                        type="button"
+                        class="bo-editer"
+                        onclick={editer}
+                        aria-label="Modifier : lieu de covoiturage habituel"
+                        title="Modifier"
+                    >
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+                            ><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg
+                        >
+                    </button>
+                    {#if enregistre}<span class="bo-ok" role="status">Enregistré</span>{/if}
+                </span>
+            {/if}
+            <a class="bo-covoit-lien" href="/back-office/informations">Voir toutes mes informations →</a>
+        </div>
+
         <div class="entete-section">
             <h2>Frais de covoiturage pour les sorties</h2>
         </div>
         <p class="bo-covoit-intro">Ces frais ont été votés par le conseil d’administration pour la saison 2026-2027.</p>
+
         <div class="bo-tableau-defile">
             <table class="bo-tableau-covoit">
                 <caption class="visuellement-cache">
