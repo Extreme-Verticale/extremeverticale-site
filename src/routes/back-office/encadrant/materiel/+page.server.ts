@@ -226,7 +226,7 @@ export const actions: Actions = {
       const date = texteDe(form, "date", 10);
       const motif = texteDe(form, "motif", 120);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail(400, { sortie: { erreur: "Indiquez la date." } });
-      if (!motif) return fail(400, { sortie: { erreur: "Indiquez le motif de la sortie." } });
+      if (!motif) return fail(400, { sortie: { erreur: "Indiquez le nom de la sortie." } });
       if (cle && !estSortieLibre(cle)) return fail(400, { sortie: { erreur: "Sortie introuvable." } });
       cible = { cle, date: dateFr(date), evenement: motif, activite };
     } else {

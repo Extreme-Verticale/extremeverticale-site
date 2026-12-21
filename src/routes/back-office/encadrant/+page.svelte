@@ -23,15 +23,19 @@
                     <span class="bo-tuile-texte">Ajouter une sortie, une soirée ou un autre événement au calendrier du club.</span>
                 </span>
             </a>
-            <a class="bo-tuile" href="/back-office/encadrant/materiel">
-                <span class="bo-tuile-icone" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4z" /><path d="M4 8l8 4 8-4M12 12v8" /></svg>
-                </span>
-                <span class="bo-tuile-contenu">
-                    <span class="bo-tuile-titre">Gérer les sorties matériel</span>
-                    <span class="bo-tuile-texte">Noter le matériel remis aux participants d’un événement, puis son retour.</span>
-                </span>
-            </a>
+            {#each data.types as t (t)}
+                <a class="bo-tuile" href="/back-office/encadrant/materiel?type={t}">
+                    <span class="bo-tuile-icone" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4z" /><path d="M4 8l8 4 8-4M12 12v8" /></svg>
+                    </span>
+                    <span class="bo-tuile-contenu">
+                        <span class="bo-tuile-titre">Gérer les sorties matériel {t === "canyon" ? "canyon" : "escalade"}</span>
+                        <span class="bo-tuile-texte"
+                            >Sortir, rentrer et assigner le matériel {t === "canyon" ? "de canyon" : "d’escalade"}.</span
+                        >
+                    </span>
+                </a>
+            {/each}
         </div>
 
         <div class="bo-materiel">

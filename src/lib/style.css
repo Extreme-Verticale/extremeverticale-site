@@ -2734,9 +2734,10 @@ nav.bo-onglets a[aria-current='page'] {
 /* Mon espace encadrant : deux grands boutons */
 .bo-accueil-encadrant {
 	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
 	gap: 1.25rem;
-	max-width: 60rem;
+	max-width: 75rem;
+	margin-inline: auto;
 }
 .bo-tuile {
 	display: flex;
@@ -3555,11 +3556,27 @@ a.bo-carte-bouton.bo-carte-combi:hover {
 	font-size: 1.15rem;
 }
 .bo-retour-etat {
-	display: inline-block;
-	margin: 0 0 0.25rem;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin: 0 0 1.25rem;
+	padding: 0.7rem 1.3rem;
+	border: 2px solid #00497e;
+	border-radius: 999px;
+	background: #fff;
 	color: #00497e;
-	font-weight: 600;
+	font-size: 1.05rem;
+	font-weight: 700;
 	text-decoration: none;
+}
+.bo-retour-etat:hover {
+	background: #00497e;
+	color: #fff;
+}
+.bo-retour-etat + .bo-vue-titre {
+	display: block;
+	color: var(--encre);
+	font-size: 1.35rem;
 }
 .bo-ouvertes {
 	display: grid;
@@ -3575,7 +3592,6 @@ a.bo-carte-bouton.bo-carte-combi:hover {
 	gap: 1rem;
 	padding: 0.75rem 1rem;
 	border: 1px solid var(--glacier);
-	border-left: 4px solid #b4410f;
 	border-radius: 12px;
 	background: #fff;
 }
@@ -3779,4 +3795,13 @@ a.bo-carte-bouton.bo-carte-combi:hover {
 }
 .bo-ouverte-actions .bo-petit-bouton {
 	white-space: nowrap;
+}
+.bo-filtre-personne {
+	width: 100%;
+	max-width: 22rem;
+	margin: 0 0 0.75rem;
+	padding: 0.6rem 0.9rem;
+	border: 1px solid var(--glacier);
+	border-radius: 10px;
+	font: inherit;
 }
