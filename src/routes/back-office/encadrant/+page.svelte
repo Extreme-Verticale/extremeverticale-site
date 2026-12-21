@@ -26,7 +26,13 @@
             {#each data.types as t (t)}
                 <a class="bo-tuile" href="/back-office/encadrant/materiel?type={t}">
                     <span class="bo-tuile-icone" aria-hidden="true">
-                        <svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4z" /><path d="M4 8l8 4 8-4M12 12v8" /></svg>
+                        {#if t === "canyon"}
+                            <!-- Descendeur en 8 (canyon) : petit anneau en haut, grand anneau en bas -->
+                            <svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="3.2" /><circle cx="12" cy="15.5" r="5.8" /></svg>
+                        {:else}
+                            <!-- Mousqueton (escalade) : corps en D incliné, doigt légèrement écarté -->
+                            <svg viewBox="0 0 24 24"><g transform="rotate(25 12 12)"><path d="M16.6 17.6C14.6 21.2 6.9 21.6 6 16.6L7.4 6.6C8.1 2.6 14.2 2.3 16.1 5.6" /><path d="M17.6 7.6 16.6 17.6" /><path d="M16.5 10.2h1.6M16.3 12.4h1.6" /></g></svg>
+                        {/if}
                     </span>
                     <span class="bo-tuile-contenu">
                         <span class="bo-tuile-titre">Gérer les sorties matériel {t === "canyon" ? "canyon" : "escalade"}</span>

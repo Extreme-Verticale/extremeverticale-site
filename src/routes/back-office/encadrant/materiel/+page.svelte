@@ -99,7 +99,7 @@
                                 misAJour: "",
                             })),
                     ].sort((x, y) => x.tri.localeCompare(y.tri))}
-                    <h4 class="bo-vue-titre">Sorties</h4>
+                    <h4 class="bo-vue-titre">Sorties en cours</h4>
                     {#if sorties.length === 0}
                         <p class="bo-bientot">Aucune sortie pour l’instant.</p>
                     {:else}

@@ -3805,3 +3805,117 @@ a.bo-carte-bouton.bo-carte-combi:hover {
 	border-radius: 10px;
 	font: inherit;
 }
+/* Cartes d'événements : version sobre — pas de dégradé, colonne de date étroite, une seule couleur d'accent */
+.bo-carte-sortie {
+	border: 1px solid var(--glacier);
+	border-radius: 14px;
+	box-shadow: none;
+}
+.bo-carte-sortie:hover {
+	transform: none;
+	box-shadow: 0 4px 16px rgba(15, 30, 50, 0.07);
+}
+.bo-carte-bandeau {
+	flex: 0 0 5.5rem;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 1rem 0.5rem;
+	background: #f6f8fa;
+	border-right: 1px solid var(--glacier);
+	color: var(--encre);
+}
+.bo-carte-date {
+	min-width: 0;
+	padding: 0;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+	color: var(--teinte-1);
+}
+.bo-carte-jour {
+	font-size: 1.75rem;
+}
+.bo-carte-semaine,
+.bo-carte-mois {
+	color: var(--doux);
+	opacity: 1;
+}
+.bo-carte-statut {
+	padding: 0.2rem 0.55rem;
+	font-size: 0.75rem;
+	border: 1px solid var(--glacier);
+}
+.bo-carte-activite {
+	padding: 0.2rem 0.6rem;
+	background: none;
+	border: 1px solid currentColor;
+	font-size: 0.72rem;
+}
+.bo-carte-infos svg {
+	stroke: var(--doux);
+}
+@media (max-width: 760px) {
+	.bo-carte-bandeau {
+		flex: none;
+		justify-content: flex-start;
+		padding: 0.75rem 1.25rem;
+		border-right: none;
+		border-bottom: 1px solid var(--glacier);
+	}
+	.bo-carte-date {
+		flex-direction: row;
+		align-items: baseline;
+		gap: 0.4rem;
+	}
+	.bo-carte-jour {
+		font-size: 1.35rem;
+	}
+}
+/* Boutons des cartes d'événements : plus légers — fond teinté clair, texte en couleur, forme pilule */
+.bo-carte-bouton,
+a.bo-carte-bouton.bo-carte-combi,
+#mon-espace .bo-carte-bouton:not(.inscrit):not(.bo-carte-complet) {
+	--btn: var(--teinte-1);
+	padding: 0.6rem 1rem;
+	border: 1px solid color-mix(in srgb, var(--btn) 22%, #fff);
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--btn) 7%, #fff);
+	color: var(--btn);
+	font-size: 0.92rem;
+	font-weight: 600;
+	box-shadow: none;
+	transition:
+		background 0.15s ease,
+		border-color 0.15s ease;
+}
+#mon-espace .bo-carte-bouton:not(.inscrit):not(.bo-carte-complet),
+a.bo-carte-bouton.bo-carte-combi {
+	--btn: #00497e;
+}
+.bo-carte-bouton:hover,
+a.bo-carte-bouton.bo-carte-combi:hover,
+#mon-espace .bo-carte-bouton:not(.inscrit):not(.bo-carte-complet):hover {
+	filter: none;
+	background: color-mix(in srgb, var(--btn) 14%, #fff);
+	border-color: color-mix(in srgb, var(--btn) 40%, #fff);
+}
+#mon-espace .bo-carte-bouton.inscrit,
+.bo-carte-bouton.inscrit {
+	padding: 0.6rem 1rem;
+	border: 1px solid #cde8d4;
+	border-radius: 999px;
+	background: #eef7f0;
+	color: #1e7b34;
+	font-size: 0.92rem;
+	font-weight: 600;
+}
+#mon-espace .bo-carte-bouton.inscrit:hover {
+	background: #e1f1e5;
+}
+.bo-carte-bouton.bo-carte-complet,
+.bo-carte-bouton.bo-carte-complet:hover {
+	padding: 0.6rem 1rem;
+	border: 1px solid #e5e7eb;
+	border-radius: 999px;
+	font-size: 0.92rem;
+}
