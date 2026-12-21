@@ -21,8 +21,6 @@
     ] as const;
     const ongletsEncadrant = [
         ["/back-office/encadrant", "Mon espace encadrant"],
-        ["/back-office/encadrant/evenement", "Créer un événement"],
-        ["/back-office/encadrant/materiel", "Sortir du matériel"],
     ] as const;
     // Petits écrans : la barre d'onglets défile pour montrer l'onglet de la page affichée.
     let barreOnglets: HTMLElement | undefined = $state();
@@ -130,7 +128,7 @@
         {#each onglets as [href, label] (href)}
             <a
                 {href}
-                aria-current={href === page.url.pathname || (href === "/back-office/encadrant" && (page.url.pathname === "/back-office/encadrant/archives" || page.url.pathname.startsWith("/back-office/encadrant/gerer/"))) ? "page" : undefined}
+                aria-current={href === page.url.pathname || (href === "/back-office/encadrant" && page.url.pathname.startsWith("/back-office/encadrant/")) ? "page" : undefined}
                 >{label}</a
             >
         {/each}
