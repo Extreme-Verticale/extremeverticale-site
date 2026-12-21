@@ -30,7 +30,7 @@
 </label>
 <label class="bo-case bo-champ-large">
     <input type="checkbox" name="inscription" value="oui" checked={valeurs ? valeurs.inscription : true} />
-    Nécessite une inscription
+    Nécessite de s’inscrire pour participer
 </label>
 <label class="bo-champ">
     <span>Date *</span>
