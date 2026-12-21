@@ -14,8 +14,8 @@
         <div class="bo-materiel bo-partie-haut">
             <h3>Location de combinaisons de canyon</h3>
             <p class="bo-location-texte">
-                Vous pouvez louer une combinaison de canyon au club pour 10&nbsp;€ pour vos sorties canyon. Cliquez sur
-                le bouton ci-dessous.
+                Vous pouvez louer une combinaison de canyon au club pour 10&nbsp;€ pour votre sortie canyon. Cliquez sur
+                le bouton ci-dessous pour payer.
             </p>
             <a class="bouton plein bouton-combi" href={LIEN_LOCATION_COMBI} target="_blank" rel="noopener noreferrer">
                 Louer une combi
