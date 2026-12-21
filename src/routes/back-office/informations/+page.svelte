@@ -65,13 +65,14 @@
 
 <section id="informations" class="section bo-section">
     <div class="conteneur">
-        <div class="entete-section">
-            <h2>Mes informations</h2>
+        <h1 class="visuellement-cache">Mes informations</h1>
+        <div class="bo-materiel bo-partie-haut">
+            <h3>À quoi ça sert</h3>
+            <p class="bo-infos-intro">
+                Ces données seront préremplies quand vous vous inscrirez à l’une des activités. Vous pourrez les
+                modifier si besoin au cas par cas, lors de vos inscriptions aux activités.
+            </p>
         </div>
-        <p class="bo-infos-intro">
-            Ces données seront préremplies quand vous vous inscrirez à l’une des activités. Vous pourrez les
-            modifier si besoin au cas par cas, lors de vos inscriptions aux activités.
-        </p>
         <div class="bo-materiel">
             <h3>Général</h3>
             <dl class="bo-infos">

@@ -41,7 +41,10 @@
 
 <section id="covoiturage" class="section bo-section bo-page-covoit">
     <div class="conteneur">
+        <h1 class="visuellement-cache">Covoiturage</h1>
         <!-- Lieu de covoiturage habituel : même champ que dans « Mes informations » -->
+        <div class="bo-materiel bo-partie-haut">
+        <h3>Lieu de covoiturage habituel</h3>
         <div class="bo-covoit-lieu">
             <span class="bo-covoit-lieu-libelle">Mon lieu de covoiturage habituel</span>
             {#if edition}
@@ -100,10 +103,10 @@
             {/if}
             <a class="bo-covoit-lien" href="/back-office/informations">Voir toutes mes informations →</a>
         </div>
-
-        <div class="entete-section">
-            <h2>Frais de covoiturage pour les sorties</h2>
         </div>
+
+        <div class="bo-materiel">
+        <h3>Frais de covoiturage pour les sorties</h3>
         <p class="bo-covoit-intro">Ces frais ont été votés par le conseil d’administration pour la saison 2026-2027.</p>
 
         <div class="bo-tableau-defile">
@@ -168,6 +171,7 @@
                 Moyenne de 2,5 participants par voiture = 20&nbsp;€ par personne.<br />
                 Le 5ᵉ passager verse 10&nbsp;€ à chacun des 2 conducteurs.
             </p>
+        </div>
         </div>
     </div>
 </section>

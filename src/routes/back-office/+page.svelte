@@ -223,9 +223,7 @@
 <!-- Une seule section : « Mon espace », avec les sorties puis les emprunts de matériel -->
 <section id="mon-espace" class="section bo-section">
     <div class="conteneur">
-        <div class="entete-section">
-            <h1>Mon espace</h1>
-        </div>
+        <h1 class="visuellement-cache">Mon espace</h1>
         <div id="sorties" class="bo-partie">
         <h2 class="bo-partie-titre">Sorties &amp; événements</h2>
         {#if data.sorties === null}
@@ -264,7 +262,7 @@
                                 {#if s.niveau}
                                     <div>
                                         <dt>
-                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4v-6H4zM10 20h4V9h-4zM16 20h4V4h-4z" /></svg>Niveau
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4v-6H4zM10 20h4V9h-4zM16 20h4V4h-4z" /></svg>Niveau min
                                         </dt>
                                         <dd>{s.niveau}</dd>
                                     </div>

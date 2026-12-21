@@ -17,7 +17,7 @@ export type Membre = {
 	covoiturage: string;
 	preferencesAlimentaires: string;
 	photo: string;
-	statut: string;
+	encadrantSoiree: boolean;
 	encadrantEscalade: boolean;
 	encadrantCanyon: boolean;
 };
@@ -53,7 +53,7 @@ function versMembre(l: Record<string, string>): Membre {
 		covoiturage: (l.covoiturage ?? l.lieu_de_covoiturage_habituel ?? '').trim(),
 		preferencesAlimentaires: (l.preferences_alimentaires ?? '').trim(),
 		photo: adressePhoto(l.photo ?? ''),
-		statut: l.status ?? l.statut ?? '',
+		encadrantSoiree: oui(l.encadrant_soiree ?? ''),
 		encadrantEscalade: oui(l.encadrant_escalade ?? ''),
 		encadrantCanyon: oui(l.encadrant_canyon ?? '')
 	};

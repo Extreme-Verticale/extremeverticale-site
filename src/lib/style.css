@@ -1338,7 +1338,7 @@ footer .petit {
 	outline-offset: 2px;
 }
 .bo-section {
-	padding: clamp(2.75rem, 6vw, 4.75rem) 0;
+	padding: clamp(1.5rem, 3vw, 2.25rem) 0 clamp(2.75rem, 6vw, 4.75rem);
 }
 .bo-infos {
 	display: grid;
@@ -1605,7 +1605,7 @@ footer .petit {
 	gap: 2rem;
 }
 .bo-infos-intro {
-	margin: -0.5rem 0 1.5rem;
+	margin: 0 0 1.5rem;
 	color: var(--doux);
 	max-width: 46rem;
 }
@@ -1863,15 +1863,8 @@ footer .petit {
 	white-space: nowrap;
 	padding: 0.7rem 0.4rem;
 }
-/* Back office : page en cours dans le menu */
-.bo-barre nav a[aria-current='page'] {
-	color: var(--encre);
-	font-weight: 700;
-}
+
 /* Page « Covoiturage » : texte un peu plus petit */
-.bo-page-covoit .entete-section h2 {
-	font-size: clamp(1.6rem, 3.2vw, 2.3rem);
-}
 .bo-page-covoit .bo-covoit-intro,
 .bo-page-covoit .bo-precisions {
 	font-size: 0.9rem;
@@ -2235,7 +2228,7 @@ footer .petit {
 }
 .bo-partie-titre {
 	margin: 0 0 1.25rem;
-	font-size: 1.6rem;
+	font-size: 1.35rem;
 	line-height: 1.2;
 }
 .bo-partie {
@@ -2389,4 +2382,194 @@ footer .petit {
 		flex-basis: 100%;
 		margin-left: 0;
 	}
+}
+
+/* Back office : partie droite de l'en-tête (réseaux, bascule d'espace, déconnexion) */
+.bo-barre-droite {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
+.bo-barre-droite form {
+	display: flex;
+}
+.bo-boite {
+	display: inline-flex;
+	align-items: center;
+	height: 40px;
+	border: 1px solid var(--glacier);
+	border-radius: 10px;
+	background: #fff;
+}
+.bo-reseaux {
+	gap: 0.15rem;
+	padding: 0 0.35rem;
+}
+.bo-reseaux a {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	border-radius: 8px;
+	color: #6b7686;
+	transition: color 0.2s, background 0.2s;
+}
+.bo-reseaux a:hover {
+	color: #00497e;
+	background: #eef5fb;
+}
+.bo-barre-droite svg {
+	width: 20px;
+	height: 20px;
+	fill: currentColor;
+}
+.bo-barre-droite svg.trait {
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.bo-barre-droite svg.trait .plein {
+	fill: currentColor;
+	stroke: none;
+}
+.bo-barre-droite .bo-deconnexion svg {
+	width: 18px;
+	height: 18px;
+	fill: none;
+}
+/* Bascule « Espace membres ⇆ Espace encadrant » */
+.bo-bascule {
+	gap: 0.7rem;
+	padding: 0 0.8rem 0 1rem;
+	color: var(--encre);
+	font-size: 0.92rem;
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+	transition: border-color 0.2s, background 0.2s;
+}
+.bo-bascule:hover {
+	text-decoration: none;
+	border-color: #55aded;
+	background: #f5faff;
+}
+.bo-bascule svg {
+	padding-left: 0.7rem;
+	border-left: 1px solid var(--glacier);
+	box-sizing: content-box;
+	color: #6b7686;
+}
+.bo-bascule:hover svg {
+	color: #00497e;
+}
+/* Pages de l'espace en cours, sous l'en-tête */
+nav.bo-onglets {
+	display: block;
+	position: static;
+	padding: 0;
+	background: #fff;
+	border-bottom: 1px solid var(--glacier);
+}
+.bo-onglets-in {
+	display: flex;
+	gap: 1.75rem;
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+.bo-onglets-in::-webkit-scrollbar {
+	display: none;
+}
+nav.bo-onglets a {
+	padding: 0.85rem 0 0.75rem;
+	border-bottom: 2px solid transparent;
+	color: var(--encre);
+	opacity: 0.75;
+	font-size: 0.92rem;
+	white-space: nowrap;
+}
+nav.bo-onglets a:hover {
+	opacity: 1;
+	text-decoration: none;
+}
+nav.bo-onglets a[aria-current='page'] {
+	opacity: 1;
+	font-weight: 700;
+	border-bottom-color: #00497e;
+}
+@media (max-width: 760px) {
+	.bo-titre {
+		display: none;
+	}
+	.bo-barre-droite {
+		gap: 0.45rem;
+	}
+	.bo-bascule {
+		font-size: 0.85rem;
+		gap: 0.5rem;
+		padding: 0 0.6rem 0 0.75rem;
+	}
+	.bo-bascule svg {
+		padding-left: 0.5rem;
+	}
+	nav.bo-onglets a {
+		padding: 0.75rem 0 0.65rem;
+	}
+	.bo-onglets-in {
+		gap: 1.25rem;
+	}
+}
+@media (max-width: 420px) {
+	.bo-reseaux {
+		padding: 0 0.15rem;
+	}
+	.bo-reseaux a {
+		width: 28px;
+	}
+}
+.bo-bascule-texte::first-letter {
+	text-transform: uppercase;
+}
+@media (max-width: 560px) {
+	.bo-bascule-long {
+		display: none;
+	}
+	.bo-barre-in {
+		gap: 0.5rem;
+	}
+	.bo-barre-droite {
+		gap: 0.35rem;
+	}
+	.bo-reseaux {
+		gap: 0;
+		padding: 0 0.15rem;
+	}
+	.bo-reseaux a {
+		width: 28px;
+	}
+	.bo-bascule {
+		gap: 0.4rem;
+		padding: 0 0.5rem 0 0.65rem;
+	}
+	.bo-bascule svg {
+		padding-left: 0.4rem;
+	}
+	.bo-barre .marque-logo img {
+		width: 44px;
+		height: auto;
+	}
+}
+/* Mes informations : première partie, sans ligne au-dessus */
+.bo-materiel.bo-partie-haut {
+	margin-top: 0;
+	padding-top: 0;
+	border-top: 0;
+}
+.bo-partie-haut .bo-infos-intro {
+	margin-bottom: 0;
+}
+.bo-page-covoit .bo-covoit-lieu {
+	margin-bottom: 0;
 }
