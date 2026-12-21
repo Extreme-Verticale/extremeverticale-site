@@ -270,3 +270,13 @@ export async function listerEncadrants(): Promise<string[]> {
 		.filter(Boolean);
 	return [...new Set(noms)].sort((a, b) => a.localeCompare(b, 'fr'));
 }
+
+/** Tous les adhérents (« Prénom Nom » et e-mail), par ordre alphabétique : pour assigner du matériel. */
+export async function listerMembres(): Promise<{ email: string; nom: string }[]> {
+	const vus = new Set<string>();
+	return (await lireFeuille('adherents'))
+		.map(versMembre)
+		.filter((m) => m.email && !vus.has(m.email) && vus.add(m.email))
+		.map((m) => ({ email: m.email, nom: `${m.prenom} ${m.nom}`.trim() || m.email }))
+		.sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+}

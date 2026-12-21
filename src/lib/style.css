@@ -3202,3 +3202,515 @@ a.bo-carte-bouton.bo-carte-combi:hover {
 		line-height: 1.2;
 	}
 }
+/* Gérer les sorties matériel : choix Canyon / Escalade */
+.bo-choix-type {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.75rem;
+	max-width: 480px;
+	margin: 0 0 1.5rem;
+}
+.bo-type-bouton {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0.9rem 1rem;
+	border: 2px solid var(--glacier);
+	border-radius: 14px;
+	background: #fff;
+	color: var(--encre);
+	font-size: 1.1rem;
+	font-weight: 700;
+	text-decoration: none;
+}
+.bo-type-bouton:hover {
+	border-color: #00497e;
+}
+.bo-type-bouton.actif[data-type='canyon'] {
+	background: #00497e;
+	border-color: #00497e;
+	color: #fff;
+}
+.bo-type-bouton.actif[data-type='escalade'] {
+	background: #b4410f;
+	border-color: #b4410f;
+	color: #fff;
+}
+.bo-type-bouton,
+.bo-type-bouton:hover,
+.bo-type-bouton[aria-current] {
+	text-decoration: none;
+}
+/* ───────── Canyon : matériel à cocher pour toute la sortie ───────── */
+.cm-demandes {
+	margin: 0 0 1.25rem;
+	padding: 0.9rem 1.1rem;
+	border-radius: 12px;
+	background: #e3f1fb;
+	color: #00497e;
+}
+.cm-demandes-titre {
+	margin: 0 0 0.4rem;
+	font-weight: 700;
+}
+.cm-demandes ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem 1.25rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.cm-groupe {
+	margin: 0 0 1.4rem;
+}
+.cm-groupe-entete {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 1rem;
+	margin-bottom: 0.6rem;
+	border-bottom: 1px solid var(--glacier);
+	padding-bottom: 0.35rem;
+}
+.cm-groupe-entete h4 {
+	margin: 0;
+	font-size: 1.1rem;
+}
+.cm-compte {
+	margin-left: 0.4rem;
+	font-size: 0.9rem;
+	font-weight: 600;
+	color: var(--doux);
+}
+.cm-groupe-actions {
+	display: flex;
+	gap: 0.25rem;
+}
+.cm-lien {
+	padding: 0.35rem 0.7rem;
+	border: none;
+	border-radius: 999px;
+	background: none;
+	color: #00497e;
+	font: inherit;
+	font-size: 0.9rem;
+	font-weight: 600;
+	cursor: pointer;
+}
+.cm-lien:hover {
+	background: #e3f1fb;
+}
+.cm-pieces {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+	gap: 0.5rem;
+}
+.cm-piece {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-height: 3rem;
+	padding: 0.5rem 0.75rem;
+	border: 2px solid var(--glacier);
+	border-radius: 12px;
+	background: #fff;
+	color: var(--encre);
+	font: inherit;
+	font-size: 1rem;
+	font-weight: 600;
+	text-align: left;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+	transition:
+		background 0.12s ease,
+		border-color 0.12s ease;
+}
+.cm-piece:hover:not(:disabled) {
+	border-color: #00497e;
+}
+.cm-coche {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+	width: 1.4rem;
+	height: 1.4rem;
+	border: 2px solid var(--glacier);
+	border-radius: 6px;
+	font-size: 0.9rem;
+	line-height: 1;
+}
+.cm-piece.coche {
+	border-color: #00497e;
+	background: #00497e;
+	color: #fff;
+}
+.cm-piece.coche .cm-coche {
+	border-color: #fff;
+	background: #fff;
+	color: #00497e;
+}
+.cm-piece:disabled {
+	flex-wrap: wrap;
+	border-style: dashed;
+	background: var(--fond-alt);
+	color: var(--doux);
+	cursor: not-allowed;
+}
+.cm-piece:disabled .cm-coche {
+	display: none;
+}
+.cm-ailleurs {
+	flex-basis: 100%;
+	font-size: 0.75rem;
+	font-weight: 500;
+	line-height: 1.2;
+}
+.cm-barre {
+	position: sticky;
+	bottom: 0;
+	z-index: 5;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	margin: 0.5rem -0.5rem 0;
+	padding: 0.85rem 0.5rem;
+	border-top: 1px solid var(--glacier);
+	background: rgba(255, 255, 255, 0.95);
+	backdrop-filter: blur(8px);
+}
+.cm-total {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.3rem 0.75rem;
+	margin: 0;
+	font-size: 1.05rem;
+}
+.cm-modifie {
+	font-size: 0.9rem;
+	color: #b4410f;
+	font-weight: 600;
+}
+.bouton.plein.cm-enregistrer {
+	padding: 0.8rem 1.6rem;
+	font-size: 1.05rem;
+	background: #00497e;
+	border-color: #00497e;
+}
+.bouton.plein.cm-enregistrer:disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+.bo-gerer-sortie {
+	margin-top: 1rem;
+}
+/* Canyon : matériel pour un événement ou sans événement */
+.bo-choix-mode {
+	display: inline-flex;
+	gap: 0.25rem;
+	margin: 0 0 1.25rem;
+	padding: 0.25rem;
+	border-radius: 999px;
+	background: var(--fond-alt);
+}
+.bo-mode-bouton {
+	white-space: nowrap;
+	padding: 0.55rem 1.1rem;
+	border-radius: 999px;
+	color: var(--encre);
+	font-weight: 600;
+	text-decoration: none;
+}
+.bo-mode-bouton.actif {
+	background: #fff;
+	color: #00497e;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+.bo-libre-champs {
+	display: grid;
+	grid-template-columns: 11rem 1fr;
+	gap: 0.75rem;
+	margin: 0 0 1.25rem;
+}
+@media (max-width: 560px) {
+	.bo-libre-champs {
+		grid-template-columns: 1fr;
+	}
+}
+@media (max-width: 420px) {
+	.bo-mode-bouton {
+		padding: 0.55rem 0.8rem;
+		font-size: 0.95rem;
+	}
+}
+/* Matériel sans numéro : compteur − / + */
+.cm-quantites {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+	gap: 0.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.cm-quantites li {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	min-height: 3rem;
+	padding: 0.35rem 0.4rem 0.35rem 0.85rem;
+	border: 2px solid var(--glacier);
+	border-radius: 12px;
+	background: #fff;
+	font-weight: 600;
+}
+.cm-quantites li.compte {
+	border-color: #00497e;
+	background: #e3f1fb;
+	color: #00497e;
+}
+.cm-stepper {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+}
+.cm-stepper button {
+	width: 2.5rem;
+	height: 2.5rem;
+	border: none;
+	border-radius: 10px;
+	background: #00497e;
+	color: #fff;
+	font: inherit;
+	font-size: 1.3rem;
+	line-height: 1;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+.cm-stepper button:disabled {
+	background: var(--glacier);
+	cursor: default;
+}
+.cm-stepper output {
+	min-width: 2rem;
+	text-align: center;
+	font-size: 1.15rem;
+	font-variant-numeric: tabular-nums;
+}
+/* Gérer les sorties matériel : état du matériel et actions */
+.bo-actions-materiel {
+	display: grid;
+	grid-template-columns: minmax(0, 22rem);
+	gap: 0.75rem;
+	margin: 0 0 1.25rem;
+}
+.bo-action-materiel {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.6rem;
+	min-height: 3.5rem;
+	padding: 0.75rem 1rem;
+	border-radius: 14px;
+	background: #00497e;
+	color: #fff;
+	font-size: 1.1rem;
+	font-weight: 700;
+	text-decoration: none;
+}
+.bo-action-materiel:nth-child(n + 2) {
+	background: #fff;
+	color: #00497e;
+	border: 2px solid #00497e;
+}
+.bo-action-materiel.inactif {
+	opacity: 0.45;
+}
+.bo-action-icone {
+	font-size: 1.3rem;
+}
+.bo-etat-resume {
+	display: flex;
+	gap: 0.5rem;
+	margin: 0 0 1.5rem;
+}
+.bo-pastille {
+	padding: 0.35rem 0.85rem;
+	border-radius: 999px;
+	font-weight: 700;
+}
+.bo-pastille.dispo {
+	background: #e8f5ec;
+	color: #1e7b34;
+}
+.bo-pastille.dehors {
+	background: #fdeee6;
+	color: #b4410f;
+}
+.bo-vue-titre {
+	margin: 1.25rem 0 0.75rem;
+	font-size: 1.15rem;
+}
+.bo-retour-etat {
+	display: inline-block;
+	margin: 0 0 0.25rem;
+	color: #00497e;
+	font-weight: 600;
+	text-decoration: none;
+}
+.bo-ouvertes {
+	display: grid;
+	gap: 0.5rem;
+	margin: 0 0 1rem;
+	padding: 0;
+	list-style: none;
+}
+.bo-ouvertes li {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 0.75rem 1rem;
+	border: 1px solid var(--glacier);
+	border-left: 4px solid #b4410f;
+	border-radius: 12px;
+	background: #fff;
+}
+.bo-ouvertes li > div:first-child {
+	display: flex;
+	flex-direction: column;
+}
+.bo-etat-groupe {
+	margin: 0 0 0.9rem;
+}
+.bo-etat-cat {
+	margin: 0 0 0.35rem;
+	font-weight: 700;
+}
+.bo-etat-pieces {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem;
+}
+.bo-etat-piece {
+	display: inline-flex;
+	flex-direction: column;
+	padding: 0.3rem 0.65rem;
+	border-radius: 8px;
+	background: #e8f5ec;
+	color: #1e7b34;
+	font-size: 0.9rem;
+	font-weight: 600;
+}
+.bo-etat-piece.dehors {
+	background: #fdeee6;
+	color: #b4410f;
+}
+.bo-etat-piece small {
+	font-size: 0.72rem;
+	font-weight: 500;
+}
+.bo-rentrer-aide {
+	margin: 0 0 1rem;
+	color: var(--doux);
+}
+.bo-message-rentre {
+	display: block;
+	margin: 0 0 1rem;
+}
+@media (max-width: 420px) {
+	.bo-action-materiel {
+		font-size: 1rem;
+		padding: 0.6rem 0.5rem;
+	}
+}
+.bo-assigner-choix {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.75rem;
+}
+.bo-assignations {
+	margin: 0 0 1.25rem;
+	padding: 0.9rem 1.1rem;
+	border-radius: 12px;
+	background: var(--fond-alt);
+}
+.bo-assignations ul {
+	margin: 0;
+	padding-left: 1.1rem;
+}
+@media (max-width: 640px) {
+	.bo-actions-materiel,
+	.bo-assigner-choix {
+		grid-template-columns: 1fr;
+	}
+}
+.bo-ouverte-actions {
+	display: flex;
+	flex: none;
+	gap: 0.4rem;
+}
+.bo-ouverte-par {
+	color: var(--doux);
+}
+@media (max-width: 560px) {
+	.bo-ouvertes li {
+		flex-direction: column;
+		align-items: stretch;
+	}
+	.bo-ouverte-actions {
+		justify-content: flex-end;
+	}
+}
+.bo-entete-ouvertes {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	margin: 0.5rem 0 0.75rem;
+}
+.bo-entete-ouvertes .bo-vue-titre {
+	margin: 0;
+}
+.bo-entete-ouvertes .bo-action-materiel {
+	min-height: 0;
+	padding: 0.7rem 1.3rem;
+	font-size: 1rem;
+}
+.bo-entete-ouvertes .bo-action-materiel:nth-child(n) {
+	border: none;
+	background: #00497e;
+	color: #fff;
+}
+/* Rentrer / assigner : liste des sorties en cours à toucher */
+.bo-liste-sorties {
+	display: grid;
+	gap: 0.5rem;
+	margin: 0 0 1.25rem;
+	padding: 0;
+	list-style: none;
+}
+.bo-liste-sorties a {
+	display: flex;
+	flex-direction: column;
+	padding: 0.8rem 1rem;
+	border: 2px solid var(--glacier);
+	border-radius: 12px;
+	background: #fff;
+	color: var(--encre);
+	text-decoration: none;
+}
+.bo-liste-sorties a:hover {
+	border-color: #00497e;
+}
+.bo-liste-sorties a.choisie {
+	border-color: #00497e;
+	background: #00497e;
+	color: #fff;
+}
+.bo-liste-sorties a.choisie .petit {
+	color: rgba(255, 255, 255, 0.85);
+}

@@ -44,7 +44,7 @@
     const PIECES: Record<"escalade" | "canyon", [Piece, string][]> = {
         escalade: [
             ["casque", "Casque"],
-            ["descendeur", "Descendeur"],
+            ["descendeur", "Assureur + Mousqueton"],
             ["longe", "Longe"],
             ["baudrierEscalade", "Baudrier escalade"],
         ],

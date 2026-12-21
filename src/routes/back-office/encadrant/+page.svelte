@@ -28,7 +28,7 @@
                     <svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4z" /><path d="M4 8l8 4 8-4M12 12v8" /></svg>
                 </span>
                 <span class="bo-tuile-contenu">
-                    <span class="bo-tuile-titre">Sortir du matériel</span>
+                    <span class="bo-tuile-titre">Gérer les sorties matériel</span>
                     <span class="bo-tuile-texte">Noter le matériel remis aux participants d’un événement, puis son retour.</span>
                 </span>
             </a>

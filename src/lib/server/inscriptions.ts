@@ -199,7 +199,7 @@ export async function desinscrire(email: string, sortie: Sortie): Promise<void> 
 /** Libellé de chaque pièce, pour l'affichage. */
 const LIBELLE_PIECE: Record<string, string> = {
 	casque: 'Casque',
-	descendeur: 'Descendeur',
+	descendeur: 'Assureur + Mousqueton',
 	longe: 'Longe',
 	baudrierEscalade: 'Baudrier escalade',
 	baudrierCanyon: 'Baudrier canyon',

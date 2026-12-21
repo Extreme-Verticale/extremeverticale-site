@@ -96,7 +96,7 @@
                     <h4>Escalade</h4>
                     <dl class="bo-infos">
                         {@render champEditable("casque", "Casque", data.materiel?.casque ?? "", "", 60, CHOIX_MATERIEL)}
-                        {@render champEditable("descendeur", "Descendeur", data.materiel?.descendeur ?? "", "", 60, CHOIX_MATERIEL)}
+                        {@render champEditable("descendeur", "Assureur + Mousqueton", data.materiel?.descendeur ?? "", "", 60, CHOIX_MATERIEL)}
                         {@render champEditable("longe", "Longe", data.materiel?.longe ?? "", "", 60, CHOIX_MATERIEL)}
                         {@render champEditable("baudrierEscalade", "Baudrier escalade", data.materiel?.baudrierEscalade ?? "", "", 60, CHOIX_MATERIEL)}
                     </dl>
