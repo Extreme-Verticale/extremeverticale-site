@@ -69,14 +69,14 @@
     <input name="encadrant" maxlength="100" value={valeurs?.encadrant ?? nomEncadrant} />
 </label>
 <label class="bo-champ bo-champ-large">
-    <span>Commentaire pour membres uniquement (affiché uniquement aux adhérents)</span>
-    <textarea name="commentaire" rows="3" maxlength="500" placeholder="Ex. : RV au parking à 7 h, prévoir le pique-nique"
-        >{valeurs?.commentaire ?? ""}</textarea
-    >
-</label>
-<label class="bo-champ bo-champ-large">
     <span>Commentaire public (affiché sur la page d’accueil du site)</span>
     <textarea name="commentairePublic" rows="3" maxlength="500" placeholder="Ex. : Ouvert aux débutants, inscription par l’espace membres"
         >{valeurs?.commentairePublic ?? ""}</textarea
+    >
+</label>
+<label class="bo-champ bo-champ-large">
+    <span>Commentaire pour membres uniquement (affiché uniquement aux adhérents)</span>
+    <textarea name="commentaire" rows="3" maxlength="500" placeholder="Ex. : RV au parking à 7 h, prévoir le pique-nique"
+        >{valeurs?.commentaire ?? ""}</textarea
     >
 </label>
