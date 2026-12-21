@@ -327,3 +327,21 @@ export async function nombresInscrits(): Promise<Record<string, number>> {
 	}
 	return compte;
 }
+
+/**
+ * Participants de chaque sortie, pour les cartes de l'espace membres : seulement « Prénom N. »
+ * (initiale du nom), jamais l'e-mail ni le nom complet. Inscriptions actives seulement, par ordre alphabétique.
+ */
+export async function participantsParSortie(): Promise<Record<string, string[]>> {
+	const liste: Record<string, string[]> = {};
+	for (const l of await lireFeuille('logSorties')) {
+		if (estDesinscrit(l)) continue;
+		const cle = cleDuLog(l);
+		const prenom = (l.prenom ?? '').trim();
+		const initiale = (l.nom ?? '').trim().charAt(0).toLocaleUpperCase('fr-FR');
+		const nom = [prenom, initiale ? `${initiale}.` : ''].filter(Boolean).join(' ');
+		if (cle && nom) (liste[cle] ??= []).push(nom);
+	}
+	for (const noms of Object.values(liste)) noms.sort((a, b) => a.localeCompare(b, 'fr'));
+	return liste;
+}

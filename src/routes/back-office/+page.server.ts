@@ -1,7 +1,7 @@
 import { redirect } from '@sveltejs/kit';
 import { COOKIE_SESSION, materielDuMembre } from '#lib/server/membres.ts';
 import { chargerSorties } from '#lib/server/donnees.ts';
-import { empruntsEnCours, inscriptionsDetaillees } from '#lib/server/inscriptions.ts';
+import { empruntsEnCours, inscriptionsDetaillees, participantsParSortie } from '#lib/server/inscriptions.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 // Page principale du back office : sorties à venir et emprunt de matériel.
@@ -29,9 +29,15 @@ export const load: PageServerLoad = async ({ locals }) => {
 		console.error('Back office : lecture des emprunts impossible', erreur);
 		return null;
 	});
+	// Participants de chaque sortie (« Prénom N. » seulement), affichés sur les cartes.
+	const participants = await participantsParSortie().catch((erreur) => {
+		console.error('Back office : lecture des participants impossible', erreur);
+		return {} as Record<string, string[]>;
+	});
 	return {
 		materiel,
 		emprunts,
+		participants,
 		sorties: sorties ?? null,
 		inscriptions: Object.keys(materielInscrit),
 		materielInscrit

@@ -2158,7 +2158,10 @@ footer .petit {
 .bo-carte-pied {
 	flex: 0 0 11.5rem;
 	display: flex;
-	align-items: center;
+	flex-direction: column;
+	justify-content: center;
+	gap: 0.6rem;
+	align-items: stretch;
 	padding: 1.25rem 1.5rem 1.25rem 0;
 }
 @media (max-width: 760px) {
@@ -2826,4 +2829,22 @@ a.bo-carte-bouton {
 .bo-carte-annee {
 	font-size: 0.72rem;
 	opacity: 0.75;
+}
+/* Cartes des sorties : participants (« Prénom N. ») */
+.bo-carte-participants li {
+	background: #f1f3f5;
+	color: var(--encre);
+	font-weight: 500;
+}
+.bo-carte-demande + .bo-carte-participants {
+	margin-top: 0.6rem;
+}
+/* Carte d'une sortie canyon : « Louer une combinaison » sous « Inscrit(e) », bleu foncé du logo */
+a.bo-carte-bouton.bo-carte-combi {
+	background: #00497e;
+	color: #fff;
+	font-size: 0.9rem;
+}
+a.bo-carte-bouton.bo-carte-combi:hover {
+	background: #003a66;
 }

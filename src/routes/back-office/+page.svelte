@@ -1,7 +1,10 @@
 <script lang="ts">
+    import { invalidateAll } from "$app/navigation";
     import type { PageProps } from "./$types";
 
     let { data }: PageProps = $props();
+    // Participants d'une sortie (« Prénom N. »), fournis par le serveur.
+    const nomsDe = (cle: string) => data.participants?.[cle] ?? [];
     const LIEN_LOCATION_COMBI =
         "https://www.helloasso.com/associations/extreme-verticale/boutiques/location-combinaison-sortie-canyon-extreme-verticale";
     // Formulaire d'inscription à une sortie (fenêtre par-dessus la page).
@@ -68,6 +71,11 @@
             .map(([piece, libelle]) =>
                 piece === "combinaison" && choix.tailleCombi ? `${libelle} (${choix.tailleCombi})` : libelle,
             );
+    }
+    // Carte d'une sortie canyon où le membre a demandé une combinaison : bouton « Louer une combi ».
+    function combiDemandee(s: SortieAffichee): boolean {
+        const choix = materielEnregistre[s.cle] ?? data.materielInscrit?.[s.cle] ?? {};
+        return typeDeSortie(s.activite) === "canyon" && choix.combinaison === BESOIN;
     }
     // Pastille « Je ne suis pas équipé(e) » : suit le choix du menu (visible avec « J’ai besoin »).
     // Le menu est prérempli d'après l'onglet « Adherents » (ligne du membre connecté).
@@ -176,7 +184,11 @@
                             ? { ...materielInscription }
                             : { ...materielInscription, tailleCombi: "" };
                 }
-                if (!modification) etatLocal[sortieChoisie.cle] = true;
+                if (!modification) {
+                    etatLocal[sortieChoisie.cle] = true;
+                    // Liste des participants des cartes mise à jour.
+                    invalidateAll();
+                }
             }
         } catch {
             retourInscription = { ok: false, message: "Connexion impossible. Réessayez plus tard." };
@@ -203,6 +215,7 @@
                 etatLocal[cle] = false;
                 delete materielEnregistre[cle];
                 materielInscription = preremplir(typeDeSortie(sortieChoisie.activite), data.materiel);
+                invalidateAll();
             }
         } catch {
             retourInscription = { ok: false, message: "Connexion impossible. Réessayez plus tard." };
@@ -287,7 +300,7 @@
                             {#if inscrites.has(s.cle) && typeDeSortie(s.activite)}
                                 {@const demandes = materielDemande(s)}
                                 <div class="bo-carte-demande">
-                                    <span class="bo-carte-demande-titre">Matériel demandé</span>
+                                    <span class="bo-carte-demande-titre">J’ai besoin de :</span>
                                     {#if demandes.length}
                                         <ul>
                                             {#each demandes as libelle (libelle)}<li>{libelle}</li>{/each}
@@ -297,6 +310,16 @@
                                     {/if}
                                 </div>
                             {/if}
+                            <div class="bo-carte-demande bo-carte-participants">
+                                <span class="bo-carte-demande-titre">Participants{nomsDe(s.cle).length ? ` (${nomsDe(s.cle).length})` : ""}</span>
+                                {#if nomsDe(s.cle).length}
+                                    <ul>
+                                        {#each nomsDe(s.cle) as nom, i (nom + i)}<li>{nom}</li>{/each}
+                                    </ul>
+                                {:else}
+                                    <span class="bo-carte-demande-vide">Aucun pour le moment</span>
+                                {/if}
+                            </div>
                         </div>
                         <div class="bo-carte-pied">
                             {#if inscrites.has(s.cle)}
@@ -306,6 +329,14 @@
                                     aria-label="Inscrit(e) — voir ou modifier mon inscription"
                                     onclick={() => ouvrirInscription(s)}>✓ Inscrit(e)</button
                                 >
+                                {#if combiDemandee(s)}
+                                    <a
+                                        class="bo-carte-bouton bo-carte-combi"
+                                        href={LIEN_LOCATION_COMBI}
+                                        target="_blank"
+                                        rel="noopener noreferrer">Louer une combi</a
+                                    >
+                                {/if}
                             {:else}
                                 <button type="button" class="bo-carte-bouton" onclick={() => ouvrirInscription(s)}
                                     >Je m’inscris <span aria-hidden="true">→</span></button
