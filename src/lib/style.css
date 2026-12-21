@@ -3072,9 +3072,7 @@ a.bo-carte-bouton.bo-carte-combi:hover {
 }
 .adh-tarif-nom {
 	font-weight: 700;
-	text-transform: uppercase;
-	letter-spacing: 0.03em;
-	font-size: 0.9rem;
+	font-size: 1.05rem;
 }
 .adh-tarif-prix {
 	font-size: 1.6rem;
