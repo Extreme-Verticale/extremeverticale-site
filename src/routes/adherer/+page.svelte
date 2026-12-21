@@ -46,7 +46,7 @@
             </ul>
         </section>
 
-        <h1>Étapes d’inscription</h1>
+        <h1>Rejoindre le club</h1>
         <p class="adh-intro">Trois étapes pour rejoindre le club et obtenir votre licence FFME.</p>
         <ol class="adh-etapes">
             <!-- Étape 1 : HelloAsso -->
