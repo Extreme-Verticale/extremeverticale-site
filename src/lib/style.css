@@ -2958,3 +2958,33 @@ a.bo-carte-bouton.bo-carte-combi:hover {
 	background: #1e7b34;
 	color: #fff;
 }
+/* Formulaire d'événement : encadrants (cases à cocher + autres noms) */
+.bo-encadrants {
+	margin: 0;
+	padding: 0;
+	border: none;
+	min-width: 0;
+}
+.bo-encadrants legend {
+	padding: 0;
+	margin-bottom: 0.35rem;
+}
+.bo-encadrants-liste {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+.bo-encadrants-liste .bo-piece {
+	color: var(--encre);
+}
+.bo-encadrants-autres {
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+	margin-top: 0.6rem;
+}
+.bo-encadrants-liste input[type='checkbox'] {
+	width: auto;
+	padding: 0;
+	margin: 0;
+}

@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { abregerNoms } from "#lib/noms.ts";
     import { invalidateAll } from "$app/navigation";
     import type { PageProps } from "./$types";
 
@@ -333,9 +334,9 @@
                                 {#if s.encadrant}
                                     <div>
                                         <dt>
-                                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5" /><path d="M5 21a7 7 0 0 1 14 0" /></svg>Encadrant
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5" /><path d="M5 21a7 7 0 0 1 14 0" /></svg>Encadrant(s)
                                         </dt>
-                                        <dd>{s.encadrant}</dd>
+                                        <dd>{abregerNoms(s.encadrant)}</dd>
                                     </div>
                                 {/if}
                             </dl>
@@ -421,8 +422,8 @@
                 <dd>{sortieChoisie.nom || sortieChoisie.lieu || "—"}</dd>
                 <dt>Niveau requis</dt>
                 <dd>{sortieChoisie.niveau || "—"}</dd>
-                <dt>Encadrant</dt>
-                <dd>{sortieChoisie.encadrant || "—"}</dd>
+                <dt>Encadrant(s)</dt>
+                <dd>{abregerNoms(sortieChoisie.encadrant) || "—"}</dd>
                 <dt>Commentaire de l’encadrant</dt>
                 <dd class="texte-libre">{sortieChoisie.commentaire || "—"}</dd>
             </dl>

@@ -1,3 +1,4 @@
+import { listerEncadrants } from "#lib/server/membres.ts";
 import { fail } from "@sveltejs/kit";
 import { ACTIVITES, creerEvenement } from "#lib/server/donnees.ts";
 import { exigerEncadrant, lireFormulaireEvenement } from "#lib/server/encadrant.ts";
@@ -5,7 +6,10 @@ import type { Actions, PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ locals }) => {
   exigerEncadrant(locals.membre);
-  return { activites: [...ACTIVITES] };
+  return {
+    activites: [...ACTIVITES],
+    encadrants: await listerEncadrants().catch(() => [] as string[]),
+  };
 };
 
 export const actions: Actions = {

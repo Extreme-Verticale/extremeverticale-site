@@ -11,7 +11,7 @@ import {
   lireFormulaireEvenement,
 } from "#lib/server/encadrant.ts";
 import { participants, piecesDe, typeDeSortie } from "#lib/server/inscriptions.ts";
-import { CHOIX_TAILLE_COMBI } from "#lib/server/membres.ts";
+import { CHOIX_TAILLE_COMBI, listerEncadrants } from "#lib/server/membres.ts";
 import type { Actions, PageServerLoad } from "./$types";
 
 // Page « Gérer » d'un événement (espace encadrant) : ses détails modifiables, ses participants
@@ -33,6 +33,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
     pieces: type ? piecesDe(type) : [],
     tailles: [...CHOIX_TAILLE_COMBI],
     activites: [...ACTIVITES],
+    encadrants: await listerEncadrants().catch(() => [] as string[]),
   };
 };
 

@@ -46,7 +46,7 @@
                     };
                 }}
             >
-                <ChampsEvenement valeurs={precedent} activites={data.activites} {nomEncadrant} />
+                <ChampsEvenement valeurs={precedent} activites={data.activites} encadrants={data.encadrants} {nomEncadrant} />
                 <div class="bo-champ-large bo-formulaire-actions">
                     <button type="submit" class="bouton plein" disabled={envoiCreation}>
                         {envoiCreation ? "Enregistrement…" : "Créer l’événement"}

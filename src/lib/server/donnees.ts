@@ -118,7 +118,7 @@ function versSortie(l: Ligne): Sortie {
 		niveau: l.niveau ?? '',
 		places: (l.places_max ?? l.places ?? '').trim(),
 		autoLimite: /^oui$/i.test((l.auto_limite_inscription ?? '').trim()),
-		encadrant: l.encadrant ?? '',
+		encadrant: (l.encadrants ?? l.encadrant ?? '').trim(), // colonne « Encadrants » : un ou plusieurs noms, séparés par des virgules
 		commentaire: (l.commentaire_pour_membres_uniquement ?? l.commentaire_de_l_encadrant ?? '').trim()
 	};
 }
@@ -206,7 +206,7 @@ export async function creerEvenement(e: NouvelEvenement): Promise<string> {
 		lieu: e.lieu,
 		niveau: e.niveau,
 		places_max: e.places,
-		encadrant: e.encadrant,
+		encadrants: e.encadrant,
 		commentaire_pour_membres_uniquement: e.commentaire,
 		commentaire_public: e.commentairePublic,
 		auto_limite_inscription: e.autoLimite ? 'oui' : ''
@@ -242,7 +242,7 @@ export async function modifierEvenement(cle: string, e: NouvelEvenement): Promis
 		lieu: e.lieu,
 		niveau: e.niveau,
 		places_max: e.places,
-		encadrant: e.encadrant,
+		encadrants: e.encadrant,
 		commentaire_pour_membres_uniquement: e.commentaire,
 		commentaire_public: e.commentairePublic,
 		auto_limite_inscription: e.autoLimite ? 'oui' : ''

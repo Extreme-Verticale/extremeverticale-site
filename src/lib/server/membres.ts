@@ -257,3 +257,16 @@ export async function materielDuMembre(email: string, { frais = false } = {}): P
 		sac: reponseMateriel(l.sac)
 	};
 }
+
+/**
+ * Encadrants du club (« Oui » dans une colonne « Encadrant … » de « Adherents ») : « Prénom Nom »,
+ * par ordre alphabétique. Sert aux cases à cocher « Encadrants » des événements.
+ */
+export async function listerEncadrants(): Promise<string[]> {
+	const noms = (await lireFeuille('adherents'))
+		.map(versMembre)
+		.filter((m) => m.encadrantSoiree || m.encadrantEscalade || m.encadrantCanyon)
+		.map((m) => `${m.prenom} ${m.nom}`.trim())
+		.filter(Boolean);
+	return [...new Set(noms)].sort((a, b) => a.localeCompare(b, 'fr'));
+}

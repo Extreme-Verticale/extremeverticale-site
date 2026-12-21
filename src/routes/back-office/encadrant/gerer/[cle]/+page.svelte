@@ -98,7 +98,7 @@
                 }}
             >
                 {#key valeurs}
-                    <ChampsEvenement {valeurs} activites={data.activites} {nomEncadrant} />
+                    <ChampsEvenement {valeurs} activites={data.activites} encadrants={data.encadrants} {nomEncadrant} />
                 {/key}
                 <div class="bo-champ-large bo-formulaire-actions">
                     <button type="submit" class="bouton plein" disabled={envoiModification}>

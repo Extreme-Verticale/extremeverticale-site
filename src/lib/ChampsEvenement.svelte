@@ -16,8 +16,28 @@
     let {
         valeurs = null,
         activites,
+        encadrants = [],
         nomEncadrant,
-    }: { valeurs?: Partial<Valeurs> | null; activites: string[]; nomEncadrant: string } = $props();
+    }: {
+        valeurs?: Partial<Valeurs> | null;
+        activites: string[];
+        encadrants?: string[];
+        nomEncadrant: string;
+    } = $props();
+    // Encadrants déjà notés (« Jean Dupont, Marie Martin ») ; à la création : la personne connectée.
+    const choisis = $derived(
+        (valeurs ? (valeurs.encadrant ?? "") : nomEncadrant)
+            .split(",")
+            .map((n) => n.trim())
+            .filter(Boolean),
+    );
+    const egal = (a: string, b: string) => a.localeCompare(b, "fr", { sensitivity: "base" }) === 0;
+    // Cases : les encadrants du club, plus la personne connectée si elle n'y figure pas.
+    const liste = $derived(
+        [...encadrants, ...(encadrants.some((n) => egal(n, nomEncadrant)) ? [] : [nomEncadrant])].filter(Boolean),
+    );
+    // Noms notés qui ne sont pas dans la liste : gardés dans « Autres encadrants ».
+    const autres = $derived(choisis.filter((n) => !liste.some((l) => egal(l, n))).join(", "));
     // Une activité déjà notée hors liste (ex. « Bloc ») reste proposée à la modification.
     const listeActivites = $derived(
         valeurs?.activite && !activites.includes(valeurs.activite) ? [...activites, valeurs.activite] : activites,
@@ -64,10 +84,21 @@
         <option value="oui" selected={!!valeurs?.autoLimite}>Oui (« Complet » une fois les places prises)</option>
     </select>
 </label>
-<label class="bo-champ">
-    <span>Encadrant</span>
-    <input name="encadrant" maxlength="100" value={valeurs?.encadrant ?? nomEncadrant} />
-</label>
+<fieldset class="bo-champ bo-champ-large bo-encadrants">
+    <legend>Encadrants</legend>
+    <div class="bo-encadrants-liste">
+        {#each liste as n (n)}
+            <label class="bo-piece">
+                <input type="checkbox" name="encadrants" value={n} checked={choisis.some((c) => egal(c, n))} />
+                {n}
+            </label>
+        {/each}
+    </div>
+    <label class="bo-encadrants-autres">
+        <span>Autres encadrants (hors liste, séparés par des virgules)</span>
+        <input name="encadrantsAutres" maxlength="200" value={autres} />
+    </label>
+</fieldset>
 <label class="bo-champ bo-champ-large">
     <span>Commentaire public (affiché sur la page d’accueil du site)</span>
     <textarea name="commentairePublic" rows="3" maxlength="500" placeholder="Ex. : Ouvert aux débutants, inscription par l’espace membres"

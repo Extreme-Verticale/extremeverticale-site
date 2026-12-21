@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { abregerNoms } from "#lib/noms.ts";
     // Carte d'un événement de l'onglet « Evenements », pour l'espace encadrant
     // (« Mon espace encadrant » et « Événements archivés »).
     type Evenement = {
@@ -82,9 +83,9 @@
             {#if e.encadrant}
                 <div>
                     <dt>
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5" /><path d="M5 21a7 7 0 0 1 14 0" /></svg>Encadrant
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5" /><path d="M5 21a7 7 0 0 1 14 0" /></svg>Encadrant(s)
                     </dt>
-                    <dd>{e.encadrant}</dd>
+                    <dd>{abregerNoms(e.encadrant)}</dd>
                 </div>
             {/if}
         </dl>

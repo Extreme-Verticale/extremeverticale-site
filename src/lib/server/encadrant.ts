@@ -54,8 +54,20 @@ export function lireFormulaireEvenement(
     lieu: texteDe(form, "lieu", 100),
     niveau: texteDe(form, "niveau", 60),
     places: texteDe(form, "places", 3),
+    // Cases cochées + « Autres encadrants » (texte libre, séparés par des virgules), sans doublon.
     encadrant:
-      texteDe(form, "encadrant", 100) || `${membre.prenom} ${membre.nom}`.trim(),
+      [
+        ...new Set(
+          [
+            ...form.getAll("encadrants").map((v) => String(v)),
+            ...texteDe(form, "encadrantsAutres", 200).split(","),
+          ]
+            .map((n) => n.replace(/\s+/g, " ").trim().slice(0, 80))
+            .filter(Boolean),
+        ),
+      ]
+        .join(", ")
+        .slice(0, 300) || `${membre.prenom} ${membre.nom}`.trim(),
     commentaire: texteDe(form, "commentaire", 500),
     commentairePublic: texteDe(form, "commentairePublic", 500),
     autoLimite: form.get("autoLimite") === "oui",
