@@ -17,7 +17,11 @@
         ["/back-office/covoiturage", "Covoiturage"],
         ["/back-office/informations", "Mes informations"],
     ] as const;
-    const ongletsEncadrant = [["/back-office/encadrant", "Mon espace encadrant"]] as const;
+    const ongletsEncadrant = [
+        ["/back-office/encadrant", "Mon espace encadrant"],
+        ["/back-office/encadrant/evenement", "Créer un événement"],
+        ["/back-office/encadrant/materiel", "Sortir du matériel"],
+    ] as const;
     const onglets = $derived(dansEspaceEncadrant ? ongletsEncadrant : ongletsMembres);
 </script>
 

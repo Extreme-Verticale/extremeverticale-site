@@ -133,6 +133,26 @@ export async function ajouterLigne(nom: NomFeuille, valeurs: string[]): Promise<
 	cache.delete(nom); // la prochaine lecture verra la nouvelle ligne
 }
 
+/**
+ * Ajoute une ligne en plaçant chaque valeur sous l'en-tête correspondant (en-têtes normalisés),
+ * quel que soit l'ordre des colonnes dans l'onglet. Une colonne inconnue provoque une erreur.
+ */
+export async function ajouterLigneNommee(nom: NomFeuille, valeurs: Record<string, string>): Promise<void> {
+	const id = classeur(nom);
+	if (!sheetsConfigure(nom) || !id) throw new Error('Google Sheets n’est pas configuré');
+	const onglet = FEUILLES[nom].onglet;
+	const lecture = await fetch(`${API}/${id}/values/${encodeURIComponent(`${ongletA1(onglet)}!1:1`)}`, {
+		headers: { authorization: `Bearer ${await jetonAcces()}` }
+	});
+	if (!lecture.ok) throw new Error(`Lecture de la feuille ${onglet} impossible (${lecture.status})`);
+	const { values = [] } = (await lecture.json()) as { values?: string[][] };
+	const cles = (values[0] ?? []).map(normaliser);
+	for (const colonne of Object.keys(valeurs)) {
+		if (!cles.includes(colonne)) throw new Error(`Colonne « ${colonne} » absente de la feuille ${onglet}`);
+	}
+	await ajouterLigne(nom, cles.map((c) => valeurs[c] ?? ''));
+}
+
 /** Lettre de colonne Google Sheets : 0 → A, 25 → Z, 26 → AA. */
 function lettreColonne(index: number): string {
 	let n = index + 1;

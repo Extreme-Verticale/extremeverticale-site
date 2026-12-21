@@ -1,7 +1,7 @@
 // Transforme les lignes des feuilles Google en données prêtes à afficher.
 // Si une feuille n'est pas configurée ou ne répond pas, le site garde le contenu de secours de contenu.ts.
 import { tarifsSecours } from '#lib/contenu.ts';
-import { lireFeuille, numeroterColonne, sheetsConfigure, type Ligne, type NomFeuille } from './sheets.ts';
+import { ajouterLigneNommee, lireFeuille, numeroterColonne, sheetsConfigure, type Ligne, type NomFeuille } from './sheets.ts';
 
 export type Sortie = {
 	cle: string; // colonne « Clé » (S-001…), reprise dans « Log Événements »
@@ -98,28 +98,85 @@ export async function chargerSorties(): Promise<Sortie[] | null> {
 		}
 	}
 	const jour = aujourdhui();
-	return lignes
-		// Seuls les événements dont « Nécessite inscription ? » vaut « oui » vont dans l'espace membres.
-		.filter((l) => /^oui$/i.test((l.necessite_inscription ?? '').trim()))
-		.map((l) => {
-			const date = lireDate(l.date ?? '');
-			const nom = (l.nom ?? l.nom_de_la_sortie ?? '').trim();
-			return {
-				cle: (l.cle ?? '').trim() || cleSortie(date, nom || (l.lieu ?? ''), l.lieu ?? ''),
-				date,
-				dateTexte: dateLisible(date),
-				nom,
-				activite: l.activite ?? '',
-				lieu: l.lieu ?? '',
-				niveau: l.niveau ?? '',
-				places: l.places ?? '',
-				encadrant: l.encadrant ?? '',
-				commentaire: (l.commentaire_de_l_encadrant ?? l.commentaire ?? '').trim()
-			};
-		})
-		.filter((s) => s.date && s.date >= jour && (s.nom || s.lieu || s.activite))
-		.sort((a, b) => a.date.localeCompare(b.date) || a.nom.localeCompare(b.nom))
+	return evenementsAvecInscription(lignes)
+		.filter((s) => s.date >= jour)
 		.slice(0, 12);
+}
+
+/** Une ligne de l'onglet « Evenements » mise en forme. */
+function versSortie(l: Ligne): Sortie {
+	const date = lireDate(l.date ?? '');
+	const nom = (l.nom ?? l.nom_de_la_sortie ?? '').trim();
+	return {
+		cle: (l.cle ?? '').trim() || cleSortie(date, nom || (l.lieu ?? ''), l.lieu ?? ''),
+		date,
+		dateTexte: dateLisible(date),
+		nom,
+		activite: l.activite ?? '',
+		lieu: l.lieu ?? '',
+		niveau: l.niveau ?? '',
+		places: l.places ?? '',
+		encadrant: l.encadrant ?? '',
+		commentaire: (l.commentaire_de_l_encadrant ?? l.commentaire ?? '').trim()
+	};
+}
+
+/** Événements datés dont « Nécessite inscription ? » vaut « oui », du plus proche au plus lointain. */
+function evenementsAvecInscription(lignes: Ligne[]): Sortie[] {
+	return lignes
+		.filter((l) => /^oui$/i.test((l.necessite_inscription ?? '').trim()))
+		.map(versSortie)
+		.filter((s) => s.date && (s.nom || s.lieu || s.activite))
+		.sort((a, b) => a.date.localeCompare(b.date) || a.nom.localeCompare(b.nom));
+}
+
+/**
+ * Espace encadrant : événements avec inscription, des 14 derniers jours et à venir
+ * (pour sortir le matériel le jour même ou le noter quelques jours après). Lecture sans cache.
+ */
+export async function chargerEvenementsEncadrant(): Promise<Sortie[]> {
+	let lignes = await lireFeuille('sorties', { frais: true });
+	if (lignes.some((l) => !(l.cle ?? '').trim()) && (await numeroterColonne('sorties', 'cle', 'S-'))) {
+		lignes = await lireFeuille('sorties', { frais: true });
+	}
+	const depuis = new Date(Date.now() - 14 * 86400000).toLocaleDateString('sv-SE', { timeZone: FUSEAU });
+	return evenementsAvecInscription(lignes).filter((s) => s.date >= depuis);
+}
+
+export const ACTIVITES = ['Escalade', 'Canyon', 'Soirée', 'Autre'] as const;
+export type NouvelEvenement = {
+	date: string; // AAAA-MM-JJ
+	nom: string;
+	activite: string;
+	lieu: string;
+	niveau: string;
+	places: string;
+	encadrant: string;
+	commentaire: string;
+	inscription: boolean;
+};
+
+/**
+ * Ajoute un événement dans l'onglet « Evenements » (valeurs écrites telles quelles, sans formule),
+ * puis lui attribue sa clé (S-001…). Renvoie la clé attribuée, ou '' si elle n'a pas pu être lue.
+ */
+export async function creerEvenement(e: NouvelEvenement): Promise<string> {
+	const [a, m, j] = e.date.split('-');
+	await ajouterLigneNommee('sorties', {
+		date: `${j}/${m}/${a}`,
+		nom: e.nom,
+		necessite_inscription: e.inscription ? 'Oui' : '',
+		activite: e.activite,
+		lieu: e.lieu,
+		niveau: e.niveau,
+		places: e.places,
+		encadrant: e.encadrant,
+		commentaire_de_l_encadrant: e.commentaire
+	});
+	await numeroterColonne('sorties', 'cle', 'S-');
+	const lignes = await lireFeuille('sorties', { frais: true });
+	const ligne = lignes.findLast((l) => (l.nom ?? '') === e.nom && lireDate(l.date ?? '') === e.date);
+	return (ligne?.cle ?? '').trim();
 }
 
 /**

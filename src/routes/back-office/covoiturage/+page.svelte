@@ -150,7 +150,7 @@
         </div>
 
         <div class="bo-precisions">
-            <h3>Précisions</h3>
+            <h3>Explications</h3>
             <p>
                 Les frais de covoiturage couvrent le carburant, l’usure et l’entretien de la voiture, ainsi que
                 tout élément inhérent au trajet (nettoyage, fatigue, etc.). Le coût de chaque trajet est calculé

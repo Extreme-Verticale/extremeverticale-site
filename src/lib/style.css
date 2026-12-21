@@ -2573,3 +2573,223 @@ nav.bo-onglets a[aria-current='page'] {
 .bo-page-covoit .bo-covoit-lieu {
 	margin-bottom: 0;
 }
+/* Espace encadrant : créer un événement */
+.bo-formulaire-evenement {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 1rem 1.25rem;
+	max-width: 60rem;
+}
+.bo-champ {
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+	font-size: 0.9rem;
+	color: var(--doux);
+}
+.bo-champ input,
+.bo-champ select,
+.bo-champ textarea {
+	font: inherit;
+	font-size: 1rem;
+	color: var(--encre);
+	padding: 0.55rem 0.7rem;
+	border: 1px solid var(--glacier);
+	border-radius: 8px;
+	background: #fff;
+	width: 100%;
+	box-sizing: border-box;
+}
+.bo-champ textarea {
+	resize: vertical;
+}
+.bo-champ-large {
+	grid-column: 1 / -1;
+}
+.bo-case {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	font-size: 0.95rem;
+}
+.bo-case input {
+	width: 1.1rem;
+	height: 1.1rem;
+}
+.bo-formulaire-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75rem 1rem;
+}
+.bo-formulaire-actions .bo-erreur {
+	margin: 0;
+}
+.bo-message-ok {
+	margin: 0 0 1.25rem;
+	padding: 0.75rem 1rem;
+	border-radius: 10px;
+	background: #e8f5ec;
+	color: #1e7b34;
+	font-weight: 600;
+	max-width: 60rem;
+}
+@media (max-width: 760px) {
+	.bo-formulaire-evenement {
+		grid-template-columns: 1fr;
+	}
+}
+/* Espace encadrant : sortir du matériel */
+.bo-choix-evenement {
+	display: flex;
+	align-items: flex-end;
+	gap: 0.75rem;
+	max-width: 36rem;
+	margin-bottom: 1.25rem;
+}
+.bo-choix-evenement .bo-champ {
+	flex: 1;
+}
+.bo-sortir-aide {
+	color: var(--doux);
+	margin: 0 0 1rem;
+}
+.bo-participants {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	display: grid;
+	gap: 0.75rem;
+	max-width: 60rem;
+}
+.bo-participant {
+	border: 1px solid var(--glacier);
+	border-radius: 12px;
+	padding: 1rem 1.25rem;
+	background: #fff;
+}
+.bo-participant-nom {
+	margin: 0 0 0.75rem;
+	font-weight: 700;
+}
+.bo-pieces {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+.bo-piece {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	padding: 0.4rem 0.75rem;
+	border: 1px solid var(--glacier);
+	border-radius: 999px;
+	font-size: 0.9rem;
+	cursor: pointer;
+}
+.bo-piece select {
+	font: inherit;
+	padding: 0.15rem 0.3rem;
+	border: 1px solid var(--glacier);
+	border-radius: 6px;
+}
+.bo-piece.demandee {
+	border-color: #55aded;
+	background: #eef5fb;
+	color: #00497e;
+	font-weight: 600;
+}
+.bo-piece-groupe {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+}
+.bo-piece-retour {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	padding: 0.3rem 0.6rem;
+	border: 1px dashed var(--glacier);
+	border-radius: 999px;
+	font-size: 0.8rem;
+	color: var(--doux);
+	cursor: pointer;
+}
+.bo-piece-groupe.rendue .bo-piece-retour {
+	border-style: solid;
+	border-color: #9fd3ae;
+	background: #e8f5ec;
+	color: #1e7b34;
+	font-weight: 600;
+}
+.bo-participant-actions {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	margin-top: 0.85rem;
+}
+/* Mon espace encadrant : deux grands boutons */
+.bo-accueil-encadrant {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 1.25rem;
+	max-width: 60rem;
+}
+.bo-tuile {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	padding: 1.5rem;
+	border: 1px solid var(--glacier);
+	border-radius: 14px;
+	background: #fff;
+	color: var(--encre);
+	text-decoration: none;
+	transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+.bo-tuile:hover {
+	text-decoration: none;
+	border-color: #55aded;
+	box-shadow: 0 8px 24px rgba(0, 73, 126, 0.1);
+	transform: translateY(-2px);
+}
+.bo-tuile-icone {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	border-radius: 12px;
+	background: #00497e;
+	color: #fff;
+	margin-bottom: 0.25rem;
+}
+.bo-tuile-icone svg {
+	width: 26px;
+	height: 26px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.bo-tuile-titre {
+	font-size: 1.35rem;
+	font-weight: 700;
+}
+.bo-tuile-texte {
+	color: var(--doux);
+}
+@media (max-width: 640px) {
+	.bo-accueil-encadrant {
+		grid-template-columns: 1fr;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.bo-tuile {
+		transition: none;
+	}
+	.bo-tuile:hover {
+		transform: none;
+	}
+}

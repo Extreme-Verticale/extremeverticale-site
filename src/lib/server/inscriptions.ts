@@ -244,3 +244,75 @@ export async function empruntsEnCours(email: string): Promise<EmpruntEnCours[]> 
 	}
 	return resultat;
 }
+
+/** Pièces de matériel d'un type de sortie, avec leur libellé (pour l'espace encadrant). */
+export function piecesDe(type: 'escalade' | 'canyon'): { piece: Piece; libelle: string }[] {
+	return (type === 'canyon' ? MATERIEL_CANYON : MATERIEL_ESCALADE).map((piece) => ({
+		piece,
+		libelle: LIBELLE_PIECE[piece] ?? piece
+	}));
+}
+
+export type Participant = {
+	email: string;
+	nom: string;
+	prenom: string;
+	demande: ChoixMateriel; // colonnes « Demandé – … »
+	confie: ChoixMateriel; // colonnes « Confié – … »
+	rendu: ChoixMateriel; // colonnes « Rendu – … »
+};
+
+/** Personnes inscrites à une sortie (lignes « Inscrit » de « Log Événements »), par ordre alphabétique. */
+export async function participants(sortie: Sortie): Promise<Participant[]> {
+	const type = typeDeSortie(sortie.activite);
+	const colonnes = type ? COLONNE_DEMANDE[type] : {};
+	const lire = (l: Record<string, string>, prefixe: string) => {
+		const choix: ChoixMateriel = {};
+		for (const [piece, demande] of Object.entries(colonnes)) {
+			choix[piece as Piece] = (l[demande.replace(/^demande_/, prefixe)] ?? '').trim();
+		}
+		return choix;
+	};
+	return (await lireFeuille('logSorties', { frais: true }))
+		.filter((l) => cleDuLog(l) === sortie.cle && !estDesinscrit(l))
+		.map((l) => ({
+			email: normaliserEmail(l.email ?? ''),
+			nom: l.nom ?? '',
+			prenom: l.prenom ?? '',
+			demande: lire(l, 'demande_'),
+			confie: lire(l, 'confie_'),
+			rendu: lire(l, 'rendu_')
+		}))
+		.sort((a, b) => `${a.nom} ${a.prenom}`.localeCompare(`${b.nom} ${b.prenom}`, 'fr'));
+}
+
+/** Valeur écrite dans une colonne « Confié – … » quand la pièce est remise. */
+export const CONFIE = 'Oui';
+
+/**
+ * Enregistre le matériel confié à un participant pour cette sortie, et ce qu'il a rendu :
+ * seules les colonnes « Confié – … » et « Rendu – … » de l'activité sont écrites
+ * (« Oui », ou la taille pour la combinaison ; vide = non confié / pas encore rendu).
+ * Une pièce non confiée ne peut pas être rendue. Les colonnes « Demandé » ne sont jamais modifiées.
+ */
+export async function confierMateriel(
+	email: string,
+	sortie: Sortie,
+	confie: ChoixMateriel,
+	rendu: ChoixMateriel = {}
+): Promise<void> {
+	const type = typeDeSortie(sortie.activite);
+	if (!type) throw new Error('Pas de matériel pour ce type de sortie');
+	const e = normaliserEmail(email);
+	const valeurs: Record<string, string> = {};
+	for (const [piece, demande] of Object.entries(COLONNE_DEMANDE[type])) {
+		const valeurConfie = confie[piece as Piece] ?? '';
+		valeurs[demande.replace(/^demande_/, 'confie_')] = valeurConfie;
+		valeurs[demande.replace(/^demande_/, 'rendu_')] = valeurConfie ? (rendu[piece as Piece] ?? '') : '';
+	}
+	await modifierCellules(
+		'logSorties',
+		(l) => normaliserEmail(l.email ?? '') === e && cleDuLog(l) === sortie.cle && !estDesinscrit(l),
+		valeurs
+	);
+}
