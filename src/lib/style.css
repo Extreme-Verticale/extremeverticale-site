@@ -3919,3 +3919,10 @@ a.bo-carte-bouton.bo-carte-combi:hover,
 	border-radius: 999px;
 	font-size: 0.92rem;
 }
+/* Cartes « Gérer les sorties matériel » : le mot « canyon » / « escalade » en couleur */
+.bo-tuile-activite[data-type='canyon'] .bo-tuile-mot {
+	color: #00497e;
+}
+.bo-tuile-activite[data-type='escalade'] .bo-tuile-mot {
+	color: #b4410f;
+}

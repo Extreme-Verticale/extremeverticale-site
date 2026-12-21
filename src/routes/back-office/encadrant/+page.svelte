@@ -24,7 +24,7 @@
                 </span>
             </a>
             {#each data.types as t (t)}
-                <a class="bo-tuile" href="/back-office/encadrant/materiel?type={t}">
+                <a class="bo-tuile bo-tuile-activite" data-type={t} href="/back-office/encadrant/materiel?type={t}">
                     <span class="bo-tuile-icone" aria-hidden="true">
                         {#if t === "canyon"}
                             <!-- Descendeur en 8 (canyon) : petit anneau en haut, grand anneau en bas -->
@@ -35,7 +35,9 @@
                         {/if}
                     </span>
                     <span class="bo-tuile-contenu">
-                        <span class="bo-tuile-titre">Gérer les sorties matériel {t === "canyon" ? "canyon" : "escalade"}</span>
+                        <span class="bo-tuile-titre"
+                            >Gérer les sorties matériel <span class="bo-tuile-mot">{t === "canyon" ? "canyon" : "escalade"}</span></span
+                        >
                         <span class="bo-tuile-texte"
                             >Sortir, rentrer et assigner le matériel {t === "canyon" ? "de canyon" : "d’escalade"}.</span
                         >
