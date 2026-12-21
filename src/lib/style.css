@@ -3714,3 +3714,58 @@ a.bo-carte-bouton.bo-carte-combi:hover {
 .bo-liste-sorties a.choisie .petit {
 	color: rgba(255, 255, 255, 0.85);
 }
+.bo-sortie-choisie {
+	display: flex;
+	flex-direction: column;
+	margin: 0 0 1.25rem;
+	padding: 0.8rem 1rem;
+	border-radius: 12px;
+	background: #00497e;
+	color: #fff;
+}
+.bo-sortie-choisie .petit {
+	color: rgba(255, 255, 255, 0.85);
+}
+/* Étiquette d'une pièce sortie : numéro à gauche, encadrant et sortie l'un sous l'autre à droite */
+.bo-etat-piece.dehors {
+	flex-direction: row;
+	align-items: center;
+	gap: 0.6rem;
+}
+.bo-etat-ou {
+	display: flex;
+	flex-direction: column;
+	line-height: 1.25;
+}
+/* Assigner : personnes inscrites à toucher */
+.bo-liste-personnes-titre {
+	margin: 0 0 0.4rem;
+	color: var(--doux);
+	font-size: 0.9rem;
+}
+.bo-liste-personnes {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin: 0 0 1.25rem;
+	padding: 0;
+	list-style: none;
+}
+.bo-liste-personnes a {
+	display: inline-block;
+	padding: 0.65rem 1.1rem;
+	border: 2px solid var(--glacier);
+	border-radius: 999px;
+	background: #fff;
+	color: var(--encre);
+	font-weight: 600;
+	text-decoration: none;
+}
+.bo-liste-personnes a:hover {
+	border-color: #00497e;
+}
+.bo-liste-personnes a.choisie {
+	border-color: #00497e;
+	background: #00497e;
+	color: #fff;
+}

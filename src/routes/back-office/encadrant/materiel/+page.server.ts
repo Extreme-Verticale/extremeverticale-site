@@ -138,7 +138,10 @@ export const load: PageServerLoad = async ({ locals, url }) => {
   let etat: Awaited<ReturnType<typeof etatMateriel>> | null = null;
   if (typeChoisi && vue !== "sortir") {
     try {
-      etat = await etatMateriel(typeChoisi);
+      etat = await etatMateriel(
+        typeChoisi,
+        Object.fromEntries((evenements ?? []).map((e) => [e.cle, e.encadrant])),
+      );
     } catch (e) {
       console.error("Matériel : lecture de l'état impossible", e);
     }

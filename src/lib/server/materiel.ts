@@ -295,24 +295,33 @@ export type SortieOuverte = {
  * État du matériel d'une activité : où est chaque pièce numérotée sortie, combien de matériel sans numéro
  * est dehors, et les sorties pas encore entièrement revenues (les plus récentes d'abord).
  */
-export async function etatMateriel(activite: Activite): Promise<{
+export async function etatMateriel(
+	activite: Activite,
+	/** Encadrant(s) de chaque événement (« Jean Dupont, Marie Martin »), par clé. */
+	encadrants: Record<string, string> = {}
+): Promise<{
 	inventaire: CategorieInventaire[];
-	ouLes: Record<string, { cle: string; libelle: string; qui?: string }>;
+	ouLes: Record<string, { cle: string; libelle: string; prenom: string; titre: string; qui?: string }>;
 	dehorsSansNumero: Record<string, number>;
 	ouvertes: SortieOuverte[];
 }> {
 	const [inv, lignes] = await Promise.all([inventaire(activite), lignesSorties(true)]);
-	const ouLes: Record<string, { cle: string; libelle: string; qui?: string }> = {};
+	const ouLes: Record<string, { cle: string; libelle: string; prenom: string; titre: string; qui?: string }> = {};
 	const dehorsSansNumero: Record<string, number> = {};
 	const ouvertes: SortieOuverte[] = [];
 	for (const l of lignes) {
 		if (l.activite !== activite) continue;
 		const nb = l.dehors.length + Object.values(l.quantitesDehors).reduce((a, n) => a + n, 0);
 		if (!nb) continue;
-		const libelle = [l.date, l.evenement || l.cle].filter(Boolean).join(' · ');
+		// Étiquette : prénom de l'encadrant principal (premier encadrant de l'événement, sinon qui a sorti
+		// le matériel) et titre de la sortie.
+		const principal = (encadrants[l.cle] ?? '').split(',')[0].trim() || l.sortiPar;
+		const prenom = principal.split(/\s+/)[0] ?? '';
+		const titre = l.evenement || l.cle;
+		const libelle = [prenom, titre].filter(Boolean).join(' · ');
 		for (const p of l.dehors) {
 			const qui = l.assignations.find((a) => a.piece === p && !a.nombre)?.nom;
-			ouLes[p] = { cle: l.cle, libelle, ...(qui ? { qui } : {}) };
+			ouLes[p] = { cle: l.cle, libelle, prenom, titre, ...(qui ? { qui } : {}) };
 		}
 		for (const [k, n] of Object.entries(l.quantitesDehors)) dehorsSansNumero[k] = (dehorsSansNumero[k] ?? 0) + n;
 		ouvertes.push({
