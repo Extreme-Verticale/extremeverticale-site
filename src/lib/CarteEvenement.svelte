@@ -14,7 +14,6 @@
         commentaire: string;
         inscription: boolean;
         inscrits: number;
-        materiel?: boolean;
     };
     let { e, archive = false }: { e: Evenement; archive?: boolean } = $props();
 
@@ -91,13 +90,9 @@
         </dl>
         {#if e.commentaire}<p class="bo-carte-commentaire">{e.commentaire}</p>{/if}
     </div>
-    {#if e.materiel && !archive}
-        <div class="bo-carte-pied">
-            <a
-                class="bo-carte-bouton"
-                href="/back-office/encadrant/materiel?evenement={encodeURIComponent(e.cle)}"
-                >Sortir du matériel <span aria-hidden="true">→</span></a
-            >
-        </div>
-    {/if}
+    <div class="bo-carte-pied">
+        <a class="bo-carte-bouton" href="/back-office/encadrant/gerer/{encodeURIComponent(e.cle)}"
+            >Gérer <span aria-hidden="true">→</span></a
+        >
+    </div>
 </article>

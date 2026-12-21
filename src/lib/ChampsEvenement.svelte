@@ -1,0 +1,67 @@
+<script lang="ts">
+    // Champs d'un événement (onglet « Evenements ») : création et modification dans l'espace encadrant.
+    type Valeurs = {
+        nom: string;
+        date: string; // AAAA-MM-JJ
+        activite: string;
+        lieu: string;
+        niveau: string;
+        places: string;
+        encadrant: string;
+        commentaire: string;
+        inscription: boolean;
+    };
+    let {
+        valeurs = null,
+        activites,
+        nomEncadrant,
+    }: { valeurs?: Partial<Valeurs> | null; activites: string[]; nomEncadrant: string } = $props();
+    // Une activité déjà notée hors liste (ex. « Bloc ») reste proposée à la modification.
+    const listeActivites = $derived(
+        valeurs?.activite && !activites.includes(valeurs.activite) ? [...activites, valeurs.activite] : activites,
+    );
+</script>
+
+<label class="bo-champ bo-champ-large">
+    <span>Nom de l’événement *</span>
+    <input name="nom" required maxlength="100" value={valeurs?.nom ?? ""} placeholder="Ex. : Canyon de Trou Blanc" />
+</label>
+<label class="bo-champ">
+    <span>Date *</span>
+    <input name="date" type="date" required value={valeurs?.date ?? ""} />
+</label>
+<label class="bo-champ">
+    <span>Activité *</span>
+    <select name="activite" required>
+        <option value="" disabled selected={!valeurs?.activite}>Choisir…</option>
+        {#each listeActivites as a (a)}
+            <option value={a} selected={valeurs?.activite === a}>{a}</option>
+        {/each}
+    </select>
+</label>
+<label class="bo-champ">
+    <span>Lieu</span>
+    <input name="lieu" maxlength="100" value={valeurs?.lieu ?? ""} />
+</label>
+<label class="bo-champ">
+    <span>Niveau min</span>
+    <input name="niveau" maxlength="60" value={valeurs?.niveau ?? ""} placeholder="Ex. : Passeport jaune" />
+</label>
+<label class="bo-champ">
+    <span>Nombre de places</span>
+    <input name="places" type="number" min="1" max="999" inputmode="numeric" value={valeurs?.places ?? ""} />
+</label>
+<label class="bo-champ">
+    <span>Encadrant</span>
+    <input name="encadrant" maxlength="100" value={valeurs?.encadrant ?? nomEncadrant} />
+</label>
+<label class="bo-champ bo-champ-large">
+    <span>Commentaire de l’encadrant</span>
+    <textarea name="commentaire" rows="3" maxlength="500" placeholder="Ex. : RV au parking à 7 h, prévoir le pique-nique"
+        >{valeurs?.commentaire ?? ""}</textarea
+    >
+</label>
+<label class="bo-case bo-champ-large">
+    <input type="checkbox" name="inscription" value="oui" checked={valeurs ? valeurs.inscription : true} />
+    Nécessite une inscription (l’événement apparaît dans l’espace membres)
+</label>

@@ -2848,3 +2848,61 @@ a.bo-carte-bouton.bo-carte-combi {
 a.bo-carte-bouton.bo-carte-combi:hover {
 	background: #003a66;
 }
+/* « Créer l'événement » : bouton à la taille du texte de la page (un <button> ne l'hérite pas) */
+.bo-formulaire-actions .bouton {
+	font: inherit;
+	font-size: 1.05rem;
+	font-weight: 600;
+	padding: 0.85rem 1.75rem;
+	cursor: pointer;
+}
+/* Page « Gérer » d'un événement */
+.bo-gerer-titre {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 0.75rem;
+}
+.bo-gerer-archive {
+	padding: 0.2rem 0.6rem;
+	border-radius: 999px;
+	background: #f1f3f5;
+	color: var(--doux);
+	font-size: 0.8rem;
+	font-weight: 600;
+}
+.bo-gerer-noms {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.bo-gerer-noms li {
+	padding: 0.3rem 0.75rem;
+	border-radius: 999px;
+	background: #f1f3f5;
+}
+.bouton.bo-bouton-archiver {
+	border-color: #c9372c;
+	color: #c9372c;
+}
+.bouton.bo-bouton-archiver:hover {
+	background: #fdecea;
+}
+.bo-gerer-titre {
+	--teinte-1: #4a5568;
+	--teinte-2: #a0aec0;
+}
+.bo-gerer-titre[data-type='canyon'] {
+	--teinte-1: #00497e;
+	--teinte-2: #55aded;
+}
+.bo-gerer-titre[data-type='escalade'] {
+	--teinte-1: #b4410f;
+	--teinte-2: #f2a33a;
+}
+.bo-gerer-titre .bo-carte-activite {
+	margin-bottom: 0;
+}

@@ -1,6 +1,6 @@
 import { chargerTousEvenements } from "#lib/server/donnees.ts";
 import { exigerEncadrant } from "#lib/server/encadrant.ts";
-import { nombresInscrits, typeDeSortie } from "#lib/server/inscriptions.ts";
+import { nombresInscrits } from "#lib/server/inscriptions.ts";
 import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ locals }) => {
@@ -14,8 +14,6 @@ export const load: PageServerLoad = async ({ locals }) => {
       evenements: evenements.map((e) => ({
         ...e,
         inscrits: inscrits[e.cle] ?? 0,
-        // « Sortir du matériel » n'existe que pour l'escalade et le canyon, avec inscription.
-        materiel: e.inscription && !!typeDeSortie(e.activite),
       })),
     };
   } catch (e) {

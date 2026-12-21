@@ -130,7 +130,7 @@
         {#each onglets as [href, label] (href)}
             <a
                 {href}
-                aria-current={href === page.url.pathname || (href === "/back-office/encadrant" && page.url.pathname === "/back-office/encadrant/archives") ? "page" : undefined}
+                aria-current={href === page.url.pathname || (href === "/back-office/encadrant" && (page.url.pathname === "/back-office/encadrant/archives" || page.url.pathname.startsWith("/back-office/encadrant/gerer/"))) ? "page" : undefined}
                 >{label}</a
             >
         {/each}

@@ -1,7 +1,7 @@
 // Transforme les lignes des feuilles Google en données prêtes à afficher.
 // Si une feuille n'est pas configurée ou ne répond pas, le site garde le contenu de secours de contenu.ts.
 import { tarifsSecours } from '#lib/contenu.ts';
-import { ajouterLigneNommee, lireFeuille, numeroterColonne, sheetsConfigure, type Ligne, type NomFeuille } from './sheets.ts';
+import { modifierCellules, ajouterLigneNommee, lireFeuille, numeroterColonne, sheetsConfigure, type Ligne, type NomFeuille } from './sheets.ts';
 
 export type Sortie = {
 	cle: string; // colonne « Clé » (S-001…), reprise dans « Log Événements »
@@ -209,6 +209,40 @@ export async function creerEvenement(e: NouvelEvenement): Promise<string> {
 	const lignes = await lireFeuille('sorties', { frais: true });
 	const ligne = lignes.findLast((l) => (l.nom ?? '') === e.nom && lireDate(l.date ?? '') === e.date);
 	return (ligne?.cle ?? '').trim();
+}
+
+/** Un événement de l'onglet « Evenements » par sa clé (archivé ou non, toutes dates). Lecture sans cache. */
+export async function chargerEvenement(
+	cle: string
+): Promise<(Sortie & { inscription: boolean; archive: boolean }) | null> {
+	const ligne = (await lireFeuille('sorties', { frais: true })).find((l) => (l.cle ?? '').trim() === cle);
+	if (!ligne) return null;
+	return {
+		...versSortie(ligne),
+		inscription: /^oui$/i.test((ligne.necessite_inscription ?? '').trim()),
+		archive: estArchive(ligne)
+	};
+}
+
+/** Modifie les colonnes d'un événement existant (sa clé ne change pas : les inscriptions restent liées). */
+export async function modifierEvenement(cle: string, e: NouvelEvenement): Promise<void> {
+	const [a, m, j] = e.date.split('-');
+	await modifierCellules('sorties', (l) => (l.cle ?? '').trim() === cle, {
+		date: `${j}/${m}/${a}`,
+		nom: e.nom,
+		necessite_inscription: e.inscription ? 'Oui' : '',
+		activite: e.activite,
+		lieu: e.lieu,
+		niveau: e.niveau,
+		places: e.places,
+		encadrant: e.encadrant,
+		commentaire_de_l_encadrant: e.commentaire
+	});
+}
+
+/** Colonne « Archivé » d'un événement : « oui » (archivé) ou vide. */
+export async function archiverEvenement(cle: string, archive: boolean): Promise<void> {
+	await modifierCellules('sorties', (l) => (l.cle ?? '').trim() === cle, { archive: archive ? 'oui' : '' });
 }
 
 /**
