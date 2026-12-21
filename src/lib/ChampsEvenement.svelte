@@ -9,6 +9,8 @@
         places: string;
         encadrant: string;
         commentaire: string;
+        commentairePublic: string;
+        autoLimite: boolean;
         inscription: boolean;
     };
     let {
@@ -25,6 +27,10 @@
 <label class="bo-champ bo-champ-large">
     <span>Nom de l’événement *</span>
     <input name="nom" required maxlength="100" value={valeurs?.nom ?? ""} placeholder="Ex. : Canyon de Trou Blanc" />
+</label>
+<label class="bo-case bo-champ-large">
+    <input type="checkbox" name="inscription" value="oui" checked={valeurs ? valeurs.inscription : true} />
+    Nécessite une inscription
 </label>
 <label class="bo-champ">
     <span>Date *</span>
@@ -52,16 +58,25 @@
     <input name="places" type="number" min="1" max="999" inputmode="numeric" value={valeurs?.places ?? ""} />
 </label>
 <label class="bo-champ">
+    <span>Limiter automatiquement les inscriptions</span>
+    <select name="autoLimite">
+        <option value="" selected={!valeurs?.autoLimite}>Non</option>
+        <option value="oui" selected={!!valeurs?.autoLimite}>Oui (« Complet » une fois les places prises)</option>
+    </select>
+</label>
+<label class="bo-champ">
     <span>Encadrant</span>
     <input name="encadrant" maxlength="100" value={valeurs?.encadrant ?? nomEncadrant} />
 </label>
 <label class="bo-champ bo-champ-large">
-    <span>Commentaire pour membres uniquement</span>
+    <span>Commentaire pour membres uniquement (affiché uniquement aux adhérents)</span>
     <textarea name="commentaire" rows="3" maxlength="500" placeholder="Ex. : RV au parking à 7 h, prévoir le pique-nique"
         >{valeurs?.commentaire ?? ""}</textarea
     >
 </label>
-<label class="bo-case bo-champ-large">
-    <input type="checkbox" name="inscription" value="oui" checked={valeurs ? valeurs.inscription : true} />
-    Nécessite une inscription (l’événement apparaît dans l’espace membres)
+<label class="bo-champ bo-champ-large">
+    <span>Commentaire public (affiché sur la page d’accueil du site)</span>
+    <textarea name="commentairePublic" rows="3" maxlength="500" placeholder="Ex. : Ouvert aux débutants, inscription par l’espace membres"
+        >{valeurs?.commentairePublic ?? ""}</textarea
+    >
 </label>

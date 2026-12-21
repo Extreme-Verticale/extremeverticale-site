@@ -57,6 +57,8 @@ export function lireFormulaireEvenement(
     encadrant:
       texteDe(form, "encadrant", 100) || `${membre.prenom} ${membre.nom}`.trim(),
     commentaire: texteDe(form, "commentaire", 500),
+    commentairePublic: texteDe(form, "commentairePublic", 500),
+    autoLimite: form.get("autoLimite") === "oui",
     inscription: form.get("inscription") === "oui",
   };
   const activiteOk =

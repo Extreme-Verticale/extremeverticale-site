@@ -20,6 +20,8 @@
                   places: e.places,
                   encadrant: e.encadrant,
                   commentaire: e.commentaire,
+                  commentairePublic: e.commentairePublic,
+                  autoLimite: e.autoLimite,
                   inscription: e.inscription,
               },
     );

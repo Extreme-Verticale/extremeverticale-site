@@ -187,6 +187,8 @@ export type NouvelEvenement = {
 	places: string;
 	encadrant: string;
 	commentaire: string;
+	commentairePublic: string;
+	autoLimite: boolean;
 	inscription: boolean;
 };
 
@@ -205,7 +207,9 @@ export async function creerEvenement(e: NouvelEvenement): Promise<string> {
 		niveau: e.niveau,
 		places_max: e.places,
 		encadrant: e.encadrant,
-		commentaire_pour_membres_uniquement: e.commentaire
+		commentaire_pour_membres_uniquement: e.commentaire,
+		commentaire_public: e.commentairePublic,
+		auto_limite_inscription: e.autoLimite ? 'oui' : ''
 	});
 	await numeroterColonne('sorties', 'cle', 'S-');
 	const lignes = await lireFeuille('sorties', { frais: true });
@@ -216,13 +220,14 @@ export async function creerEvenement(e: NouvelEvenement): Promise<string> {
 /** Un événement de l'onglet « Evenements » par sa clé (archivé ou non, toutes dates). Lecture sans cache. */
 export async function chargerEvenement(
 	cle: string
-): Promise<(Sortie & { inscription: boolean; archive: boolean }) | null> {
+): Promise<(Sortie & { inscription: boolean; archive: boolean; commentairePublic: string }) | null> {
 	const ligne = (await lireFeuille('sorties', { frais: true })).find((l) => (l.cle ?? '').trim() === cle);
 	if (!ligne) return null;
 	return {
 		...versSortie(ligne),
 		inscription: /^oui$/i.test((ligne.necessite_inscription ?? '').trim()),
-		archive: estArchive(ligne)
+		archive: estArchive(ligne),
+		commentairePublic: (ligne.commentaire_public ?? '').trim()
 	};
 }
 
@@ -238,7 +243,9 @@ export async function modifierEvenement(cle: string, e: NouvelEvenement): Promis
 		niveau: e.niveau,
 		places_max: e.places,
 		encadrant: e.encadrant,
-		commentaire_pour_membres_uniquement: e.commentaire
+		commentaire_pour_membres_uniquement: e.commentaire,
+		commentaire_public: e.commentairePublic,
+		auto_limite_inscription: e.autoLimite ? 'oui' : ''
 	});
 }
 

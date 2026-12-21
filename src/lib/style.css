@@ -2945,3 +2945,16 @@ a.bo-carte-bouton.bo-carte-combi:hover {
 	transform: none;
 	cursor: not-allowed;
 }
+/* Mon espace : « Je m'inscris » toujours du même bleu, quelle que soit la couleur de la carte */
+#mon-espace .bo-carte-bouton:not(.inscrit):not(.bo-carte-complet) {
+	background: #00497e;
+	color: #fff;
+}
+#mon-espace .bo-carte-bouton:focus-visible {
+	outline-color: #55aded;
+}
+/* Mon espace : « Inscrit(e) » toujours du même vert plein, quelle que soit la couleur de la carte */
+#mon-espace .bo-carte-bouton.inscrit {
+	background: #1e7b34;
+	color: #fff;
+}
