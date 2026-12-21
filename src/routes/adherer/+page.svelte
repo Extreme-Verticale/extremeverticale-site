@@ -32,7 +32,7 @@
                 /></span
             ><span class="adh-barre-titre">Adhérer au club</span>
         </a>
-        <a class="bouton adh-retour" href="/">← Retour au site</a>
+        <a class="bouton adh-retour" href="/">← Page d’accueil</a>
     </div>
 </header>
 
