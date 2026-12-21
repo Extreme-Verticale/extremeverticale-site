@@ -2936,3 +2936,12 @@ a.bo-carte-bouton.bo-carte-combi:hover {
 .bo-emprunts-entete .bo-emprunts-aide {
 	margin: 0;
 }
+/* Sortie complète : bouton grisé, non cliquable */
+.bo-carte-bouton.bo-carte-complet,
+.bo-carte-bouton.bo-carte-complet:hover {
+	background: #e9ecef;
+	color: #6b7280;
+	box-shadow: none;
+	transform: none;
+	cursor: not-allowed;
+}

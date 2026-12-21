@@ -1,12 +1,13 @@
 // Inscription du membre connecté à une sortie. Le membre vient de la session, jamais de la requête ;
 // la sortie est retrouvée dans l'onglet « Evenements » à partir de sa clé (les détails envoyés sont ignorés).
 import { json } from '@sveltejs/kit';
-import { chargerSorties } from '#lib/server/donnees.ts';
+import { chargerSorties, estComplet } from '#lib/server/donnees.ts';
 import {
 	desinscrire,
 	inscrire,
 	modifierInscription,
 	inscriptionsDetaillees,
+	nombresInscrits,
 	typeDeSortie,
 	validerMateriel
 } from '#lib/server/inscriptions.ts';
@@ -46,6 +47,9 @@ export const POST: RequestHandler = async ({ request, locals, url }) => {
 
 		if (Object.keys(await inscriptionsDetaillees(locals.membre.email, { frais: true })).includes(cle)) {
 			return json({ ok: true, deja: true, message: 'Vous êtes déjà inscrit(e) à cette sortie.' });
+		}
+		if (estComplet(sortie, (await nombresInscrits())[cle] ?? 0)) {
+			return json({ ok: false, complet: true, message: 'Cette sortie est complète.' }, { status: 409 });
 		}
 		const choix = validerMateriel(typeDeSortie(sortie.activite), materiel);
 		if (!choix) return json({ ok: false, message: 'Réponse de matériel non valide.' }, { status: 400 });

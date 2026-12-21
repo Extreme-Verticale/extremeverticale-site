@@ -56,7 +56,7 @@
     <input name="encadrant" maxlength="100" value={valeurs?.encadrant ?? nomEncadrant} />
 </label>
 <label class="bo-champ bo-champ-large">
-    <span>Commentaire de l’encadrant</span>
+    <span>Commentaire pour membres uniquement</span>
     <textarea name="commentaire" rows="3" maxlength="500" placeholder="Ex. : RV au parking à 7 h, prévoir le pique-nique"
         >{valeurs?.commentaire ?? ""}</textarea
     >

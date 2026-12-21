@@ -11,9 +11,10 @@ export type Sortie = {
 	activite: string;
 	lieu: string;
 	niveau: string;
-	places: string;
+	places: string; // colonne « Places max »
+	autoLimite: boolean; // colonne « Auto limite inscription » = « oui » : inscriptions fermées une fois « Places max » atteint
 	encadrant: string;
-	commentaire: string; // colonne « Commentaire de l’encadrant »
+	commentaire: string; // colonne « Commentaire pour membres uniquement » (jamais sur la page publique)
 };
 export type Actualite = {
 	date: string;
@@ -115,9 +116,10 @@ function versSortie(l: Ligne): Sortie {
 		activite: l.activite ?? '',
 		lieu: l.lieu ?? '',
 		niveau: l.niveau ?? '',
-		places: l.places ?? '',
+		places: (l.places_max ?? l.places ?? '').trim(),
+		autoLimite: /^oui$/i.test((l.auto_limite_inscription ?? '').trim()),
 		encadrant: l.encadrant ?? '',
-		commentaire: (l.commentaire_de_l_encadrant ?? l.commentaire ?? '').trim()
+		commentaire: (l.commentaire_pour_membres_uniquement ?? l.commentaire_de_l_encadrant ?? '').trim()
 	};
 }
 
@@ -201,9 +203,9 @@ export async function creerEvenement(e: NouvelEvenement): Promise<string> {
 		activite: e.activite,
 		lieu: e.lieu,
 		niveau: e.niveau,
-		places: e.places,
+		places_max: e.places,
 		encadrant: e.encadrant,
-		commentaire_de_l_encadrant: e.commentaire
+		commentaire_pour_membres_uniquement: e.commentaire
 	});
 	await numeroterColonne('sorties', 'cle', 'S-');
 	const lignes = await lireFeuille('sorties', { frais: true });
@@ -234,9 +236,9 @@ export async function modifierEvenement(cle: string, e: NouvelEvenement): Promis
 		activite: e.activite,
 		lieu: e.lieu,
 		niveau: e.niveau,
-		places: e.places,
+		places_max: e.places,
 		encadrant: e.encadrant,
-		commentaire_de_l_encadrant: e.commentaire
+		commentaire_pour_membres_uniquement: e.commentaire
 	});
 }
 
@@ -247,7 +249,7 @@ export async function archiverEvenement(cle: string, archive: boolean): Promise<
 
 /**
  * Section « Actualités » de la page d'accueil : générée depuis l'onglet « Evenements ».
- * Tous les événements à venir qui ont un nom (ou un lieu) sont affichés ; ceux dont
+ * Seuls les événements à venir marqués « oui » dans « Affiche public » sont affichés ; ceux dont
  * « Nécessite inscription ? » vaut « oui » ont un bouton « Je m’inscris ».
  */
 export async function chargerActualites(): Promise<Actualite[] | null> {
@@ -255,19 +257,19 @@ export async function chargerActualites(): Promise<Actualite[] | null> {
 	if (!lignes) return null;
 	const jour = aujourdhui();
 	return lignes
-		.filter((l) => !estArchive(l))
+		.filter((l) => !estArchive(l) && /^oui$/i.test((l.affiche_public ?? '').trim()))
 		.map((l) => {
 			const date = lireDate(l.date ?? '');
 			const nom = (l.nom ?? l.nom_de_la_sortie ?? '').trim();
 			const lieu = (l.lieu ?? '').trim();
-			// Détails sur une ligne (activité · lieu · niveau), puis le commentaire de l'encadrant.
+			// Détails sur une ligne (activité · lieu · niveau), puis le « Commentaire public ».
+			// Le « Commentaire pour membres uniquement » n'est jamais affiché sur la page publique.
 			const details = [l.activite, nom ? lieu : '', l.niveau].map((x) => (x ?? '').trim()).filter(Boolean).join(' · ');
-			const commentaire = (l.commentaire_de_l_encadrant ?? l.commentaire ?? '').trim();
 			return {
 				date,
 				dateTexte: dateLisible(date, true),
 				titre: nom || lieu,
-				texte: [details, commentaire].filter(Boolean).join('\n'),
+				texte: [details, (l.commentaire_public ?? '').trim()].filter(Boolean).join('\n'),
 				evenement: /^oui$/i.test((l.necessite_inscription ?? '').trim())
 			};
 		})
@@ -321,4 +323,10 @@ export async function chargerTarifs(): Promise<{
 	return tarifs.length
 		? { tarifs, depuisSheets: true, lienAdhesion }
 		: { tarifs: tarifsSecours, depuisSheets: false, lienAdhesion: '' };
+}
+
+/** Sortie complète : « Auto limite inscription » = « oui » et le nombre d'inscrits a atteint « Places max ». */
+export function estComplet(s: Pick<Sortie, 'autoLimite' | 'places'>, inscrits: number): boolean {
+	const max = Number.parseInt(s.places, 10);
+	return s.autoLimite && Number.isFinite(max) && max > 0 && inscrits >= max;
 }

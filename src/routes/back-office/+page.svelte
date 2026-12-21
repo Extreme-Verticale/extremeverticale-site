@@ -5,6 +5,11 @@
     let { data }: PageProps = $props();
     // Participants d'une sortie (« Prénom N. »), fournis par le serveur.
     const nomsDe = (cle: string) => data.participants?.[cle] ?? [];
+    // « Auto limite inscription » = « oui » et « Places max » atteint : bouton « Complet » au lieu de « Je m'inscris ».
+    function complet(s: { autoLimite: boolean; places: string; cle: string }) {
+        const max = Number.parseInt(s.places, 10);
+        return s.autoLimite && Number.isFinite(max) && max > 0 && nomsDe(s.cle).length >= max;
+    }
     const LIEN_LOCATION_COMBI =
         "https://www.helloasso.com/associations/extreme-verticale/boutiques/location-combinaison-sortie-canyon-extreme-verticale";
     // Formulaire d'inscription à une sortie (fenêtre par-dessus la page).
@@ -319,14 +324,12 @@
                                         <dd>{s.niveau}</dd>
                                     </div>
                                 {/if}
-                                {#if s.places}
-                                    <div>
-                                        <dt>
-                                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6" /></svg>Nombre de places
-                                        </dt>
-                                        <dd>{s.places}</dd>
-                                    </div>
-                                {/if}
+                                <div>
+                                    <dt>
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6" /></svg>Inscrits
+                                    </dt>
+                                    <dd>{nomsDe(s.cle).length}{s.places ? ` / ${s.places}` : ""}</dd>
+                                </div>
                                 {#if s.encadrant}
                                     <div>
                                         <dt>
@@ -376,6 +379,8 @@
                                         rel="noopener noreferrer">Louer une combi</a
                                     >
                                 {/if}
+                            {:else if complet(s)}
+                                <button type="button" class="bo-carte-bouton bo-carte-complet" disabled>Complet</button>
                             {:else}
                                 <button type="button" class="bo-carte-bouton" onclick={() => ouvrirInscription(s)}
                                     >Je m’inscris <span aria-hidden="true">→</span></button
