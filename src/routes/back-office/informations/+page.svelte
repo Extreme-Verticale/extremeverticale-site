@@ -9,6 +9,7 @@
     // Champs de « Mes informations » modifiables par le membre (même liste côté serveur).
     type Champ =
         | "covoiturage"
+        | "preferencesAlimentaires"
         | "tailleCombi"
         | "casque"
         | "descendeur"
@@ -67,23 +68,21 @@
         <div class="entete-section">
             <h2>Mes informations</h2>
         </div>
-        <dl class="bo-infos">
-            <dt>Nom</dt>
-            <dd>{membre.prenom} {membre.nom}</dd>
-            <dt>E-mail</dt>
-            <dd>{membre.email}</dd>
-            <dt>Licence FFME</dt>
-            <dd>{membre.licence}</dd>
-            {@render champEditable("covoiturage", "Lieu de covoiturage habituel", membre.covoiturage, "Ex. : Saint-Pierre, parking du front de mer", 120)}
-        </dl>
+        <p class="bo-infos-intro">
+            Ces données seront préremplies quand vous vous inscrirez à l’une des activités. Vous pourrez les
+            modifier si besoin au cas par cas, lors de vos inscriptions aux activités.
+        </p>
+        <div class="bo-materiel">
+            <h3>Général</h3>
+            <dl class="bo-infos">
+                {@render champEditable("covoiturage", "Lieu de covoiturage habituel", membre.covoiturage, "Ex. : Saint-Pierre, parking du front de mer", 120)}
+                {@render champEditable("preferencesAlimentaires", "Préférences alimentaires", membre.preferencesAlimentaires, "Ex. : végétarien, sans gluten, allergie aux arachides", 200)}
+            </dl>
+        </div>
 
         <!-- Matériel : colonnes de l'onglet « Adherents », ligne du membre (par son e-mail) -->
         <div class="bo-materiel">
-            <h3>Êtes-vous équipé(e) ?</h3>
-            <p class="bo-materiel-intro">
-                Ces données seront préremplies quand vous vous inscrirez à l’une des activités. Vous pourrez les
-                modifier si besoin au cas par cas, lors de vos inscriptions aux activités.
-            </p>
+            <h3>Mon équipement</h3>
             <ul class="bo-materiel-puces">
                 <li>
                     «&nbsp;Je ne suis pas équipé(e)&nbsp;» signifie que vous avez besoin que le club vous fournisse

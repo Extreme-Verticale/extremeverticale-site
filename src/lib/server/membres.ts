@@ -15,6 +15,7 @@ export type Membre = {
 	email: string;
 	licence: string;
 	covoiturage: string;
+	preferencesAlimentaires: string;
 	photo: string;
 	statut: string;
 	encadrantEscalade: boolean;
@@ -50,6 +51,7 @@ function versMembre(l: Record<string, string>): Membre {
 		email: normaliserEmail(l.email ?? ''),
 		licence: (l.licence ?? '').trim(),
 		covoiturage: (l.covoiturage ?? l.lieu_de_covoiturage_habituel ?? '').trim(),
+		preferencesAlimentaires: (l.preferences_alimentaires ?? '').trim(),
 		photo: adressePhoto(l.photo ?? ''),
 		statut: l.status ?? l.statut ?? '',
 		encadrantEscalade: oui(l.encadrant_escalade ?? ''),
@@ -186,6 +188,7 @@ const materiel = (colonne: string) =>
 
 export const CHAMPS_MODIFIABLES = {
 	covoiturage: texte('adherents', ['covoiturage', 'lieu_de_covoiturage_habituel'], 120),
+	preferencesAlimentaires: texte('adherents', ['preferences_alimentaires'], 200),
 	tailleCombi: { feuille: 'adherents', colonnes: ['taille_de_combi', 'taille_combi'], max: 30, choix: CHOIX_TAILLE_COMBI },
 	casque: materiel('casque'),
 	descendeur: materiel('descendeur'),
