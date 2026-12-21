@@ -121,10 +121,15 @@ function versSortie(l: Ligne): Sortie {
 	};
 }
 
+/** Colonne « Archivé » = « oui » : l'événement n'apparaît plus nulle part sur le site. */
+function estArchive(l: Ligne): boolean {
+	return /^oui$/i.test((l.archive ?? '').trim());
+}
+
 /** Événements datés dont « Nécessite inscription ? » vaut « oui », du plus proche au plus lointain. */
 function evenementsAvecInscription(lignes: Ligne[]): Sortie[] {
 	return lignes
-		.filter((l) => /^oui$/i.test((l.necessite_inscription ?? '').trim()))
+		.filter((l) => !estArchive(l) && /^oui$/i.test((l.necessite_inscription ?? '').trim()))
 		.map(versSortie)
 		.filter((s) => s.date && (s.nom || s.lieu || s.activite))
 		.sort((a, b) => a.date.localeCompare(b.date) || a.nom.localeCompare(b.nom));
@@ -141,6 +146,33 @@ export async function chargerEvenementsEncadrant(): Promise<Sortie[]> {
 	}
 	const depuis = new Date(Date.now() - 14 * 86400000).toLocaleDateString('sv-SE', { timeZone: FUSEAU });
 	return evenementsAvecInscription(lignes).filter((s) => s.date >= depuis);
+}
+
+/**
+ * « Mon espace encadrant » : tous les événements non archivés de l'onglet « Evenements » (avec ou sans inscription),
+ * des 14 derniers jours et à venir, du plus proche au plus lointain. Lecture sans cache.
+ */
+export async function chargerTousEvenements(): Promise<(Sortie & { inscription: boolean })[]> {
+	let lignes = await lireFeuille('sorties', { frais: true });
+	if (lignes.some((l) => !(l.cle ?? '').trim()) && (await numeroterColonne('sorties', 'cle', 'S-'))) {
+		lignes = await lireFeuille('sorties', { frais: true });
+	}
+	const depuis = new Date(Date.now() - 14 * 86400000).toLocaleDateString('sv-SE', { timeZone: FUSEAU });
+	return lignes
+		.filter((l) => !estArchive(l))
+		.map((l) => ({ ...versSortie(l), inscription: /^oui$/i.test((l.necessite_inscription ?? '').trim()) }))
+		.filter((s) => s.date && s.date >= depuis && (s.nom || s.lieu || s.activite))
+		.sort((a, b) => a.date.localeCompare(b.date) || a.nom.localeCompare(b.nom));
+}
+
+/** Espace encadrant : événements archivés (colonne « Archivé » = « oui »), toutes dates, le plus récent en haut. */
+export async function chargerEvenementsArchives(): Promise<(Sortie & { inscription: boolean })[]> {
+	const lignes = await lireFeuille('sorties', { frais: true });
+	return lignes
+		.filter((l) => estArchive(l))
+		.map((l) => ({ ...versSortie(l), inscription: /^oui$/i.test((l.necessite_inscription ?? '').trim()) }))
+		.filter((s) => s.nom || s.lieu || s.activite)
+		.sort((a, b) => (!a.date ? 1 : 0) - (!b.date ? 1 : 0) || b.date.localeCompare(a.date) || a.nom.localeCompare(b.nom));
 }
 
 export const ACTIVITES = ['Escalade', 'Canyon', 'Soirée', 'Autre'] as const;
@@ -189,6 +221,7 @@ export async function chargerActualites(): Promise<Actualite[] | null> {
 	if (!lignes) return null;
 	const jour = aujourdhui();
 	return lignes
+		.filter((l) => !estArchive(l))
 		.map((l) => {
 			const date = lireDate(l.date ?? '');
 			const nom = (l.nom ?? l.nom_de_la_sortie ?? '').trim();

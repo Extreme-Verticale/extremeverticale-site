@@ -1,0 +1,103 @@
+<script lang="ts">
+    // Carte d'un événement de l'onglet « Evenements », pour l'espace encadrant
+    // (« Mon espace encadrant » et « Événements archivés »).
+    type Evenement = {
+        cle: string;
+        date: string;
+        dateTexte: string;
+        nom: string;
+        activite: string;
+        lieu: string;
+        niveau: string;
+        places: string;
+        encadrant: string;
+        commentaire: string;
+        inscription: boolean;
+        inscrits: number;
+        materiel?: boolean;
+    };
+    let { e, archive = false }: { e: Evenement; archive?: boolean } = $props();
+
+    function dateCarte(iso: string) {
+        const d = new Date(`${iso}T12:00:00`);
+        if (Number.isNaN(d.getTime())) return { jour: "", mois: "", semaine: "" };
+        return {
+            jour: String(d.getDate()),
+            mois: d.toLocaleDateString("fr-FR", { month: "short" }).replace(/\.$/, ""),
+            semaine: d.toLocaleDateString("fr-FR", { weekday: "short" }).replace(/\.$/, ""),
+        };
+    }
+    const typeCarte = (activite: string) => {
+        const a = activite.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        return a.includes("canyon") ? "canyon" : a.includes("escalade") ? "escalade" : "autre";
+    };
+    const aujourdHui = new Date().toLocaleDateString("sv-SE", { timeZone: "Indian/Reunion" });
+    const d = $derived(dateCarte(e.date));
+</script>
+
+<article class="bo-carte-sortie" data-type={typeCarte(e.activite)}>
+    <div class="bo-carte-bandeau">
+        <div class="bo-carte-date" aria-hidden="true">
+            <span class="bo-carte-semaine">{d.semaine}</span>
+            <span class="bo-carte-jour">{d.jour}</span>
+            <span class="bo-carte-mois">{d.mois}</span>
+            {#if archive && e.date}<span class="bo-carte-annee">{e.date.slice(0, 4)}</span>{/if}
+        </div>
+        {#if !archive && e.date && e.date < aujourdHui}<span class="bo-carte-statut bo-carte-passe">Passé</span>{/if}
+    </div>
+    <div class="bo-carte-corps">
+        <p class="visuellement-cache">{e.dateTexte}</p>
+        <div class="bo-carte-tete">
+            {#if e.activite}<span class="bo-carte-activite">{e.activite}</span>{/if}
+            <h3>{e.nom || e.lieu}</h3>
+        </div>
+        <dl class="bo-carte-infos">
+            {#if e.lieu}
+                <div>
+                    <dt>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>Lieu
+                    </dt>
+                    <dd>{e.lieu}</dd>
+                </div>
+            {/if}
+            {#if e.niveau}
+                <div>
+                    <dt>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4v-6H4zM10 20h4V9h-4zM16 20h4V4h-4z" /></svg>Niveau min
+                    </dt>
+                    <dd>{e.niveau}</dd>
+                </div>
+            {/if}
+            <div>
+                <dt>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6" /></svg>Inscrits
+                </dt>
+                <dd>
+                    {#if e.inscription}
+                        {e.inscrits}{e.places ? ` / ${e.places}` : ""}
+                    {:else}
+                        Sans inscription
+                    {/if}
+                </dd>
+            </div>
+            {#if e.encadrant}
+                <div>
+                    <dt>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5" /><path d="M5 21a7 7 0 0 1 14 0" /></svg>Encadrant
+                    </dt>
+                    <dd>{e.encadrant}</dd>
+                </div>
+            {/if}
+        </dl>
+        {#if e.commentaire}<p class="bo-carte-commentaire">{e.commentaire}</p>{/if}
+    </div>
+    {#if e.materiel && !archive}
+        <div class="bo-carte-pied">
+            <a
+                class="bo-carte-bouton"
+                href="/back-office/encadrant/materiel?evenement={encodeURIComponent(e.cle)}"
+                >Sortir du matériel <span aria-hidden="true">→</span></a
+            >
+        </div>
+    {/if}
+</article>

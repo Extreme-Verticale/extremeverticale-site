@@ -2793,3 +2793,37 @@ nav.bo-onglets a[aria-current='page'] {
 		transform: none;
 	}
 }
+/* Mon espace encadrant : cartes des événements */
+.bo-carte-statut.bo-carte-passe {
+	color: var(--doux);
+}
+.bo-carte-commentaire {
+	margin: 0.9rem 0 0;
+	color: var(--doux);
+	font-size: 0.95rem;
+}
+a.bo-carte-bouton {
+	display: block;
+	box-sizing: border-box;
+	text-align: center;
+	text-decoration: none;
+}
+/* Espace encadrant : titre de partie avec un bouton à droite (« Voir les événements archivés ») */
+.bo-entete-partie {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem 1.25rem;
+	margin-bottom: 1.25rem;
+}
+.bo-entete-partie .bo-partie-titre {
+	margin: 0;
+}
+.bouton.bo-lien-archives {
+	text-decoration: none;
+}
+.bo-carte-annee {
+	font-size: 0.72rem;
+	opacity: 0.75;
+}

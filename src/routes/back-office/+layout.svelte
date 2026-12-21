@@ -120,7 +120,11 @@
 <nav class="bo-onglets" aria-label={dansEspaceEncadrant ? "Espace encadrant" : "Espace membres"}>
     <div class="conteneur bo-onglets-in">
         {#each onglets as [href, label] (href)}
-            <a {href} aria-current={href === page.url.pathname ? "page" : undefined}>{label}</a>
+            <a
+                {href}
+                aria-current={href === page.url.pathname || (href === "/back-office/encadrant" && page.url.pathname === "/back-office/encadrant/archives") ? "page" : undefined}
+                >{label}</a
+            >
         {/each}
     </div>
 </nav>

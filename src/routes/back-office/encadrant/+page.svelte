@@ -1,3 +1,10 @@
+<script lang="ts">
+    import CarteEvenement from "#lib/CarteEvenement.svelte";
+    import type { PageProps } from "./$types";
+
+    let { data }: PageProps = $props();
+</script>
+
 <svelte:head>
     <title>Mon espace encadrant · Extrême Verticale</title>
     <meta name="robots" content="noindex, nofollow" />
@@ -21,6 +28,26 @@
                 <span class="bo-tuile-titre">Sortir du matériel</span>
                 <span class="bo-tuile-texte">Noter le matériel remis aux participants d’un événement, puis son retour.</span>
             </a>
+        </div>
+
+        <div class="bo-materiel">
+            <div class="bo-entete-partie">
+                <h2 class="bo-partie-titre">Événements</h2>
+                <a class="bouton bo-petit-bouton bo-lien-archives" href="/back-office/encadrant/archives"
+                    >Voir les événements archivés</a
+                >
+            </div>
+            {#if data.evenements === null}
+                <p class="bo-bientot">La liste des événements est momentanément indisponible.</p>
+            {:else if data.evenements.length === 0}
+                <p class="bo-bientot">Aucun événement pour le moment.</p>
+            {:else}
+                <div class="bo-cartes-sorties">
+                    {#each data.evenements as e (e.cle)}
+                        <CarteEvenement {e} />
+                    {/each}
+                </div>
+            {/if}
         </div>
     </div>
 </section>

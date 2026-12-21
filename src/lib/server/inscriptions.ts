@@ -316,3 +316,14 @@ export async function confierMateriel(
 		valeurs
 	);
 }
+
+/** Nombre d'inscriptions actives (hors « Désinscrit ») par clé d'événement, en une seule lecture. */
+export async function nombresInscrits(): Promise<Record<string, number>> {
+	const compte: Record<string, number> = {};
+	for (const l of await lireFeuille('logSorties', { frais: true })) {
+		if (estDesinscrit(l)) continue;
+		const cle = cleDuLog(l);
+		if (cle) compte[cle] = (compte[cle] ?? 0) + 1;
+	}
+	return compte;
+}
