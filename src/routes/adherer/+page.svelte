@@ -64,9 +64,7 @@
                             {#each data.tarifs as t (t.libelle)}
                                 <div class="adh-tarif">
                                     <p class="adh-tarif-nom">{t.libelle}</p>
-                                    {#if t.montant}<p class="adh-tarif-prix">
-                                            {enEuros(t.montant)} <span>pour l’année*</span>
-                                        </p>{/if}
+                                    {#if t.montant}<p class="adh-tarif-prix">{enEuros(t.montant)}</p>{/if}
                                     {#if t.detail}<p class="adh-tarif-detail">{t.detail}</p>{/if}
                                     {#if t.periode}<p class="adh-tarif-detail">{t.periode}</p>{/if}
                                     {#if lienDe(t.lien)}
@@ -82,13 +80,11 @@
                                 </div>
                             {/each}
                         </div>
-                    {:else if data.lienAdhesion}
-                        <a class="bouton plein adh-payer" href={data.lienAdhesion} target="_blank" rel="noopener noreferrer">
-                            Payer sur HelloAsso
-                        </a>
+                    {:else}
+                        <p class="adh-note">Les tarifs sont momentanément indisponibles. Réessayez un peu plus tard.</p>
                     {/if}
 
-                    <p class="adh-note">* Comprenant l’assurance de base. Un complément d’assurance est possible.</p>
+                    <p class="adh-note">L’adhésion comprend l’assurance de base. Un complément d’assurance est possible.</p>
                     <p class="adh-enfants">{adhesion.enfants}</p>
                 </div>
             </li>

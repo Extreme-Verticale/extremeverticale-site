@@ -6,5 +6,9 @@ import type { PageServerLoad } from './$types';
 export const load: PageServerLoad = async ({ setHeaders }) => {
 	const tarifs = await chargerTarifs();
 	setHeaders({ 'cache-control': 'public, max-age=0, s-maxage=30, stale-while-revalidate=86400' });
-	return { tarifs: tarifs.tarifs, lienAdhesion: tarifs.lienAdhesion };
+	// Uniquement l'onglet « Tarifs » : pas de tarifs de secours (anciens) sur cette page.
+	return {
+		tarifs: tarifs.depuisSheets ? tarifs.tarifs : [],
+		lienAdhesion: tarifs.depuisSheets ? tarifs.lienAdhesion : ''
+	};
 };
