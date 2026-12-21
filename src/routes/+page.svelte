@@ -11,17 +11,8 @@
     // Alternance des fonds : la section Actualités (fond clair) est facultative.
     const avecActus = $derived(!!data.actualites?.length);
 
-    // Boutons « Adhérer au club » : vers HelloAsso dans un nouvel onglet ;
-    // si la feuille Tarifs n'a pas de lien, repli sur la section Adhésion.
-    const lienAdherer = $derived(
-        data.lienAdhesion
-            ? {
-                  href: data.lienAdhesion,
-                  target: "_blank",
-                  rel: "noopener noreferrer",
-              }
-            : { href: "#adherer" },
-    );
+    // Boutons « Adhérer au club » : vers la page publique des étapes d'adhésion (paiement HelloAsso).
+    const lienAdherer = { href: "/adherer" };
 
     const annee = new Date().getFullYear();
     // Décorations de Noël : affichées du 1er décembre au 6 janvier.

@@ -2988,3 +2988,219 @@ a.bo-carte-bouton.bo-carte-combi:hover {
 	padding: 0;
 	margin: 0;
 }
+/* ───────── Page publique « Adhérer au club » ───────── */
+.adh-conteneur {
+	max-width: 860px;
+}
+.adh-page h1 {
+	margin: 0 0 0.4rem;
+	font-size: clamp(1.8rem, 4vw, 2.4rem);
+	color: #00497e;
+}
+.adh-intro {
+	margin: 0 0 2rem;
+	color: var(--doux);
+}
+.adh-etapes {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	gap: 1.25rem;
+}
+.adh-etape {
+	display: grid;
+	grid-template-columns: 7.5rem 1fr;
+	border: 1px solid #b9dcf3;
+	border-radius: var(--rayon);
+	overflow: hidden;
+	background: #fff;
+}
+.adh-numero {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 0.1rem;
+	background: #e3f1fb;
+	color: #00497e;
+	font-size: 2.2rem;
+	font-weight: 800;
+	line-height: 1;
+}
+.adh-numero span {
+	font-size: 0.8rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+}
+.adh-corps {
+	padding: 1.25rem 1.5rem 1.4rem;
+}
+.adh-corps h2 {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin: 0 0 0.6rem;
+	font-size: 1.25rem;
+	color: #00497e;
+}
+.adh-corps p {
+	margin: 0 0 0.6rem;
+}
+.adh-icone {
+	width: 1.4rem;
+	height: 1.4rem;
+	flex: none;
+}
+.adh-tarifs {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 0.9rem;
+	margin: 1rem 0;
+}
+.adh-tarif {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	padding: 1rem 1.1rem;
+	border-radius: 12px;
+	background: var(--fond-alt);
+}
+.adh-corps .adh-tarif p {
+	margin: 0 0 0.3rem;
+}
+.adh-tarif-nom {
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+	font-size: 0.9rem;
+}
+.adh-tarif-prix {
+	font-size: 1.6rem;
+	font-weight: 800;
+	color: #00497e;
+}
+.adh-tarif-prix span {
+	font-size: 0.95rem;
+	font-weight: 600;
+	color: var(--encre);
+}
+.adh-tarif-detail {
+	font-size: 0.9rem;
+	color: var(--doux);
+}
+.bouton.plein.adh-payer {
+	margin-top: 0.6rem;
+	background: #00497e;
+	border-color: #00497e;
+	color: #fff;
+}
+.bouton.plein.adh-payer:hover {
+	background: #003a66;
+	border-color: #003a66;
+}
+.adh-corps .adh-note {
+	font-size: 0.9rem;
+	color: var(--doux);
+	margin-bottom: 0.3rem;
+}
+.adh-deux {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0;
+	margin: 0.8rem 0;
+	border: 1px dashed #b9dcf3;
+	border-radius: 12px;
+}
+.adh-corps .adh-deux p {
+	margin: 0;
+	padding: 0.9rem 1rem;
+}
+.adh-deux p + p {
+	border-left: 1px dashed #b9dcf3;
+}
+.adh-corps .adh-alerte {
+	margin: 0.4rem 0 0;
+	padding: 0.8rem 1rem;
+	border-radius: 12px;
+	background: #fde8e8;
+	color: #8a1c1c;
+	font-weight: 600;
+}
+.adh-fin {
+	display: flex;
+	justify-content: center;
+	margin-top: 2rem;
+}
+@media (max-width: 640px) {
+	.adh-etape {
+		grid-template-columns: 1fr;
+	}
+	.adh-numero {
+		flex-direction: row;
+		justify-content: flex-start;
+		gap: 0.4rem;
+		padding: 0.6rem 1.25rem;
+		font-size: 1.3rem;
+	}
+	.adh-deux {
+		grid-template-columns: 1fr;
+	}
+	.adh-deux p + p {
+		border-left: none;
+		border-top: 1px dashed #b9dcf3;
+	}
+}
+.adh-inclus {
+	margin: 0 0 2rem;
+}
+.adh-inclus h2 {
+	margin: 0 0 0.8rem;
+	font-size: clamp(1.8rem, 4vw, 2.4rem);
+	color: #00497e;
+}
+.adh-inclus .coches {
+	margin: 0;
+}
+.bouton.adh-retour {
+	font-size: 1.05rem;
+	font-weight: 600;
+	padding: 0.7rem 1.4rem;
+}
+.adh-corps .adh-enfants {
+	margin: 0.8rem 0 0;
+	font-size: 1.15rem;
+	font-weight: 700;
+	color: var(--encre);
+}
+/* Adhérer : moins d'espace entre l'en-tête et le titre */
+.section.adh-page {
+	padding-top: clamp(1.5rem, 3vw, 2.25rem);
+}
+.adh-barre-titre {
+	font-size: 1.15rem;
+	font-weight: 700;
+	color: #00497e;
+}
+.bouton.adh-retour {
+	white-space: nowrap;
+}
+@media (max-width: 420px) {
+	.bouton.adh-retour {
+		font-size: 0.95rem;
+		padding: 0.6rem 1rem;
+	}
+}
+/* Sur ordinateur, « Adhérer au club » sur une ligne ; sur mobile, il passe sur deux lignes. */
+@media (min-width: 421px) {
+	.adh-barre-titre {
+		white-space: nowrap;
+	}
+}
+@media (max-width: 420px) {
+	.adh-barre-titre {
+		font-size: 0.95rem;
+		line-height: 1.2;
+	}
+}
