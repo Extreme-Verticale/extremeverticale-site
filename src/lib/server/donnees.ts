@@ -150,6 +150,13 @@ export async function chargerEvenementsEncadrant(): Promise<Sortie[]> {
 	return evenementsAvecInscription(lignes).filter((s) => s.date >= depuis);
 }
 
+/** Espace encadrant : un événement avec inscription, quelle que soit sa date (sortie de matériel encore en cours). */
+export async function chargerEvenementEncadrant(cle: string): Promise<Sortie | null> {
+	if (!cle) return null;
+	const lignes = await lireFeuille('sorties', { frais: true });
+	return evenementsAvecInscription(lignes).find((s) => s.cle === cle) ?? null;
+}
+
 /**
  * « Mon espace encadrant » : tous les événements non archivés de l'onglet « Evenements » (avec ou sans inscription),
  * des 14 derniers jours et à venir, du plus proche au plus lointain. Lecture sans cache.

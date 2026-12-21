@@ -1,5 +1,5 @@
 import { fail, redirect } from "@sveltejs/kit";
-import { chargerEvenementsEncadrant } from "#lib/server/donnees.ts";
+import { chargerEvenementEncadrant, chargerEvenementsEncadrant } from "#lib/server/donnees.ts";
 import {
   enregistrerMateriel,
   exigerEncadrant,
@@ -38,7 +38,15 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
   // « Gérer les sorties matériel » : l'événement choisi dans la liste (paramètre ?evenement=S-001).
   const cle = url.searchParams.get("evenement") ?? "";
-  const trouve = evenements?.find((s) => s.cle === cle) ?? null;
+  // Un événement plus ancien que la liste (sortie de matériel encore en cours) est lu à part.
+  let trouve = evenements?.find((s) => s.cle === cle) ?? null;
+  if (!trouve && cle) {
+    try {
+      trouve = await chargerEvenementEncadrant(cle);
+    } catch (e) {
+      console.error("Espace encadrant : lecture de l’événement impossible", e);
+    }
+  }
   // Choix « Canyon » / « Escalade » en haut de page (?type=canyon|escalade) ; sinon, celui de l'événement choisi.
   const demande = url.searchParams.get("type");
   const voulu =
@@ -222,7 +230,7 @@ export const actions: Actions = {
       if (cle && !estSortieLibre(cle)) return fail(400, { sortie: { erreur: "Sortie introuvable." } });
       cible = { cle, date: dateFr(date), evenement: motif, activite };
     } else {
-      const sortie = (await chargerEvenementsEncadrant()).find((s) => s.cle === cle) ?? null;
+      const sortie = await chargerEvenementEncadrant(cle);
       const activite = sortie ? typeDeSortie(sortie.activite) : null;
       if (!sortie || !activite) return fail(404, { sortie: { erreur: "Événement introuvable." } });
       cible = { cle: sortie.cle, date: dateFr(sortie.date), evenement: sortie.nom || sortie.lieu, activite };
@@ -311,7 +319,7 @@ export const actions: Actions = {
     const membre = exigerEncadrant(locals.membre);
     const form = await request.formData();
     const cle = texteDe(form, "cle", 40);
-    const sortie = (await chargerEvenementsEncadrant()).find((s) => s.cle === cle) ?? null;
+    const sortie = await chargerEvenementEncadrant(cle);
     return enregistrerMateriel(form, sortie, membre);
   },
 };

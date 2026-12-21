@@ -65,10 +65,7 @@
                 {#if !data.etat}
                     <p class="bo-bientot">L’état du matériel est momentanément indisponible.</p>
                 {:else}
-                    <div class="bo-entete-ouvertes">
-                        <h4 class="bo-vue-titre">Sorties en cours</h4>
-                        <a class="bo-action-materiel" href="?type={data.typeChoisi}&vue=sortir">Sortir du matériel</a>
-                    </div>
+                    <h4 class="bo-vue-titre">Sorties en cours</h4>
                     {#if data.etat.ouvertes.length === 0}
                         <p class="bo-bientot">Tout le matériel est rentré.</p>
                     {:else}
@@ -81,6 +78,12 @@
                                         {#if o.sortiPar}<span class="petit bo-ouverte-par">Sorti par {o.sortiPar}{o.misAJour ? ` · mis à jour le ${o.misAJour.replace(" ", " à ")}` : ""}</span>{/if}
                                     </div>
                                     <div class="bo-ouverte-actions">
+                                        <a
+                                            class="bouton bo-petit-bouton"
+                                            href={o.libre
+                                                ? `?type=${data.typeChoisi}&vue=sortir&mode=libre&sortie=${encodeURIComponent(o.cle)}`
+                                                : `?type=${data.typeChoisi}&vue=sortir&evenement=${encodeURIComponent(o.cle)}`}>Sortir du matériel</a
+                                        >
                                         <a class="bouton bo-petit-bouton" href="?type={data.typeChoisi}&vue=rentrer&sortie={encodeURIComponent(o.cle)}">Rentrer du matériel</a>
                                         <a class="bouton bo-petit-bouton" href="?type={data.typeChoisi}&vue=assigner&sortie={encodeURIComponent(o.cle)}">Assigner</a>
                                     </div>
@@ -88,6 +91,9 @@
                             {/each}
                         </ul>
                     {/if}
+                    <p class="bo-sortir-libre">
+                        <a class="bouton bo-petit-bouton" href="?type={data.typeChoisi}&vue=sortir&mode=libre&sortie=nouvelle">Sortir du matériel sans événement</a>
+                    </p>
 
                     <h4 class="bo-vue-titre">Inventaire</h4>
                     {#each data.etat.inventaire as g (g.categorie)}

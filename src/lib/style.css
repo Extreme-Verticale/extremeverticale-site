@@ -3769,3 +3769,14 @@ a.bo-carte-bouton.bo-carte-combi:hover {
 	background: #00497e;
 	color: #fff;
 }
+.bo-sortir-libre {
+	display: flex;
+	justify-content: flex-start;
+	margin: 0.75rem 0 1.5rem;
+}
+.bo-ouverte-actions {
+	flex-wrap: wrap;
+}
+.bo-ouverte-actions .bo-petit-bouton {
+	white-space: nowrap;
+}
