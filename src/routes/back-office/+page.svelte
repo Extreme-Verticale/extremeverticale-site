@@ -233,10 +233,49 @@
     <meta name="robots" content="noindex, nofollow" />
 </svelte:head>
 
-<!-- Une seule section : « Mon espace », avec les sorties puis les emprunts de matériel -->
+<!-- Une seule section : « Mon espace », avec les emprunts de matériel puis les sorties -->
 <section id="mon-espace" class="section bo-section">
     <div class="conteneur">
         <h1 class="visuellement-cache">Mon espace</h1>
+        <div id="materiel" class="bo-partie">
+        <div class="bo-emprunts-entete">
+            <h2 class="bo-partie-titre">Mes emprunts matériels</h2>
+            {#if data.emprunts?.length}
+                <p class="bo-emprunts-aide">Matériel confié par le club et pas encore rendu.</p>
+            {/if}
+        </div>
+        {#if data.emprunts === null}
+            <p class="bo-bientot">La liste de vos emprunts est momentanément indisponible.</p>
+        {:else if data.emprunts.length === 0}
+            <p class="bo-bientot">Vous n’avez aucun matériel en prêt actuellement.</p>
+        {:else}
+            <div class="bo-emprunts-defile">
+                <table class="bo-emprunts">
+                    <thead>
+                        <tr>
+                            <th scope="col">Matériel</th>
+                            <th scope="col">Date</th>
+                            <th scope="col">Sortie</th>
+                            <th scope="col">Activité</th>
+                            <th scope="col">Détail</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {#each data.emprunts as e, i (i)}
+                            <tr>
+                                <td><strong>{e.materiel}</strong></td>
+                                <td>{e.date}</td>
+                                <td>{e.sortie}</td>
+                                <td>{e.activite}</td>
+                                <td>{e.detail || "—"}</td>
+                            </tr>
+                        {/each}
+                    </tbody>
+                </table>
+            </div>
+        {/if}
+        </div>
+
         <div id="sorties" class="bo-partie">
         <h2 class="bo-partie-titre">Sorties &amp; événements</h2>
         {#if data.sorties === null}
@@ -345,41 +384,6 @@
                         </div>
                     </article>
                 {/each}
-            </div>
-        {/if}
-        </div>
-
-        <div id="materiel" class="bo-partie">
-        <h2 class="bo-partie-titre">Mes emprunts matériels</h2>
-        {#if data.emprunts === null}
-            <p class="bo-bientot">La liste de vos emprunts est momentanément indisponible.</p>
-        {:else if data.emprunts.length === 0}
-            <p class="bo-bientot">Vous n’avez aucun matériel en prêt actuellement.</p>
-        {:else}
-            <p class="bo-emprunts-aide">Matériel confié par le club et pas encore rendu.</p>
-            <div class="bo-emprunts-defile">
-                <table class="bo-emprunts">
-                    <thead>
-                        <tr>
-                            <th scope="col">Date</th>
-                            <th scope="col">Sortie</th>
-                            <th scope="col">Activité</th>
-                            <th scope="col">Matériel</th>
-                            <th scope="col">Détail</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {#each data.emprunts as e, i (i)}
-                            <tr>
-                                <td>{e.date}</td>
-                                <td>{e.sortie}</td>
-                                <td>{e.activite}</td>
-                                <td><strong>{e.materiel}</strong></td>
-                                <td>{e.detail || "—"}</td>
-                            </tr>
-                        {/each}
-                    </tbody>
-                </table>
             </div>
         {/if}
         </div>

@@ -21,7 +21,12 @@
 
         <!-- 2. Sortir du matériel (colonnes « Confié – … » de « Log Événements ») -->
         <div class="bo-materiel bo-partie-haut">
-            <h3>Sortir du matériel</h3>
+            <div class="bo-entete-partie">
+                <h3>Sortir du matériel</h3>
+                <a class="bouton bo-petit-bouton bo-lien-archives" href="/back-office/encadrant"
+                    ><span aria-hidden="true">←</span> Mon espace encadrant</a
+                >
+            </div>
             {#if data.evenements === null}
                 <p class="bo-bientot">La liste des événements est momentanément indisponible.</p>
             {:else if data.evenements.length === 0}

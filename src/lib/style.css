@@ -2906,3 +2906,33 @@ a.bo-carte-bouton.bo-carte-combi:hover {
 .bo-gerer-titre .bo-carte-activite {
 	margin-bottom: 0;
 }
+.bo-entete-partie h3 {
+	margin: 0;
+}
+/* Mon espace encadrant : icône à gauche, titre et texte à sa droite */
+.bo-tuile {
+	flex-direction: row;
+	align-items: flex-start;
+	gap: 1rem;
+}
+.bo-tuile-contenu {
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+}
+.bo-tuile-icone {
+	flex: none;
+	margin-bottom: 0;
+}
+/* Mes emprunts matériels : explication à droite du titre */
+.bo-emprunts-entete {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.25rem 1rem;
+	margin-bottom: 1.25rem;
+}
+.bo-emprunts-entete .bo-partie-titre,
+.bo-emprunts-entete .bo-emprunts-aide {
+	margin: 0;
+}

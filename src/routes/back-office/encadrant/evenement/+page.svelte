@@ -23,7 +23,12 @@
 
         <!-- 1. Créer un événement (ajouté à l'onglet « Evenements ») -->
         <div class="bo-materiel bo-partie-haut">
-            <h3>Créer un événement</h3>
+            <div class="bo-entete-partie">
+                <h3>Créer un événement</h3>
+                <a class="bouton bo-petit-bouton bo-lien-archives" href="/back-office/encadrant"
+                    ><span aria-hidden="true">←</span> Mon espace encadrant</a
+                >
+            </div>
             {#if form?.creation && "ok" in form.creation}
                 <p class="bo-message-ok" role="status">
                     L’événement « {form.creation.nom} » est créé{form.creation.cle ? ` (clé ${form.creation.cle})` : ""}.
