@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { afterNavigate } from "$app/navigation";
     import { page } from "$app/state";
     import { club } from "#lib/contenu.ts";
     import type { LayoutProps } from "./$types";
@@ -16,12 +17,19 @@
         ["/back-office", "Mon espace"],
         ["/back-office/covoiturage", "Covoiturage"],
         ["/back-office/informations", "Mes informations"],
+        ["/back-office/location-combi", "Location combi"],
     ] as const;
     const ongletsEncadrant = [
         ["/back-office/encadrant", "Mon espace encadrant"],
         ["/back-office/encadrant/evenement", "Créer un événement"],
         ["/back-office/encadrant/materiel", "Sortir du matériel"],
     ] as const;
+    // Petits écrans : la barre d'onglets défile pour montrer l'onglet de la page affichée.
+    let barreOnglets: HTMLElement | undefined = $state();
+    afterNavigate(() => {
+        const actif = barreOnglets?.querySelector<HTMLElement>('[aria-current="page"]');
+        if (barreOnglets && actif) barreOnglets.scrollLeft = actif.offsetLeft - barreOnglets.offsetLeft - 16;
+    });
     const onglets = $derived(dansEspaceEncadrant ? ongletsEncadrant : ongletsMembres);
 </script>
 
@@ -118,7 +126,7 @@
 
 <!-- Pages de l'espace en cours, sous l'en-tête -->
 <nav class="bo-onglets" aria-label={dansEspaceEncadrant ? "Espace encadrant" : "Espace membres"}>
-    <div class="conteneur bo-onglets-in">
+    <div class="conteneur bo-onglets-in" bind:this={barreOnglets}>
         {#each onglets as [href, label] (href)}
             <a
                 {href}

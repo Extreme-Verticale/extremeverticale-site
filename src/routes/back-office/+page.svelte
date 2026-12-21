@@ -383,17 +383,6 @@
             </div>
         {/if}
         </div>
-
-        <div id="location-combi" class="bo-partie">
-        <h2 class="bo-partie-titre">Location de combinaisons de canyon</h2>
-        <p class="bo-location-texte">
-            Vous pouvez louer une combinaison de canyon au club pour 10&nbsp;€ pour vos sorties canyon.
-            Cliquez sur le bouton ci-dessous.
-        </p>
-        <a class="bouton plein bouton-combi" href={LIEN_LOCATION_COMBI} target="_blank" rel="noopener noreferrer">
-            Louer une combi
-        </a>
-        </div>
     </div>
 </section>
 
