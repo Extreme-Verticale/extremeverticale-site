@@ -34,12 +34,11 @@
             .filter(Boolean),
     );
     const egal = (a: string, b: string) => a.localeCompare(b, "fr", { sensitivity: "base" }) === 0;
-    // Cases : les encadrants du club, plus la personne connectée si elle n'y figure pas.
+    // Cases : les encadrants du club, la personne connectée, et les noms déjà notés sur l'événement
+    // (ex. « Vincent »), pour qu'une modification ne les efface pas.
     const liste = $derived(
-        [...encadrants, ...(encadrants.some((n) => egal(n, nomEncadrant)) ? [] : [nomEncadrant])].filter(Boolean),
+        [...encadrants, nomEncadrant, ...choisis].filter((n, i, tous) => n && tous.findIndex((x) => egal(x, n)) === i),
     );
-    // Noms notés qui ne sont pas dans la liste : gardés dans « Autres encadrants ».
-    const autres = $derived(choisis.filter((n) => !liste.some((l) => egal(l, n))).join(", "));
     // Une activité déjà notée hors liste (ex. « Bloc ») reste proposée à la modification.
     const listeActivites = $derived(
         valeurs?.activite && !activites.includes(valeurs.activite) ? [...activites, valeurs.activite] : activites,
@@ -86,7 +85,7 @@
     <input name="lieu" maxlength="100" value={valeurs?.lieu ?? ""} />
 </label>
 <label class="bo-champ">
-    <span>Niveau min</span>
+    <span>Niveau requis</span>
     <input name="niveau" maxlength="60" value={valeurs?.niveau ?? ""} placeholder="Ex. : Passeport jaune" />
 </label>
 <label class="bo-champ">
@@ -110,10 +109,6 @@
             </label>
         {/each}
     </div>
-    <label class="bo-encadrants-autres">
-        <span>Autres encadrants (hors liste, séparés par des virgules)</span>
-        <input name="encadrantsAutres" maxlength="200" value={autres} />
-    </label>
 </fieldset>
 <label class="bo-champ bo-champ-large">
     <span>Commentaire public (affiché sur la page d’accueil du site)</span>

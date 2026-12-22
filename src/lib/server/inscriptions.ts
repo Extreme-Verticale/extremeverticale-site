@@ -257,12 +257,12 @@ export async function nombresInscrits(): Promise<Record<string, number>> {
 }
 
 /**
- * Participants de chaque sortie, pour les cartes de l'espace membres : seulement « Prénom N. »
+ * Participants de chaque sortie, pour les cartes des espaces membres et encadrant : seulement « Prénom N. »
  * (initiale du nom), jamais l'e-mail ni le nom complet. Inscriptions actives seulement, par ordre alphabétique.
  */
-export async function participantsParSortie(): Promise<Record<string, string[]>> {
+export async function participantsParSortie(options: { frais?: boolean } = {}): Promise<Record<string, string[]>> {
 	const liste: Record<string, string[]> = {};
-	for (const l of await lireFeuille('logSorties')) {
+	for (const l of await lireFeuille('logSorties', options)) {
 		if (estDesinscrit(l)) continue;
 		const cle = cleDuLog(l);
 		const prenom = (l.prenom ?? '').trim();

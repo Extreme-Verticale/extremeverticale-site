@@ -16,6 +16,8 @@
         inscription: boolean;
         reserveEncadrants: boolean;
         inscrits: number;
+        participants: string[]; // « Prénom N. »
+        typeMateriel?: "canyon" | "escalade" | null;
     };
     let { e, archive = false }: { e: Evenement; archive?: boolean } = $props();
 
@@ -65,7 +67,7 @@
             {#if e.niveau}
                 <div>
                     <dt>
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4v-6H4zM10 20h4V9h-4zM16 20h4V4h-4z" /></svg>Niveau min
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4v-6H4zM10 20h4V9h-4zM16 20h4V4h-4z" /></svg>Niveau requis
                     </dt>
                     <dd>{e.niveau}</dd>
                 </div>
@@ -92,10 +94,29 @@
             {/if}
         </dl>
         {#if e.commentaire}<p class="bo-carte-commentaire">{e.commentaire}</p>{/if}
+        {#if e.inscription}
+            <div class="bo-carte-demande bo-carte-participants">
+                <span class="bo-carte-demande-titre">Participants{e.participants.length ? ` (${e.participants.length})` : ""}</span>
+                {#if e.participants.length}
+                    <ul>
+                        {#each e.participants as nom, i (nom + i)}<li>{nom}</li>{/each}
+                    </ul>
+                {:else}
+                    <span class="bo-carte-demande-vide">Aucun pour le moment</span>
+                {/if}
+            </div>
+        {/if}
     </div>
     <div class="bo-carte-pied">
         <a class="bo-carte-bouton" href="/back-office/encadrant/gerer/{encodeURIComponent(e.cle)}"
-            >Gérer <span aria-hidden="true">→</span></a
+            >Gérer l’événement</a
         >
+        {#if e.typeMateriel && !archive}
+            <a
+                class="bo-carte-bouton"
+                href="/back-office/encadrant/materiel?type={e.typeMateriel}&evenement={encodeURIComponent(e.cle)}"
+                >Gérer le matériel</a
+            >
+        {/if}
     </div>
 </article>

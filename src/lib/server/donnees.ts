@@ -142,16 +142,20 @@ function estArchive(l: Ligne): boolean {
 }
 
 /** Événements datés dont « Nécessite inscription ? » vaut « oui », du plus proche au plus lointain. */
-function evenementsAvecInscription(lignes: Ligne[]): Sortie[] {
+const evenementsAvecInscription = (lignes: Ligne[]): Sortie[] =>
+	evenementsDates(lignes.filter((l) => /^oui$/i.test((l.necessite_inscription ?? '').trim())));
+
+/** Événements datés et non archivés, avec ou sans inscription, du plus proche au plus lointain. */
+function evenementsDates(lignes: Ligne[]): Sortie[] {
 	return lignes
-		.filter((l) => !estArchive(l) && /^oui$/i.test((l.necessite_inscription ?? '').trim()))
+		.filter((l) => !estArchive(l))
 		.map(versSortie)
 		.filter((s) => s.date && (s.nom || s.lieu || s.activite))
 		.sort((a, b) => a.date.localeCompare(b.date) || a.nom.localeCompare(b.nom));
 }
 
 /**
- * Espace encadrant : événements avec inscription, des 14 derniers jours et à venir
+ * Gestion du matériel : événements avec ou sans inscription, des 14 derniers jours et à venir
  * (pour sortir le matériel le jour même ou le noter quelques jours après). Lecture sans cache.
  */
 export async function chargerEvenementsEncadrant(): Promise<Sortie[]> {
@@ -160,14 +164,14 @@ export async function chargerEvenementsEncadrant(): Promise<Sortie[]> {
 		lignes = await lireFeuille('sorties', { frais: true });
 	}
 	const depuis = new Date(Date.now() - 14 * 86400000).toLocaleDateString('sv-SE', { timeZone: FUSEAU });
-	return evenementsAvecInscription(lignes).filter((s) => s.date >= depuis);
+	return evenementsDates(lignes).filter((s) => s.date >= depuis);
 }
 
-/** Espace encadrant : un événement avec inscription, quelle que soit sa date (sortie de matériel encore en cours). */
+/** Gestion du matériel : un événement avec ou sans inscription, quelle que soit sa date (sortie de matériel encore en cours). */
 export async function chargerEvenementEncadrant(cle: string): Promise<Sortie | null> {
 	if (!cle) return null;
 	const lignes = await lireFeuille('sorties', { frais: true });
-	return evenementsAvecInscription(lignes).find((s) => s.cle === cle) ?? null;
+	return evenementsDates(lignes).find((s) => s.cle === cle) ?? null;
 }
 
 /**

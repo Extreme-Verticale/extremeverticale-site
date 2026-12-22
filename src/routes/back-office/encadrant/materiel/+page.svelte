@@ -1,6 +1,5 @@
 <script lang="ts">
     import { enhance } from "$app/forms";
-    let filtrePersonne = $state("");
     // Mouvements : pièce touchée dans l'inventaire, recherche, nombre de lignes affichées.
     let pieceChoisie = $state("");
     let rechercheMouvement = $state("");
@@ -16,10 +15,6 @@
 
     let { data, form }: PageProps = $props();
 
-    // Après « Assigner à … » (?assigne=1) : on repart de zéro, sans personne choisie ni recherche.
-    $effect(() => {
-        if (page.url.searchParams.has("assigne")) filtrePersonne = "";
-    });
 
     // Canyon ↔ escalade : le tableau des mouvements repart de zéro.
     $effect(() => {
@@ -208,7 +203,18 @@
                                 {#each g.pieces as p (p.id)}
                                     {#if g.quantites}
                                         {@const n = data.etat.dehorsSansNumero[p.id] ?? 0}
-                                        <button type="button" class="bo-etat-piece" class:dehors={n > 0} aria-pressed={pieceChoisie === p.id} onclick={() => voirPiece(p.id)}>{p.etiquette}{n ? ` · ${n} dehors` : ""}{data.etat.taillesDehors[p.id] ? ` (${data.etat.taillesDehors[p.id].join(", ")})` : ""}</button>
+                                        <!-- Cordes : une étiquette par corde dehors ; autre matériel sans numéro : le nombre dehors -->
+                                        {#each data.cordes.filter((c) => c.base === p.id) as c, i (i)}
+                                            <button type="button" class="bo-etat-piece dehors" aria-pressed={pieceChoisie === p.id} onclick={() => voirPiece(p.id)}>
+                                                <span class="bo-etat-num">{p.etiquette}{c.taille ? ` ${c.taille} m` : ""}</span><span class="bo-etat-ou"
+                                                    ><small>{c.titre}</small>{#if c.par}<small>sortie par {abregerNoms(c.par)}</small>{/if}<small
+                                                        >{#if c.assigne}<strong>assignée à {abregerNoms(c.assigne)}</strong>{:else}non assignée{/if}</small
+                                                    ></span
+                                                >
+                                            </button>
+                                        {:else}
+                                        <button type="button" class="bo-etat-piece" class:dehors={n > 0} aria-pressed={pieceChoisie === p.id} onclick={() => voirPiece(p.id)}>{p.etiquette}{n ? ` · ${n} dehors` : ""}</button>
+                                        {/each}
                                     {:else}
                                         {@const ou = data.etat.ouLes[p.id]}
                                         <button type="button" class="bo-etat-piece" class:dehors={!!ou} title={ou ? `Sorti : ${ou.libelle}` : "Disponible"} aria-pressed={pieceChoisie === p.id} onclick={() => voirPiece(p.id)}>
@@ -254,7 +260,7 @@
                                 <div class="bo-emprunts-defile">
                                     <table class="bo-emprunts bo-mouvements-table">
                                         <thead>
-                                            <tr><th>Matériel</th><th>Mouvement</th><th>Date</th><th>Sortie</th><th>Enregistré par</th><th>Assigné à</th></tr>
+                                            <tr><th>Matériel</th><th>Mouvement</th><th>Date</th><th>Sortie</th><th>Sorti par</th><th>Assigné à</th></tr>
                                         </thead>
                                         <tbody>
                                             {#each mouvementsFiltres.slice(0, lignesVisibles) as m, i (i)}
@@ -350,28 +356,15 @@
                     </ul>
                     {/if}
                     {#if data.aAssigner}
-                        {@const inscrits = data.personnes.filter((p) => p.inscrit)}
-                        <!-- Inscrits de la sortie ; si personne n'est inscrit : tous les membres (avec un filtre par nom) -->
-                        {@const tous = inscrits.length ? inscrits : data.personnes}
-                        {@const visibles = filtrePersonne.trim()
-                            ? tous.filter((p) =>
-                                  p.nom.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(
-                                      filtrePersonne.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(),
-                                  ),
-                              )
-                            : tous}
-                        <p class="bo-liste-personnes-titre">Personne</p>
-                        {#if !inscrits.length && tous.length > 8}
-                            <input
-                                class="bo-filtre-personne"
-                                type="search"
-                                placeholder="Rechercher un nom…"
-                                aria-label="Rechercher un nom"
-                                bind:value={filtrePersonne}
-                            />
-                        {/if}
-                        <ul class="bo-liste-personnes" aria-label={inscrits.length ? "Personnes inscrites" : "Membres"}>
-                            {#each visibles as p (p.email)}
+                        <!-- Seulement les inscrits de l'événement -->
+                        {#if data.personnes === null}
+                            <p class="bo-bientot">Les inscriptions sont momentanément indisponibles.</p>
+                        {:else if data.personnes.length === 0}
+                            <p class="bo-bientot">Personne n’est inscrit à cet événement&nbsp;: le matériel ne peut être assigné à personne.</p>
+                        {:else}
+                        <p class="bo-liste-personnes-titre">Appuyez sur le nom de la personne pour lui assigner du matériel.</p>
+                        <ul class="bo-liste-personnes" aria-label="Personnes inscrites">
+                            {#each data.personnes as p (p.email)}
                                 <li>
                                     <a
                                         class:choisie={data.personne?.email === p.email}
@@ -383,10 +376,9 @@
                                         >{p.nom}</a
                                     >
                                 </li>
-                            {:else}
-                                <li class="petit">Aucun nom ne correspond.</li>
                             {/each}
                         </ul>
+                        {/if}
                     {/if}
 
                     {#if data.aAssigner}

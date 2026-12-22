@@ -60,7 +60,7 @@ export const actions: Actions = {
 			timeZone: 'Indian/Reunion'
 		}).format(new Date());
 
-		// Le message est envoyé par e-mail au club ET archivé dans la feuille « Contacts ».
+		// Le message est envoyé par e-mail au club ET archivé dans la feuille « Formulaire de contact ».
 		// Il suffit qu'une des deux voies réussisse pour qu'il ne soit pas perdu.
 		const [courriel, feuille] = await Promise.allSettled([
 			viaCourriel ? envoyerMessage({ ...valeurs, date }) : Promise.reject(new Error('e-mail non configuré')),

@@ -1,4 +1,4 @@
-import { error, fail } from "@sveltejs/kit";
+import { redirect, error, fail } from "@sveltejs/kit";
 import {
   ACTIVITES,
   archiverEvenement,
@@ -8,9 +8,8 @@ import {
 import {
   exigerEncadrant,
   lireFormulaireEvenement,
-  typesAutorises,
 } from "#lib/server/encadrant.ts";
-import { participants, typeDeSortie } from "#lib/server/inscriptions.ts";
+import { participants } from "#lib/server/inscriptions.ts";
 import { listerEncadrants } from "#lib/server/membres.ts";
 import type { Actions, PageServerLoad } from "./$types";
 
@@ -26,15 +25,9 @@ export const load: PageServerLoad = async ({ locals, params }) => {
   } catch (e) {
     console.error("Gérer un événement : lecture des inscriptions impossible", e);
   }
-  const type = typeDeSortie(evenement.activite);
-  // Le matériel ne se gère que par un encadrant de la même activité (canyon ou escalade).
-  const autorise = !!type && typesAutorises(membre).includes(type);
   return {
     evenement,
     participants: liste,
-    materielReserve: type && !autorise ? type : null,
-    // Le matériel se gère pour toute la sortie, sur « Gérer les sorties matériel ».
-    typeMateriel: autorise ? type : null,
     activites: [...ACTIVITES],
     encadrants: await listerEncadrants().catch(() => [] as string[]),
   };
@@ -54,7 +47,6 @@ export const actions: Actions = {
     if (erreur) return fail(400, { modification: { erreur, valeurs } });
     try {
       await modifierEvenement(params.cle, valeurs);
-      return { modification: { ok: true } };
     } catch (e) {
       console.error("Modification d’événement impossible", e);
       return fail(500, {
@@ -64,6 +56,8 @@ export const actions: Actions = {
         },
       });
     }
+    // Enregistré : retour à la liste des événements, qui affiche la confirmation.
+    redirect(303, `/back-office/encadrant?modifie=${encodeURIComponent(params.cle)}`);
   },
 
   // Archiver (colonne « Archivé » = « oui ») ou désarchiver l'événement.

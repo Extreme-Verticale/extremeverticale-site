@@ -479,14 +479,11 @@ export async function etatMateriel(
 	inventaire: CategorieInventaire[];
 	ouLes: Record<string, OuEst>;
 	dehorsSansNumero: Record<string, number>;
-	/** Tailles des cordes dehors : { Corde: ['60 m', '40 m'] }. */
-	taillesDehors: Record<string, string[]>;
 	ouvertes: SortieOuverte[];
 }> {
 	const [inv, lignes] = await Promise.all([inventaire(activite), lignesSorties(true)]);
 	const ouLes: Record<string, OuEst> = {};
 	const dehorsSansNumero: Record<string, number> = {};
-	const taillesDehors: Record<string, string[]> = {};
 	const ouvertes: SortieOuverte[] = [];
 	// Les sorties de l'activité d'abord, puis l'autre activité (pour ses casques).
 	const triees = [...lignes.filter((l) => l.activite === activite), ...lignes.filter((l) => l.activite !== activite)];
@@ -507,9 +504,8 @@ export async function etatMateriel(
 		}
 		if (l.activite !== activite) continue;
 		for (const [k, n] of Object.entries(l.quantitesDehors)) {
-			const { base, taille } = lireCorde(k);
+			const { base } = lireCorde(k);
 			dehorsSansNumero[base] = (dehorsSansNumero[base] ?? 0) + n;
-			if (taille) (taillesDehors[base] ??= []).push(...Array<string>(n).fill(`${taille} m`));
 		}
 		ouvertes.push({
 			cle: l.cle,
@@ -523,7 +519,38 @@ export async function etatMateriel(
 			nombre: nb
 		});
 	}
-	return { inventaire: inv, ouLes, dehorsSansNumero, taillesDehors, ouvertes: ouvertes.reverse() };
+	return { inventaire: inv, ouLes, dehorsSansNumero, ouvertes: ouvertes.reverse() };
+}
+
+/** Une corde dehors : sa taille, sa sortie, qui l'a sortie et à qui elle est assignée (vide : personne). */
+export type CordeDehors = { base: string; taille: string; titre: string; par: string; assigne: string };
+
+/**
+ * Chaque corde dehors, une par une (elles n'ont pas de numéro). « Sortie par » vient du journal ; s'il est
+ * illisible ou muet, de la colonne « Sorti par » de la sortie.
+ */
+export function cordesDehors(ouvertes: SortieOuverte[], mouvements: Mouvement[] | null): CordeDehors[] {
+	return ouvertes.flatMap((o) =>
+		Object.entries(o.quantitesDehors)
+			.filter(([k]) => estCorde(k))
+			.flatMap(([k, n]) => {
+				const { base, taille } = lireCorde(k);
+				const sorties = (mouvements ?? []).filter((m) => m.cle === o.cle && m.sens === 'Sortie' && m.piece === base);
+				// Les plus récentes d'abord, une entrée par corde (« Corde 60 m ×2 » compte deux fois).
+				const pars = sorties.flatMap((m) => {
+					const [, id, nombre] = /^(.*?)(?: ×(\d+))?$/.exec(m.materiel) ?? [];
+					return id === k ? Array<string>(Number(nombre ?? 1)).fill(m.par) : [];
+				});
+				const assignes = o.assignations.filter((a) => a.piece === k).flatMap((a) => Array<string>(a.nombre || 1).fill(a.nom));
+				return Array.from({ length: n }, (_, i) => ({
+					base,
+					taille,
+					titre: o.evenement || o.cle,
+					par: pars[i] || sorties[0]?.par || o.sortiPar,
+					assigne: assignes[i] ?? ''
+				}));
+			})
+	);
 }
 
 /**

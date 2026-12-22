@@ -44,6 +44,7 @@
         <div class="bo-materiel bo-partie-haut">
             <div class="bo-entete-partie">
                 <div class="bo-gerer-titre" data-type={/canyon/i.test(e.activite) ? "canyon" : /escalade/i.test(e.activite) ? "escalade" : "autre"}>
+                    {#if e.dateTexte}<span class="bo-gerer-date">{e.dateTexte}</span>{/if}
                     {#if e.activite}<span class="bo-carte-activite">{e.activite}</span>{/if}
                     <h2 class="bo-partie-titre">{e.nom || e.lieu}</h2>
                     {#if e.archive}<span class="bo-gerer-archive">Archivé</span>{/if}
@@ -52,10 +53,10 @@
                     ><span aria-hidden="true">←</span> {e.archive ? "Événements archivés" : "Retour aux événements"}</a
                 >
             </div>
-            <p class="bo-sortir-aide">{e.dateTexte}{e.lieu ? ` · ${e.lieu}` : ""} · clé {e.cle}</p>
+            {#if e.nom && e.lieu}<p class="bo-sortir-aide">{e.lieu}</p>{/if}
         </div>
 
-        <!-- 1. Participants (et matériel pour l'escalade et le canyon) -->
+        <!-- 1. Participants -->
         <div class="bo-materiel">
             <h3>Participants{data.participants?.length ? ` (${data.participants.length}${e.places ? ` / ${e.places}` : ""})` : ""}</h3>
             {#if !e.inscription}
@@ -64,21 +65,7 @@
                 <p class="bo-bientot">Les inscriptions sont momentanément indisponibles.</p>
             {:else if data.participants.length === 0}
                 <p class="bo-bientot">Personne n’est encore inscrit à cet événement.</p>
-            {:else if data.typeMateriel}
-                <ul class="bo-gerer-noms">
-                    {#each data.participants as p (p.email)}<li>{nomPersonne(p)}</li>{/each}
-                </ul>
-                <a
-                    class="bouton plein bo-petit-bouton bo-gerer-sortie"
-                    href="/back-office/encadrant/materiel?type={data.typeMateriel}&evenement={encodeURIComponent(e.cle)}"
-                    >Gérer les sorties matériel <span aria-hidden="true">→</span></a
-                >
             {:else}
-                {#if data.materielReserve}
-                    <p class="bo-bientot">
-                        Le matériel de cet événement est géré par les encadrants {data.materielReserve}.
-                    </p>
-                {/if}
                 <ul class="bo-gerer-noms">
                     {#each data.participants as p (p.email)}<li>{nomPersonne(p)}</li>{/each}
                 </ul>
@@ -88,9 +75,6 @@
         <!-- 2. Détails de l'événement, modifiables -->
         <div class="bo-materiel">
             <h3>Détails de l’événement</h3>
-            {#if form?.modification && "ok" in form.modification}
-                <p class="bo-message-ok" role="status">Les modifications sont enregistrées.</p>
-            {/if}
             <form
                 method="POST"
                 action="?/modifier"

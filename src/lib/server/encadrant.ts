@@ -52,13 +52,12 @@ export function lireFormulaireEvenement(
     lieu: texteDe(form, "lieu", 100),
     niveau: texteDe(form, "niveau", 60),
     places: texteDe(form, "places", 3),
-    // Cases cochées + « Autres encadrants » (texte libre, séparés par des virgules), sans doublon.
+    // Cases cochées, sans doublon ; aucune : la personne connectée.
     encadrant:
       [
         ...new Set(
           [
             ...form.getAll("encadrants").map((v) => String(v)),
-            ...texteDe(form, "encadrantsAutres", 200).split(","),
           ]
             .map((n) => n.replace(/\s+/g, " ").trim().slice(0, 80))
             .filter(Boolean),

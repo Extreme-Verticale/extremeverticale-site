@@ -57,7 +57,8 @@
             ["sac", "Sac"],
         ],
     };
-    // Formulaire d'inscription : vide (pas besoin) ou « J’ai besoin » (même liste côté serveur).
+    // Formulaire d'inscription : vide (pas besoin) ou « J’ai besoin », affiché « J’en ai besoin »
+    // (valeur enregistrée dans « Log Événements », même liste côté serveur).
     const BESOIN = "J’ai besoin";
     const CHOIX_MATERIEL = ["", BESOIN];
     const CHOIX_TAILLE_COMBI = ["", "T0", "T1", "T2", "T3", "T4", "T5", "T6"];
@@ -83,9 +84,6 @@
         const choix = materielEnregistre[s.cle] ?? data.materielInscrit?.[s.cle] ?? {};
         return typeDeSortie(s.activite) === "canyon" && choix.combinaison === BESOIN;
     }
-    // Pastille « Je ne suis pas équipé(e) » : suit le choix du menu (visible avec « J’ai besoin »).
-    // Le menu est prérempli d'après l'onglet « Adherents » (ligne du membre connecté).
-    const nonEquipe = (piece: Piece) => piece !== "tailleCombi" && materielInscription[piece] === BESOIN;
     const typeChoisi = $derived.by(() => {
         const sortie = sortieChoisie as SortieAffichee | null;
         return sortie ? typeDeSortie(sortie.activite) : null;
@@ -162,6 +160,8 @@
             if (ouverture === jeton) chargementInscription = false;
         }
     }
+    let sortieModifiee = $state(""); // clé de la sortie dont les modifications viennent d'être enregistrées
+    let minuterieModifiee: ReturnType<typeof setTimeout> | undefined;
     async function confirmerInscription() {
         if (!sortieChoisie || envoiInscription) return;
         const modification = inscrites.has(sortieChoisie.cle);
@@ -194,6 +194,12 @@
                     etatLocal[sortieChoisie.cle] = true;
                     // Liste des participants des cartes mise à jour.
                     invalidateAll();
+                } else {
+                    // Modification enregistrée : on ferme, et la carte le confirme pendant 7 secondes.
+                    clearTimeout(minuterieModifiee);
+                    sortieModifiee = sortieChoisie.cle;
+                    minuterieModifiee = setTimeout(() => (sortieModifiee = ""), 7000);
+                    fermerInscription();
                 }
             }
         } catch {
@@ -321,7 +327,7 @@
                                 {#if s.niveau}
                                     <div>
                                         <dt>
-                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4v-6H4zM10 20h4V9h-4zM16 20h4V4h-4z" /></svg>Niveau min
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4v-6H4zM10 20h4V9h-4zM16 20h4V4h-4z" /></svg>Niveau requis
                                         </dt>
                                         <dd>{s.niveau}</dd>
                                     </div>
@@ -366,6 +372,7 @@
                             </div>
                         </div>
                         <div class="bo-carte-pied">
+                            <p class="bo-carte-modifiee" role="status">{sortieModifiee === s.cle ? "Modifications enregistrées." : ""}</p>
                             {#if inscrites.has(s.cle)}
                                 <button
                                     type="button"
@@ -439,8 +446,8 @@
                         {#if dejaInscrit}
                             Enregistré lors de votre inscription. Vous pouvez le modifier puis enregistrer.
                         {:else}
-                            Prérempli d’après «&nbsp;Mes informations&nbsp;». Vous pouvez le changer pour cette
-                            sortie seulement.
+                            Prérempli d’après «&nbsp;Mes informations&nbsp;». Vous pouvez le modifier si
+                            nécessaire.
                         {/if}
                     </p>
                     {#each PIECES[typeChoisi].filter(([p]) => p !== "tailleCombi" || materielInscription.combinaison === BESOIN) as [piece, libelle] (piece)}
@@ -449,19 +456,11 @@
                             <select
                                 id="insc-{piece}"
                                 bind:value={materielInscription[piece]}
-                                aria-describedby={nonEquipe(piece) ? `profil-${piece}` : undefined}
                             >
                                 {#each piece === "tailleCombi" ? CHOIX_TAILLE_COMBI : CHOIX_MATERIEL as option (option)}
-                                    <option value={option}>{option}</option>
+                                    <option value={option}>{option === BESOIN ? "J’en ai besoin" : option}</option>
                                 {/each}
                             </select>
-                            <span class="bo-inscription-profil">
-                                {#if nonEquipe(piece)}
-                                    <span class="bo-pastille-profil" id="profil-{piece}"
-                                        >Je ne suis pas équipé(e)</span
-                                    >
-                                {/if}
-                            </span>
                         </div>
                     {/each}
                     {#if typeChoisi === "canyon" && materielInscription.combinaison === BESOIN}

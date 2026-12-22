@@ -4,15 +4,20 @@
     import type { PageProps } from "./$types";
 
     let { data }: PageProps = $props();
-    // Retour après « Créer un événement » (?cree=S-005).
+    // Retour après « Créer un événement » (?cree=S-005) ou « Enregistrer les modifications » (?modifie=S-005).
     const cree = $derived(page.url.searchParams.get("cree"));
-    const nomCree = $derived(data.evenements?.find((e) => e.cle === cree)?.nom);
+    const cle = $derived(cree ?? page.url.searchParams.get("modifie"));
+    const nom = $derived(data.evenements?.find((e) => e.cle === cle)?.nom);
     const message = $derived(
-        cree
-            ? nomCree
-                ? `L’événement « ${nomCree} » est créé.`
-                : "L’événement est créé."
-            : "",
+        !cle
+            ? ""
+            : cree
+              ? nom
+                  ? `L’événement « ${nom} » est créé.`
+                  : "L’événement est créé."
+              : nom
+                ? `Les modifications de « ${nom} » sont enregistrées.`
+                : "Les modifications sont enregistrées.",
     );
 </script>
 

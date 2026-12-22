@@ -9,7 +9,7 @@ export type Ligne = Record<string, string>;
 export const FEUILLES = {
 	sorties: { onglet: 'Evenements', variable: 'SHEET_ID_SORTIES' },
 	tarifs: { onglet: 'Tarifs', variable: 'SHEET_ID_TARIFS' },
-	formulaire: { onglet: 'Contacts', variable: 'SHEET_ID_FORMULAIRE' },
+	formulaire: { onglet: 'Formulaire de contact', variable: 'SHEET_ID_FORMULAIRE' },
 	adherents: { onglet: 'Adherents', variable: 'SHEET_ID_ADHERENTS' },
 	logSorties: { onglet: 'Log Événements', variable: 'SHEET_ID_ADHERENTS' },
 	materielCanyon: { onglet: 'Matériel canyon', variable: 'SHEET_ID_SORTIES' },

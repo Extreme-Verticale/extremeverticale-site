@@ -1,5 +1,5 @@
 import { fail, redirect } from "@sveltejs/kit";
-import { chargerEvenementEncadrant, chargerEvenementsEncadrant } from "#lib/server/donnees.ts";
+import { chargerEvenement, chargerEvenementEncadrant, chargerEvenementsEncadrant } from "#lib/server/donnees.ts";
 import { courrielConfigure, envoyerDemandeRetour } from "#lib/server/courriel.ts";
 import {
   exigerEncadrant,
@@ -10,6 +10,7 @@ import { participants, piecesDe, typeDeSortie } from "#lib/server/inscriptions.t
 import { listerMembres } from "#lib/server/membres.ts";
 import {
   assignerMateriel,
+  cordesDehors,
   dateFr,
   demanderRetour,
   enregistrerSortie,
@@ -19,6 +20,16 @@ import {
   inventaire,
 } from "#lib/server/materiel.ts";
 import type { Actions, PageServerLoad } from "./$types";
+
+/** Personnes inscrites à un événement, quelle que soit sa date : les seules à qui assigner du matériel. */
+async function inscritsDe(cle: string): Promise<{ email: string; nom: string }[]> {
+  const evenement = await chargerEvenement(cle);
+  if (!evenement) return [];
+  return (await participants(evenement)).map((p) => ({
+    email: p.email.toLowerCase(),
+    nom: `${p.prenom} ${p.nom}`.trim(),
+  }));
+}
 
 export const load: PageServerLoad = async ({ locals, url }) => {
   const membre = exigerEncadrant(locals.membre);
@@ -132,27 +143,20 @@ export const load: PageServerLoad = async ({ locals, url }) => {
       console.error("Matériel : lecture du journal impossible", e);
     }
   }
-  // Assigner : la sortie choisie, les personnes proposées (inscrits d'abord) et la personne choisie (?pour=e-mail).
+  // Assigner : la sortie choisie, ses inscrits (null : lecture impossible) et la personne choisie (?pour=e-mail).
   const aAssigner =
     vue === "assigner" ? (etat?.ouvertes.find((o) => o.cle === url.searchParams.get("sortie")) ?? null) : null;
-  let personnes: { email: string; nom: string; inscrit: boolean }[] = [];
+  let personnes: { email: string; nom: string }[] | null = [];
   if (aAssigner) {
     try {
-      const evt = evenements?.find((e) => e.cle === aAssigner.cle) ?? null;
-      const inscrits = evt ? await participants(evt) : [];
-      const emails = new Set(inscrits.map((p) => p.email.toLowerCase()));
-      personnes = [
-        ...inscrits.map((p) => ({ email: p.email.toLowerCase(), nom: `${p.prenom} ${p.nom}`.trim(), inscrit: true })),
-        ...(await listerMembres())
-          .filter((m) => !emails.has(m.email.toLowerCase()))
-          .map((m) => ({ email: m.email.toLowerCase(), nom: m.nom, inscrit: false })),
-      ];
+      personnes = await inscritsDe(aAssigner.cle);
     } catch (e) {
-      console.error("Matériel : lecture des personnes impossible", e);
+      console.error("Matériel : lecture des inscrits impossible", e);
+      personnes = null;
     }
   }
   const pour = url.searchParams.get("pour")?.toLowerCase() ?? "";
-  const personne = personnes.find((p) => p.email === pour) ?? null;
+  const personne = personnes?.find((p) => p.email === pour) ?? null;
   return {
     aAssigner,
     personnes,
@@ -160,6 +164,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
     vue,
     etat,
     mouvements,
+    cordes: etat && vue === "etat" ? cordesDehors(etat.ouvertes, mouvements) : [],
     evenements: evenementsDuType,
     cocher,
     typeChoisi,
@@ -218,8 +223,15 @@ export const actions: Actions = {
     }
     const cle = texteDe(form, "cle", 40);
     const email = texteDe(form, "pour", 120).toLowerCase();
-    const personne = (await listerMembres()).find((m) => m.email.toLowerCase() === email);
-    if (!personne) return fail(400, { sortie: { erreur: "Personne introuvable." } });
+    // Le matériel ne s'assigne qu'à une personne inscrite à l'événement.
+    let personne: { email: string; nom: string } | undefined;
+    try {
+      personne = (await inscritsDe(cle)).find((p) => p.email === email);
+    } catch (e) {
+      console.error("Matériel : lecture des inscrits impossible", e);
+      return fail(500, { sortie: { erreur: "Les inscriptions sont momentanément indisponibles. Réessayez dans un instant." } });
+    }
+    if (!personne) return fail(400, { sortie: { erreur: "Cette personne n’est pas inscrite à cet événement." } });
     const ids = form.getAll("piece").map((v) => String(v).slice(0, 80)).slice(0, 400);
     const quantites: Record<string, number> = {};
     for (const [k, v] of form) {

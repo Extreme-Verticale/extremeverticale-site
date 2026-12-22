@@ -5,7 +5,7 @@ Tant qu'une feuille n'est pas branchée, le site affiche le contenu de secours (
 
 ## 1. Les feuilles Google
 
-Créez un classeur Google Sheets avec ces onglets : `Evenements`, `Log Événements`, `Adherents`, `Tarifs` et `Contacts`. Les noms doivent être **exacts**.
+Créez un classeur Google Sheets avec ces onglets : `Evenements`, `Log Événements`, `Adherents`, `Tarifs` et `Formulaire de contact`. Les noms doivent être **exacts**.
 La section « Actualités » de la page d’accueil est générée depuis l’onglet `Evenements` : les 6 prochains événements, avec un bouton « Je m’inscris » quand « Nécessite inscription ? » vaut `oui`.
 Vous pouvez aussi répartir les onglets dans plusieurs classeurs : voir l'étape 4.
 
@@ -14,7 +14,7 @@ Vous pouvez aussi répartir les onglets dans plusieurs classeurs : voir l'étape
 | `Evenements` | Clé (remplie automatiquement par le site : S-001, S-002…), Date, Nom, Nécessite inscription ? (`oui` : l’événement apparaît dans l’espace membres, avec inscription ; vide : il n’y apparaît pas), Activité, Lieu, Niveau, Places max, Encadrants (un ou plusieurs noms séparés par des virgules ; liste déroulante alimentée par l’onglet « Listes »), Commentaire pour membres uniquement (visible seulement dans l’espace membres), Commentaire public (affiché aussi dans « Actualités » sur la page d’accueil), Archivé (`oui` : l’événement n’apparaît plus nulle part sur le site ; vide : il apparaît normalement), Auto limite inscription (`oui` : les inscriptions se ferment, bouton « Complet », quand le nombre d’inscrits atteint « Places max » ; vide : pas de limite), Affiche public (`oui` : l’événement apparaît dans « Actualités » sur la page d’accueil ; vide : il n’y apparaît pas), Visible encadrants uniquement (`oui` : seuls les encadrants voient l’événement, jamais affiché sur la page d’accueil ; vide : tous les membres le voient) | Seules les sorties à venir s'affichent (12 au maximum). Date au format `20/12/2026` ou `2026-12-20`. |
 | `Log Événements` | Clé (la même que dans `Evenements`), Statut (« Inscrit » ou « Désinscrit », rempli par le site ; à la désinscription, les colonnes « Demandé – … » sont vidées ; une ligne « Désinscrit » est ignorée, et une réinscription remet la même ligne à « Inscrit »), Nom, Prénom, Email, Date, Activité, Titre de l’activité, Lieu, Niveau, puis le matériel « Demandé – … » pour l’escalade et le canyon | Une ligne par inscription, ajoutée par le back office avec le matériel **demandé**. Le matériel vraiment sorti, assigné et rentré est dans `Matériel sorti`. |
 | `Tarifs` | Libellé, Montant, Détail, Début, Fin, Lien | « Montant » en chiffres : le site ajoute « € ». « Début » et « Fin » : dates de l'adhésion au format `01/09/2026`, affichées sous le tarif (« Du 1er septembre 2026 au 31 août 2027 »).<br>« Lien » : adresse de la page d'adhésion **HelloAsso**. Le bouton « Adhérer sur HelloAsso » utilise le premier lien renseigné. Un autre lien sur une autre ligne ajoute un lien « Adhérer à ce tarif ». Sans lien, le bouton renvoie vers l'ancien formulaire. |
-| `Contacts` | Date, Nom, E-mail, Téléphone, Sujet, Message | Laissez seulement la ligne d'en-têtes : le site ajoute une ligne par message. |
+| `Formulaire de contact` | Date, Nom, E-mail, Téléphone, Sujet, Message | Laissez seulement la ligne d'en-têtes : le site ajoute une ligne par message. |
 
 Des modèles prêts à importer se trouvent dans le dossier `modeles-google-sheets/`. Pour chacun : *Fichier → Importer → Importer* le fichier CSV, puis choisissez *Insérer de nouvelles feuilles*. Renommez ensuite l'onglet si besoin.
 
@@ -54,12 +54,12 @@ La photo s'affiche en petit carré à droite de l'actualité (recadrée au centr
 ## 4. Feuilles dans des classeurs séparés (facultatif)
 
 Si un onglet est dans un autre classeur, ajoutez la variable correspondante avec l'ID de ce classeur :
-`SHEET_ID_SORTIES` (onglet `Evenements`), `SHEET_ID_TARIFS`, `SHEET_ID_FORMULAIRE` (onglet `Contacts`), `SHEET_ID_ADHERENTS` (onglets `Adherents` et `Log Événements`).
+`SHEET_ID_SORTIES` (onglet `Evenements`), `SHEET_ID_TARIFS`, `SHEET_ID_FORMULAIRE` (onglet `Formulaire de contact`), `SHEET_ID_ADHERENTS` (onglets `Adherents` et `Log Événements`).
 L'onglet doit toujours porter le nom indiqué à l'étape 1. Pensez à partager ce classeur avec le compte de service.
 
 ## 5. Recevoir les messages du formulaire par e-mail
 
-Chaque message du formulaire est **envoyé par e-mail** au club et **archivé** dans la feuille `Contacts`. Il suffit qu'une des deux voies fonctionne pour qu'aucun message ne soit perdu.
+Chaque message du formulaire est **envoyé par e-mail** au club et **archivé** dans la feuille `Formulaire de contact`. Il suffit qu'une des deux voies fonctionne pour qu'aucun message ne soit perdu.
 L'e-mail part du compte Gmail du club, grâce à un **mot de passe d'application**. Ce n'est pas le mot de passe du compte, mais un code de 16 lettres réservé au site.
 
 1. Connectez-vous à Google avec **extremeverticale@gmail.com**.

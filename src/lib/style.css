@@ -1893,7 +1893,7 @@ footer .petit {
 }
 .bo-inscription-ligne {
 	display: grid;
-	grid-template-columns: 9rem minmax(8rem, 1fr) auto;
+	grid-template-columns: 9rem minmax(8rem, 1fr);
 	align-items: center;
 	gap: 0.75rem;
 	margin-bottom: 0.5rem;
@@ -2187,17 +2187,6 @@ footer .petit {
 		flex: none;
 		padding: 1rem 1.25rem 1.25rem;
 	}
-}
-/* Inscription : rappel de « Mes informations » (onglet Adherents) */
-.bo-pastille-profil {
-	display: inline-block;
-	padding: 0.2rem 0.55rem;
-	border-radius: 999px;
-	background: #e6f0f8;
-	color: #00497e;
-	font-size: 0.75rem;
-	font-weight: 700;
-	white-space: nowrap;
 }
 /* Cartes de sorties : titre à droite de l'étiquette d'activité, sur la même ligne */
 .bo-carte-tete {
@@ -2897,12 +2886,6 @@ a.bo-carte-bouton.bo-carte-combi:hover {
 .bo-encadrants-liste .bo-piece {
 	color: var(--encre);
 }
-.bo-encadrants-autres {
-	display: flex;
-	flex-direction: column;
-	gap: 0.35rem;
-	margin-top: 0.6rem;
-}
 .bo-encadrants-liste input[type='checkbox'] {
 	width: auto;
 	padding: 0;
@@ -3338,9 +3321,6 @@ a.bo-carte-bouton.bo-carte-combi:hover {
 	opacity: 0.45;
 	cursor: default;
 }
-.bo-gerer-sortie {
-	margin-top: 1rem;
-}
 /* Matériel sans numéro : compteur − / + */
 .cm-quantites {
 	display: grid;
@@ -3679,15 +3659,6 @@ a.bo-carte-bouton.bo-carte-combi:hover {
 .bo-ouverte-actions .bo-petit-bouton {
 	white-space: nowrap;
 }
-.bo-filtre-personne {
-	width: 100%;
-	max-width: 22rem;
-	margin: 0 0 0.75rem;
-	padding: 0.6rem 0.9rem;
-	border: 1px solid var(--glacier);
-	border-radius: 10px;
-	font: inherit;
-}
 /* Cartes d'événements : version sobre — pas de dégradé, colonne de date étroite, une seule couleur d'accent */
 .bo-carte-sortie {
 	border: 1px solid var(--glacier);
@@ -4017,4 +3988,38 @@ button.bo-etat-piece[aria-pressed='true'] {
 }
 .bo-carte-tete .bo-carte-activite {
 	align-self: center;
+}
+/* Confirmation sur la carte après la modification d'une inscription */
+.bo-carte-modifiee {
+	order: 9;
+	margin: 0;
+	color: #1e7b34;
+	font-size: 0.85rem;
+	font-weight: 600;
+	text-align: center;
+}
+.bo-carte-modifiee:empty {
+	display: none;
+}
+/* Gérer un événement : date en premier, sur la ligne du titre */
+.bo-gerer-date {
+	color: var(--doux);
+	font-size: 1.35rem;
+	font-weight: 600;
+	line-height: 1.2;
+}
+.bo-gerer-date::first-letter {
+	text-transform: uppercase;
+}
+.bo-gerer-titre .bo-partie-titre {
+	margin: 0;
+}
+/* Boutons des cartes : « Gérer l'événement » sur une seule ligne */
+.bo-carte-bouton {
+	white-space: nowrap;
+}
+@media (min-width: 761px) {
+	.bo-carte-pied {
+		flex-basis: 13rem;
+	}
 }
