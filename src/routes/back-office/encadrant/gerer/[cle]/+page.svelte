@@ -48,7 +48,7 @@
                     {#if e.archive}<span class="bo-gerer-archive">Archivé</span>{/if}
                 </div>
                 <a class="bouton bo-petit-bouton bo-lien-archives" href={e.archive ? "/back-office/encadrant/archives" : "/back-office/encadrant"}
-                    ><span aria-hidden="true">←</span> {e.archive ? "Événements archivés" : "Mon espace encadrant"}</a
+                    ><span aria-hidden="true">←</span> {e.archive ? "Événements archivés" : "Retour aux événements"}</a
                 >
             </div>
             <p class="bo-sortir-aide">{e.dateTexte}{e.lieu ? ` · ${e.lieu}` : ""} · clé {e.cle}</p>

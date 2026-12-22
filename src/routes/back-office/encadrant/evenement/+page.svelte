@@ -7,7 +7,7 @@
     const membre = $derived(data.membre);
     const nomEncadrant = $derived(`${membre.prenom} ${membre.nom}`.trim());
 
-    // Valeurs gardées en cas d'erreur ; après succès, on revient sur « Mon espace encadrant ».
+    // Valeurs gardées en cas d'erreur ; après succès, on revient sur « Événements ».
     const precedent = $derived(form?.creation?.valeurs ?? null);
     let envoiCreation = $state(false);
 </script>
@@ -26,7 +26,7 @@
             <div class="bo-entete-partie">
                 <h3>Créer un événement</h3>
                 <a class="bouton bo-petit-bouton bo-lien-archives" href="/back-office/encadrant"
-                    ><span aria-hidden="true">←</span> Mon espace encadrant</a
+                    ><span aria-hidden="true">←</span> Retour aux événements</a
                 >
             </div>
             <form

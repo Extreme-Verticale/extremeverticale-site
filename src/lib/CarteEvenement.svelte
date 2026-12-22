@@ -1,7 +1,7 @@
 <script lang="ts">
     import { abregerNoms } from "#lib/noms.ts";
     // Carte d'un événement de l'onglet « Evenements », pour l'espace encadrant
-    // (« Mon espace encadrant » et « Événements archivés »).
+    // (« Événements » et « Événements archivés »).
     type Evenement = {
         cle: string;
         date: string;

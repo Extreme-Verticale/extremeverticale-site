@@ -19,9 +19,20 @@
         ["/back-office/informations", "Mes informations"],
         ["/back-office/location-combi", "Location combi"],
     ] as const;
-    const ongletsEncadrant = [
-        ["/back-office/encadrant", "Mon espace encadrant"],
-    ] as const;
+    // Espace encadrant : les événements, puis le matériel de chaque activité que la personne encadre.
+    const ongletsEncadrant = $derived([
+        ["/back-office/encadrant", "Événements"],
+        ...(membre.encadrantCanyon ? [["/back-office/encadrant/materiel?type=canyon", "Matériel canyon"]] : []),
+        ...(membre.encadrantEscalade ? [["/back-office/encadrant/materiel?type=escalade", "Matériel escalade"]] : []),
+    ]);
+    // Onglet de la page affichée ; créer, gérer et archives font partie de « Événements ».
+    const ongletActif = $derived(
+        page.url.pathname === "/back-office/encadrant/materiel"
+            ? `/back-office/encadrant/materiel?type=${page.data.typeChoisi}`
+            : dansEspaceEncadrant
+              ? "/back-office/encadrant"
+              : page.url.pathname,
+    );
     // Petits écrans : la barre d'onglets défile pour montrer l'onglet de la page affichée.
     let barreOnglets: HTMLElement | undefined = $state();
     afterNavigate(() => {
@@ -128,7 +139,7 @@
         {#each onglets as [href, label] (href)}
             <a
                 {href}
-                aria-current={href === page.url.pathname || (href === "/back-office/encadrant" && page.url.pathname.startsWith("/back-office/encadrant/")) ? "page" : undefined}
+                aria-current={href === ongletActif ? "page" : undefined}
                 >{label}</a
             >
         {/each}

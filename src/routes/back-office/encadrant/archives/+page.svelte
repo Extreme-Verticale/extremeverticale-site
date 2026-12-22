@@ -17,7 +17,7 @@
             <div class="bo-entete-partie">
                 <h2 class="bo-partie-titre">Événements archivés</h2>
                 <a class="bouton bo-petit-bouton bo-lien-archives" href="/back-office/encadrant"
-                    ><span aria-hidden="true">←</span> Retour à mon espace encadrant</a
+                    ><span aria-hidden="true">←</span> Retour aux événements</a
                 >
             </div>
             <p class="bo-sortir-aide">

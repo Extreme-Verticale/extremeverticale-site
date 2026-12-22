@@ -13,12 +13,10 @@ import {
   dateFr,
   demanderRetour,
   enregistrerSortie,
-  estSortieLibre,
   etatMateriel,
+  mouvementsMateriel,
   etatSortie,
   inventaire,
-  nouvelleCleLibre,
-  sortiesLibres,
 } from "#lib/server/materiel.ts";
 import type { Actions, PageServerLoad } from "./$types";
 
@@ -109,38 +107,12 @@ export const load: PageServerLoad = async ({ locals, url }) => {
       console.error("Matériel : lecture de l'inventaire impossible", e);
     }
   }
-  // « Sans événement » (?mode=libre) : sorties de matériel hors événement (clés M-001…).
-  const libre = !!typeChoisi && url.searchParams.get("mode") === "libre";
-  let libres: Awaited<ReturnType<typeof sortiesLibres>> | null = null;
-  let libreChoisie: { cle: string; date: string; motif: string } | null = null;
-  let cocherLibre: Cocher | null = null;
-  if (libre && typeChoisi) {
-    try {
-      libres = await sortiesLibres(typeChoisi);
-      const cleLibre = url.searchParams.get("sortie") ?? "";
-      const l = libres.find((x) => x.cle === cleLibre);
-      libreChoisie = l
-        ? { cle: l.cle, date: l.date.split("/").reverse().join("-"), motif: l.motif }
-        : cleLibre === "nouvelle"
-          ? { cle: "", date: new Date().toLocaleDateString("sv-SE", { timeZone: "Indian/Reunion" }), motif: "" }
-          : null;
-      if (libreChoisie) {
-        const [inv, etat] = await Promise.all([
-          inventaire(typeChoisi),
-          etatSortie(libreChoisie.cle || "—", typeChoisi, encadrants),
-        ]);
-        cocherLibre = { inventaire: inv, ...etat };
-      }
-    } catch (e) {
-      console.error("Matériel sorti : lecture impossible", e);
-    }
-  }
   // Vue : « État du matériel » par défaut ; « sortir » : cocher ce qui sort, décocher ce qui rentre ; « assigner ».
   const vueDemandee = url.searchParams.get("vue");
   const vue: "etat" | "sortir" | "assigner" =
     vueDemandee === "sortir" || vueDemandee === "assigner"
       ? vueDemandee
-      : url.searchParams.has("evenement") || url.searchParams.has("mode")
+      : url.searchParams.has("evenement")
         ? "sortir"
         : "etat";
   let etat: Awaited<ReturnType<typeof etatMateriel>> | null = null;
@@ -149,6 +121,15 @@ export const load: PageServerLoad = async ({ locals, url }) => {
       etat = await etatMateriel(typeChoisi, encadrants);
     } catch (e) {
       console.error("Matériel : lecture de l'état impossible", e);
+    }
+  }
+  // Mouvements de chaque pièce, sous l'inventaire (null : journal illisible pour l'instant).
+  let mouvements: Awaited<ReturnType<typeof mouvementsMateriel>> | null = null;
+  if (typeChoisi && vue === "etat") {
+    try {
+      mouvements = await mouvementsMateriel(typeChoisi);
+    } catch (e) {
+      console.error("Matériel : lecture du journal impossible", e);
     }
   }
   // Assigner : la sortie choisie, les personnes proposées (inscrits d'abord) et la personne choisie (?pour=e-mail).
@@ -178,10 +159,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
     personne,
     vue,
     etat,
-    libre,
-    libres,
-    libreChoisie,
-    cocherLibre,
+    mouvements,
     evenements: evenementsDuType,
     cocher,
     typeChoisi,
@@ -205,48 +183,28 @@ export const actions: Actions = {
       if (!Number.isInteger(n) || n < 0 || n > 99) return fail(400, { sortie: { erreur: "Nombre non valide." } });
       if (n) quantites[k.slice(4, 84)] = n;
     }
-    const nbPieces = ids.length + Object.values(quantites).reduce((a, n) => a + n, 0);
-    // Sans événement : nouvelle sortie (clé vide) ou sortie M-NNN existante, avec activité, date et motif.
-    const sansEvenement = form.get("libre") === "1";
-    let cible: { cle: string; date: string; evenement: string; activite: "canyon" | "escalade" };
-    if (sansEvenement) {
-      const activite = form.get("activite");
-      if (activite !== "canyon" && activite !== "escalade") return fail(400, { sortie: { erreur: "Activité inconnue." } });
-      if (cle) {
-        // Sortie existante : sa date et son nom ne se changent pas ici.
-        const connue = (await sortiesLibres(activite).catch(() => [])).find((l) => l.cle === cle);
-        if (!connue) return fail(404, { sortie: { erreur: "Sortie introuvable. Rechargez la page." } });
-        cible = { cle, date: connue.date, evenement: connue.motif, activite };
-      } else {
-        const date = texteDe(form, "date", 10);
-        const motif = texteDe(form, "motif", 120);
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail(400, { sortie: { erreur: "Indiquez la date." } });
-        if (!motif) return fail(400, { sortie: { erreur: "Indiquez le nom de la sortie." } });
-        cible = { cle, date: dateFr(date), evenement: motif, activite };
-      }
-    } else {
-      const sortie = await chargerEvenementEncadrant(cle);
-      const activite = sortie ? typeDeSortie(sortie.activite) : null;
-      if (!sortie || !activite) return fail(404, { sortie: { erreur: "Événement introuvable." } });
-      cible = { cle: sortie.cle, date: dateFr(sortie.date), evenement: sortie.nom || sortie.lieu, activite };
-    }
+    // Tailles de corde corrigées : « Corde→Corde 60 m ».
+    const tailles = form.getAll("taille").slice(0, 99).flatMap((v): [string, string][] => {
+      const [de, vers] = String(v).slice(0, 200).split("→");
+      return de && vers ? [[de, vers]] : [];
+    });
+    const sortie = await chargerEvenementEncadrant(cle);
+    const activite = sortie ? typeDeSortie(sortie.activite) : null;
+    if (!sortie || !activite) return fail(404, { sortie: { erreur: "Événement introuvable." } });
+    const cible = { cle: sortie.cle, date: dateFr(sortie.date), evenement: sortie.nom || sortie.lieu, activite };
     // Un encadrant canyon ne sort que du matériel canyon, un encadrant escalade que du matériel escalade.
     if (!typesAutorises(membre).includes(cible.activite)) {
       return fail(403, { sortie: { erreur: `Seuls les encadrants ${cible.activite} peuvent sortir ce matériel.` } });
     }
     try {
-      if (sansEvenement && !cible.cle) {
-        if (!nbPieces) return fail(400, { sortie: { erreur: "Cochez au moins une pièce." } });
-        cible.cle = await nouvelleCleLibre();
-      }
-      const erreur = await enregistrerSortie(cible, ids, quantites, membre);
+      const erreur = await enregistrerSortie(cible, ids, quantites, membre, tailles);
       if (erreur) return fail(400, { sortie: { erreur } });
     } catch (e) {
       console.error("Matériel sorti : enregistrement impossible", e);
       return fail(500, { sortie: { erreur: "L’enregistrement a échoué. Réessayez dans un instant." } });
     }
-    // Bien enregistré : retour sur « Mon espace encadrant », qui l'affiche.
-    redirect(303, "/back-office/encadrant?materiel=ok");
+    // On reste sur la page, qui affiche « Le matériel est enregistré ».
+    return { sortie: { ok: true as const } };
   },
 
   // Assigner du matériel à une personne (colonne « Assigné » de « Matériel sorti »).
