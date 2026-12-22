@@ -68,6 +68,7 @@ export function lireFormulaireEvenement(
     commentaire: texteDe(form, "commentaire", 500),
     commentairePublic: texteDe(form, "commentairePublic", 500),
     autoLimite: form.get("autoLimite") === "oui",
+    dateLimite: texteDe(form, "dateLimite", 10),
     inscription: form.get("inscription") === "oui",
     // Réservé aux encadrants : jamais sur la page d'accueil, même si les deux cases arrivent cochées.
     affichePublic: form.get("affichePublic") === "oui" && form.get("reserveEncadrants") !== "oui",
@@ -84,6 +85,10 @@ export function lireFormulaireEvenement(
         ? "Choisissez une activité."
         : valeurs.places && !/^\d{1,3}$/.test(valeurs.places)
           ? "Le nombre de places doit être un nombre entier."
-          : null;
+          : valeurs.dateLimite && !dateValide(valeurs.dateLimite)
+            ? "La date limite d’inscription n’est pas valide."
+            : valeurs.dateLimite > valeurs.date
+              ? "La date limite d’inscription doit être au plus tard le jour de l’événement."
+              : null;
   return { valeurs, erreur };
 }

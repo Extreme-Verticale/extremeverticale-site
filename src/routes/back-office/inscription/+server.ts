@@ -49,6 +49,9 @@ export const POST: RequestHandler = async ({ request, locals, url }) => {
 		if (Object.keys(await inscriptionsDetaillees(locals.membre.email, { frais: true })).includes(cle)) {
 			return json({ ok: true, deja: true, message: 'Vous êtes déjà inscrit(e) à cette sortie.' });
 		}
+		if (sortie.inscriptionsCloses) {
+			return json({ ok: false, message: 'La date limite d’inscription est passée.' }, { status: 409 });
+		}
 		if (estComplet(sortie, (await nombresInscrits())[cle] ?? 0)) {
 			return json({ ok: false, complet: true, message: 'Cette sortie est complète.' }, { status: 409 });
 		}

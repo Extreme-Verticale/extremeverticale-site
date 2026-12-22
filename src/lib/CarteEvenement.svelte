@@ -15,6 +15,8 @@
         commentaire: string;
         inscription: boolean;
         reserveEncadrants: boolean;
+        dateLimiteTexte: string;
+        inscriptionsCloses: boolean;
         inscrits: number;
         participants: string[]; // « Prénom N. »
         typeMateriel?: "canyon" | "escalade" | null;
@@ -52,7 +54,8 @@
         <p class="visuellement-cache">{e.dateTexte}</p>
         <div class="bo-carte-tete">
             {#if e.activite}<span class="bo-carte-activite">{e.activite}</span>{/if}
-            <h3>{e.nom || e.lieu}</h3>
+            <h3 class:bo-titre-clos={e.inscription && e.inscriptionsCloses}>{e.nom || e.lieu}</h3>
+            {#if e.inscription && e.inscriptionsCloses}<span class="bo-carte-clos">Inscription clôturée</span>{/if}
             {#if e.reserveEncadrants}<span class="bo-reserve">Encadrants uniquement</span>{/if}
         </div>
         <dl class="bo-carte-infos">
@@ -84,6 +87,14 @@
                     {/if}
                 </dd>
             </div>
+            {#if e.inscription && e.dateLimiteTexte}
+                <div>
+                    <dt>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3.5 2" /></svg>Inscription jusqu’au
+                    </dt>
+                    <dd>{e.dateLimiteTexte}</dd>
+                </div>
+            {/if}
             {#if e.encadrant}
                 <div>
                     <dt>

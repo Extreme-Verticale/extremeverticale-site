@@ -11,6 +11,9 @@ export const FEUILLES = {
 	tarifs: { onglet: 'Tarifs', variable: 'SHEET_ID_TARIFS' },
 	formulaire: { onglet: 'Formulaire de contact', variable: 'SHEET_ID_FORMULAIRE' },
 	adherents: { onglet: 'Adherents', variable: 'SHEET_ID_ADHERENTS' },
+	// Fichier des inscriptions (HelloAsso), en lecture seule : sert à la synchronisation des adhérents.
+	inscriptions: { onglet: 'Feuille1', variable: 'SHEET_ID_INSCRIPTIONS' },
+	licences: { onglet: 'Licences saisies', variable: 'SHEET_ID_INSCRIPTIONS' },
 	logSorties: { onglet: 'Log Événements', variable: 'SHEET_ID_ADHERENTS' },
 	materielCanyon: { onglet: 'Matériel canyon', variable: 'SHEET_ID_SORTIES' },
 	materielEscalade: { onglet: 'Matériel escalade', variable: 'SHEET_ID_SORTIES' },
@@ -118,6 +121,10 @@ export async function lireFeuille(nom: NomFeuille, { frais = false } = {}): Prom
 
 /** Ajoute une ligne à la fin d'une feuille. Les valeurs sont écrites telles quelles (pas de formules). */
 export async function ajouterLigne(nom: NomFeuille, valeurs: string[]): Promise<void> {
+	await ajouterLignes(nom, [valeurs]);
+}
+
+async function ajouterLignes(nom: NomFeuille, lignes: string[][]): Promise<void> {
 	const id = classeur(nom);
 	if (!sheetsConfigure(nom) || !id) throw new Error('Google Sheets n’est pas configuré');
 
@@ -130,7 +137,7 @@ export async function ajouterLigne(nom: NomFeuille, valeurs: string[]): Promise<
 				authorization: `Bearer ${await jetonAcces()}`,
 				'content-type': 'application/json'
 			},
-			body: JSON.stringify({ values: [valeurs] })
+			body: JSON.stringify({ values: lignes })
 		}
 	);
 	if (!reponse.ok) throw new Error(`Écriture dans la feuille ${FEUILLES[nom].onglet} impossible (${reponse.status})`);
@@ -142,6 +149,11 @@ export async function ajouterLigne(nom: NomFeuille, valeurs: string[]): Promise<
  * quel que soit l'ordre des colonnes dans l'onglet. Une colonne inconnue provoque une erreur.
  */
 export async function ajouterLigneNommee(nom: NomFeuille, valeurs: Record<string, string>): Promise<void> {
+	await ajouterLignesNommees(nom, [valeurs]);
+}
+
+/** Comme ajouterLigneNommee, pour plusieurs lignes en une seule écriture. */
+export async function ajouterLignesNommees(nom: NomFeuille, lignes: Record<string, string>[]): Promise<void> {
 	const id = classeur(nom);
 	if (!sheetsConfigure(nom) || !id) throw new Error('Google Sheets n’est pas configuré');
 	const onglet = FEUILLES[nom].onglet;
@@ -151,10 +163,10 @@ export async function ajouterLigneNommee(nom: NomFeuille, valeurs: Record<string
 	if (!lecture.ok) throw new Error(`Lecture de la feuille ${onglet} impossible (${lecture.status})`);
 	const { values = [] } = (await lecture.json()) as { values?: string[][] };
 	const cles = (values[0] ?? []).map(normaliser);
-	for (const colonne of Object.keys(valeurs)) {
+	for (const colonne of new Set(lignes.flatMap((l) => Object.keys(l)))) {
 		if (!cles.includes(colonne)) throw new Error(`Colonne « ${colonne} » absente de la feuille ${onglet}`);
 	}
-	await ajouterLigne(nom, cles.map((c) => valeurs[c] ?? ''));
+	await ajouterLignes(nom, lignes.map((l) => cles.map((c) => l[c] ?? '')));
 }
 
 /** Lettre de colonne Google Sheets : 0 → A, 25 → Z, 26 → AA. */

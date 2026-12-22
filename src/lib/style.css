@@ -4023,3 +4023,16 @@ button.bo-etat-piece[aria-pressed='true'] {
 		flex-basis: 13rem;
 	}
 }
+/* Date limite d'inscription passée : étiquette à côté du titre, titre grisé */
+.bo-carte-tete h3.bo-titre-clos {
+	color: #8a929c;
+}
+.bo-carte-clos {
+	padding: 0.25rem 0.7rem;
+	border-radius: 999px;
+	background: #e9ecef;
+	color: #4a5568;
+	font-size: 0.8rem;
+	font-weight: 600;
+	white-space: nowrap;
+}

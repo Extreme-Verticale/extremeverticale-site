@@ -311,7 +311,8 @@
                             <p class="visuellement-cache">{s.dateTexte}</p>
                             <div class="bo-carte-tete">
                                 {#if s.activite}<span class="bo-carte-activite">{s.activite}</span>{/if}
-                                <h3>{s.nom || s.lieu}</h3>
+                                <h3 class:bo-titre-clos={s.inscriptionsCloses}>{s.nom || s.lieu}</h3>
+                                {#if s.inscriptionsCloses}<span class="bo-carte-clos">Inscription clôturée</span>{/if}
                                 {#if inscrites.has(s.cle)}<span class="bo-carte-statut">✓ Inscrit(e)</span>{/if}
                                 {#if s.reserveEncadrants}<span class="bo-reserve">Encadrants uniquement</span>{/if}
                             </div>
@@ -338,6 +339,14 @@
                                     </dt>
                                     <dd>{nomsDe(s.cle).length}{s.places ? ` / ${s.places}` : ""}</dd>
                                 </div>
+                                {#if s.dateLimiteTexte}
+                                    <div>
+                                        <dt>
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3.5 2" /></svg>Inscription jusqu’au
+                                        </dt>
+                                        <dd>{s.dateLimiteTexte}</dd>
+                                    </div>
+                                {/if}
                                 {#if s.encadrant}
                                     <div>
                                         <dt>
@@ -388,6 +397,8 @@
                                         rel="noopener noreferrer">Louer une combi</a
                                     >
                                 {/if}
+                            {:else if s.inscriptionsCloses}
+                                <button type="button" class="bo-carte-bouton bo-carte-complet" disabled>Inscription clôturée</button>
                             {:else if complet(s)}
                                 <button type="button" class="bo-carte-bouton bo-carte-complet" disabled>Complet</button>
                             {:else}

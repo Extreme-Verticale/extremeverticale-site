@@ -18,5 +18,7 @@ export const variables = defineEnvVars({
 	GMAIL_APP_PASSWORD: facultative('Mot de passe d’application Gmail (16 lettres)'),
 	CONTACT_EMAIL: facultative('Adresse qui reçoit les messages (par défaut : GMAIL_USER)'),
 	SHEET_ID_ADHERENTS: facultative('ID d’un classeur séparé pour la feuille « Adherents » (espace membres)'),
+	SHEET_ID_INSCRIPTIONS: facultative('ID du fichier des inscriptions (synchronisation des adhérents, lecture seule)'),
+	CRON_SECRET: facultative('Clé secrète envoyée par Vercel pour lancer la synchronisation de nuit'),
 	SESSION_SECRET: facultative('Clé secrète qui signe les sessions de l’espace membres (par défaut : dérivée de la clé Google)')
 });

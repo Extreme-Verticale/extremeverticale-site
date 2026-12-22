@@ -11,7 +11,7 @@ Vous pouvez aussi répartir les onglets dans plusieurs classeurs : voir l'étape
 
 | Onglet | Colonnes (ligne 1) | Remarques |
 |---|---|---|
-| `Evenements` | Clé (remplie automatiquement par le site : S-001, S-002…), Date, Nom, Nécessite inscription ? (`oui` : l’événement apparaît dans l’espace membres, avec inscription ; vide : il n’y apparaît pas), Activité, Lieu, Niveau, Places max, Encadrants (un ou plusieurs noms séparés par des virgules ; liste déroulante alimentée par l’onglet « Listes »), Commentaire pour membres uniquement (visible seulement dans l’espace membres), Commentaire public (affiché aussi dans « Actualités » sur la page d’accueil), Archivé (`oui` : l’événement n’apparaît plus nulle part sur le site ; vide : il apparaît normalement), Auto limite inscription (`oui` : les inscriptions se ferment, bouton « Complet », quand le nombre d’inscrits atteint « Places max » ; vide : pas de limite), Affiche public (`oui` : l’événement apparaît dans « Actualités » sur la page d’accueil ; vide : il n’y apparaît pas), Visible encadrants uniquement (`oui` : seuls les encadrants voient l’événement, jamais affiché sur la page d’accueil ; vide : tous les membres le voient) | Seules les sorties à venir s'affichent (12 au maximum). Date au format `20/12/2026` ou `2026-12-20`. |
+| `Evenements` | Clé (remplie automatiquement par le site : S-001, S-002…), Date, Nom, Nécessite inscription ? (`oui` : l’événement apparaît dans l’espace membres, avec inscription ; vide : il n’y apparaît pas), Activité, Lieu, Niveau, Places max, Encadrants (un ou plusieurs noms séparés par des virgules ; liste déroulante alimentée par l’onglet « Listes »), Commentaire pour membres uniquement (visible seulement dans l’espace membres), Commentaire public (affiché aussi dans « Actualités » sur la page d’accueil), Archivé (`oui` : l’événement n’apparaît plus nulle part sur le site ; vide : il apparaît normalement), Auto limite inscription (`oui` : les inscriptions se ferment, bouton « Complet », quand le nombre d’inscrits atteint « Places max » ; vide : pas de limite), Date limite inscription (JJ/MM/AAAA, dernier jour pour s’inscrire : fermeture ce soir-là à minuit ; vide : pas de date limite), Affiche public (`oui` : l’événement apparaît dans « Actualités » sur la page d’accueil ; vide : il n’y apparaît pas), Visible encadrants uniquement (`oui` : seuls les encadrants voient l’événement, jamais affiché sur la page d’accueil ; vide : tous les membres le voient) | Seules les sorties à venir s'affichent (12 au maximum). Date au format `20/12/2026` ou `2026-12-20`. |
 | `Log Événements` | Clé (la même que dans `Evenements`), Statut (« Inscrit » ou « Désinscrit », rempli par le site ; à la désinscription, les colonnes « Demandé – … » sont vidées ; une ligne « Désinscrit » est ignorée, et une réinscription remet la même ligne à « Inscrit »), Nom, Prénom, Email, Date, Activité, Titre de l’activité, Lieu, Niveau, puis le matériel « Demandé – … » pour l’escalade et le canyon | Une ligne par inscription, ajoutée par le back office avec le matériel **demandé**. Le matériel vraiment sorti, assigné et rentré est dans `Matériel sorti`. |
 | `Tarifs` | Libellé, Montant, Détail, Début, Fin, Lien | « Montant » en chiffres : le site ajoute « € ». « Début » et « Fin » : dates de l'adhésion au format `01/09/2026`, affichées sous le tarif (« Du 1er septembre 2026 au 31 août 2027 »).<br>« Lien » : adresse de la page d'adhésion **HelloAsso**. Le bouton « Adhérer sur HelloAsso » utilise le premier lien renseigné. Un autre lien sur une autre ligne ajoute un lien « Adhérer à ce tarif ». Sans lien, le bouton renvoie vers l'ancien formulaire. |
 | `Formulaire de contact` | Date, Nom, E-mail, Téléphone, Sujet, Message | Laissez seulement la ligne d'en-têtes : le site ajoute une ligne par message. |
@@ -86,3 +86,18 @@ Dans Vercel, ouvrez *Settings → Domains* et ajoutez `extremeverticale.re` et `
 - **Délai de mise à jour** : une modification dans une feuille apparaît sur le site en **1 minute environ** (cache).
 - **Sécurité du formulaire** : les messages sont écrits tels quels, sans qu'une formule puisse s'exécuter dans le tableur. Un champ piège invisible filtre les robots simples.
 - **Tester en local** : copiez `.env.example` en `.env`, remplissez-le, puis lancez `npm run dev`.
+
+## Synchronisation des adhérents
+
+Chaque nuit (vers 2 h, heure de La Réunion), Vercel appelle `/api/synchro-adherents`. Le site lit le fichier des
+inscriptions (onglets « Feuille1 » et « Licences saisies ») et met à jour « Adherents » en reliant les personnes par
+leur numéro de licence : il ajoute les nouveaux, corrige nom, prénom et e-mail, complète un téléphone vide. Il ne
+supprime personne et ne touche pas aux autres colonnes.
+
+Variables Vercel nécessaires (sans elles, rien ne se passe) :
+
+- `SHEET_ID_INSCRIPTIONS` : ID du fichier des inscriptions, partagé en **Lecteur** avec le compte de service ;
+- `CRON_SECRET` : longue clé aléatoire, envoyée par Vercel à chaque appel.
+
+Ne sont pas ajoutées, mais comptées dans les journaux Vercel : les personnes sans licence saisie, avec un e-mail
+invalide, ou partageant leur e-mail avec un autre adhérent (l'espace membres reconnaît chacun à son e-mail).

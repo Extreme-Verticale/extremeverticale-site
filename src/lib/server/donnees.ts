@@ -13,6 +13,9 @@ export type Sortie = {
 	niveau: string;
 	places: string; // colonne « Places max »
 	autoLimite: boolean; // colonne « Auto limite inscription » = « oui » : inscriptions fermées une fois « Places max » atteint
+	dateLimite: string; // colonne « Date limite inscription » (AAAA-MM-JJ) : dernier jour pour s'inscrire ; vide : pas de limite
+	dateLimiteTexte: string;
+	inscriptionsCloses: boolean; // date limite passée (depuis minuit, heure de La Réunion)
 	reserveEncadrants: boolean; // colonne « Visible encadrants uniquement » = « oui »
 	encadrant: string;
 	commentaire: string; // colonne « Commentaire pour membres uniquement » (jamais sur la page publique)
@@ -22,7 +25,7 @@ export type Actualite = {
 	dateTexte: string;
 	titre: string;
 	texte: string;
-	evenement: boolean; // colonne « Nécessite inscription ? » = « oui » : bouton « Je m’inscris »
+	evenement: boolean; // colonne « Nécessite inscription ? » = « oui » et date limite non passée : bouton « Je m’inscris »
 };
 export type Tarif = { libelle: string; montant: string; detail: string; lien?: string; periode?: string };
 
@@ -110,6 +113,7 @@ export async function chargerSorties(encadrant: boolean): Promise<Sortie[] | nul
 function versSortie(l: Ligne): Sortie {
 	const date = lireDate(l.date ?? '');
 	const nom = (l.nom ?? l.nom_de_la_sortie ?? '').trim();
+	const dateLimite = lireDate(l.date_limite_inscription ?? '');
 	return {
 		cle: (l.cle ?? '').trim() || cleSortie(date, nom || (l.lieu ?? ''), l.lieu ?? ''),
 		date,
@@ -120,10 +124,19 @@ function versSortie(l: Ligne): Sortie {
 		niveau: l.niveau ?? '',
 		places: (l.places_max ?? l.places ?? '').trim(),
 		autoLimite: /^oui$/i.test((l.auto_limite_inscription ?? '').trim()),
+		dateLimite,
+		dateLimiteTexte: dateLisible(dateLimite),
+		inscriptionsCloses: limitePassee(l),
 		reserveEncadrants: estReserve(l),
 		encadrant: (l.encadrants ?? l.encadrant ?? '').trim(), // colonne « Encadrants » : un ou plusieurs noms, séparés par des virgules
 		commentaire: (l.commentaire_pour_membres_uniquement ?? l.commentaire_de_l_encadrant ?? '').trim()
 	};
+}
+
+/** « Date limite inscription » dépassée : on peut s'inscrire jusqu'à ce jour inclus, puis plus à partir de minuit. */
+function limitePassee(l: Ligne): boolean {
+	const limite = lireDate(l.date_limite_inscription ?? '');
+	return !!limite && aujourdhui() > limite;
 }
 
 /** Colonne « Affiche public » = « oui » : l'événement apparaît sur la page d'accueil. */
@@ -213,6 +226,7 @@ export type NouvelEvenement = {
 	commentaire: string;
 	commentairePublic: string;
 	autoLimite: boolean;
+	dateLimite: string; // AAAA-MM-JJ ou vide
 	inscription: boolean;
 	affichePublic: boolean; // colonne « Affiche public » : visible dans « Actualités » sur la page d'accueil
 	reserveEncadrants: boolean; // colonne « Visible encadrants uniquement »
@@ -236,6 +250,7 @@ export async function creerEvenement(e: NouvelEvenement): Promise<string> {
 		commentaire_pour_membres_uniquement: e.commentaire,
 		commentaire_public: e.commentairePublic,
 		auto_limite_inscription: e.autoLimite ? 'oui' : '',
+		date_limite_inscription: e.dateLimite.split('-').reverse().join('/'),
 		affiche_public: e.affichePublic ? 'oui' : '',
 		visible_encadrants_uniquement: e.reserveEncadrants ? 'oui' : ''
 	});
@@ -275,6 +290,7 @@ export async function modifierEvenement(cle: string, e: NouvelEvenement): Promis
 		commentaire_pour_membres_uniquement: e.commentaire,
 		commentaire_public: e.commentairePublic,
 		auto_limite_inscription: e.autoLimite ? 'oui' : '',
+		date_limite_inscription: e.dateLimite.split('-').reverse().join('/'),
 		affiche_public: e.affichePublic ? 'oui' : '',
 		visible_encadrants_uniquement: e.reserveEncadrants ? 'oui' : ''
 	});
@@ -308,7 +324,7 @@ export async function chargerActualites(): Promise<Actualite[] | null> {
 				dateTexte: dateLisible(date, true),
 				titre: nom || lieu,
 				texte: [details, (l.commentaire_public ?? '').trim()].filter(Boolean).join('\n'),
-				evenement: /^oui$/i.test((l.necessite_inscription ?? '').trim())
+				evenement: /^oui$/i.test((l.necessite_inscription ?? '').trim()) && !limitePassee(l)
 			};
 		})
 		// Sans titre : ignoré. Événements passés masqués ; le plus proche en haut, ceux sans date à la fin.

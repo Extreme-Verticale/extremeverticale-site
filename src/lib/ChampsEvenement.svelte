@@ -11,6 +11,7 @@
         commentaire: string;
         commentairePublic: string;
         autoLimite: boolean;
+        dateLimite: string; // AAAA-MM-JJ
         inscription: boolean;
         affichePublic: boolean;
         reserveEncadrants: boolean;
@@ -98,6 +99,10 @@
         <option value="" selected={!valeurs?.autoLimite}>Non</option>
         <option value="oui" selected={!!valeurs?.autoLimite}>Oui (« Complet » une fois les places prises)</option>
     </select>
+</label>
+<label class="bo-champ">
+    <span>Date limite d’inscription (fermeture ce jour-là à minuit)</span>
+    <input name="dateLimite" type="date" value={valeurs?.dateLimite ?? ""} />
 </label>
 <fieldset class="bo-champ bo-champ-large bo-encadrants">
     <legend>Encadrants</legend>

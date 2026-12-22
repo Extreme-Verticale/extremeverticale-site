@@ -21,6 +21,7 @@
                   commentaire: e.commentaire,
                   commentairePublic: e.commentairePublic,
                   autoLimite: e.autoLimite,
+                  dateLimite: e.dateLimite,
                   inscription: e.inscription,
                   affichePublic: e.affichePublic,
                   reserveEncadrants: e.reserveEncadrants,
