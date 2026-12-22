@@ -38,6 +38,8 @@ export async function envoyerDemandeRetour(m: {
 	sortie: string;
 	date: string;
 	encadrant: string;
+	/** En copie : la personne qui a assigné le matériel. */
+	copie?: { nom: string; email: string } | null;
 }) {
 	const lignes = [
 		`Bonjour ${m.nom.split(/\s+/)[0]},`,
@@ -56,6 +58,7 @@ export async function envoyerDemandeRetour(m: {
 	await creerTransport().sendMail({
 		from: { name: 'Extrême Verticale', address: expediteur()! },
 		to: { name: surUneLigne(m.nom), address: surUneLigne(m.email) },
+		...(m.copie ? { cc: { name: surUneLigne(m.copie.nom), address: surUneLigne(m.copie.email) } } : {}),
 		replyTo: destinataire(),
 		subject: surUneLigne(`Matériel du club à rendre — ${m.sortie}`),
 		text: lignes.join('\n')

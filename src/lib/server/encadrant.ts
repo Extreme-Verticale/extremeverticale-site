@@ -2,6 +2,9 @@ import { redirect } from "@sveltejs/kit";
 import { ACTIVITES, type NouvelEvenement } from "./donnees.ts";
 import { type Membre } from "./membres.ts";
 
+/** Encadrant soirée, escalade ou canyon. */
+export const estEncadrant = (m: Membre) => m.encadrantSoiree || m.encadrantEscalade || m.encadrantCanyon;
+
 /**
  * Espace encadrant : réservé aux membres dont la colonne « Encadrant Soirée », « Encadrant Escalade »
  * ou « Encadrant Canyon » vaut « oui » dans l'onglet Adherents. Les autres reviennent à leur espace.
@@ -9,12 +12,7 @@ import { type Membre } from "./membres.ts";
  */
 export function exigerEncadrant(membre: Membre | null): Membre {
   if (!membre) redirect(303, "/connexion");
-  if (
-    !membre.encadrantSoiree &&
-    !membre.encadrantEscalade &&
-    !membre.encadrantCanyon
-  )
-    redirect(303, "/back-office");
+  if (!estEncadrant(membre)) redirect(303, "/back-office");
   return membre;
 }
 
@@ -72,7 +70,9 @@ export function lireFormulaireEvenement(
     commentairePublic: texteDe(form, "commentairePublic", 500),
     autoLimite: form.get("autoLimite") === "oui",
     inscription: form.get("inscription") === "oui",
-    affichePublic: form.get("affichePublic") === "oui",
+    // Réservé aux encadrants : jamais sur la page d'accueil, même si les deux cases arrivent cochées.
+    affichePublic: form.get("affichePublic") === "oui" && form.get("reserveEncadrants") !== "oui",
+    reserveEncadrants: form.get("reserveEncadrants") === "oui",
   };
   const activiteOk =
     (ACTIVITES as readonly string[]).includes(valeurs.activite) ||

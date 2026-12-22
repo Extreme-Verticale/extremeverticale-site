@@ -3971,3 +3971,50 @@ button.bo-etat-piece[aria-pressed='true'] {
 .bo-mouvements-plus {
 	margin-top: 0.9rem;
 }
+/* Événement visible uniquement par les encadrants */
+.bo-reserve {
+	padding: 0.2rem 0.6rem;
+	border-radius: 999px;
+	background: #1f2937;
+	color: #fff;
+	font-size: 0.75rem;
+	font-weight: 600;
+}
+/* Mouvements : à qui est le matériel encore sorti, et demande de retour */
+.bo-mouvements-table td {
+	white-space: nowrap;
+}
+.bo-mouvements-table .bo-mouvement-sortie {
+	max-width: 17rem;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.bo-mouvement-assigne {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+}
+.bo-mouvement-assigne .bo-petit-bouton {
+	padding: 0.2rem 0.7rem;
+	font-size: 0.8rem;
+	white-space: nowrap;
+}
+.bo-mouvement-assigne + .bo-mouvement-assigne {
+	margin-top: 0.4rem;
+}
+.bo-mouvement-message {
+	margin: 0 0 0.75rem;
+}
+/* « ✓ Inscrit(e) » à droite du titre de la sortie */
+.bo-carte-tete .bo-carte-statut {
+	order: 0;
+	margin-left: 0;
+	padding: 0.3rem 0.8rem;
+	border-color: #1e7b34;
+	background: #1e7b34;
+	color: #fff;
+	font-size: 0.85rem;
+}
+.bo-carte-tete .bo-carte-activite {
+	align-self: center;
+}

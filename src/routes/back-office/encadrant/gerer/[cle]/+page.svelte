@@ -23,6 +23,7 @@
                   autoLimite: e.autoLimite,
                   inscription: e.inscription,
                   affichePublic: e.affichePublic,
+                  reserveEncadrants: e.reserveEncadrants,
               },
     );
     let envoiModification = $state(false);

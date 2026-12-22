@@ -14,6 +14,7 @@
         encadrant: string;
         commentaire: string;
         inscription: boolean;
+        reserveEncadrants: boolean;
         inscrits: number;
     };
     let { e, archive = false }: { e: Evenement; archive?: boolean } = $props();
@@ -50,6 +51,7 @@
         <div class="bo-carte-tete">
             {#if e.activite}<span class="bo-carte-activite">{e.activite}</span>{/if}
             <h3>{e.nom || e.lieu}</h3>
+            {#if e.reserveEncadrants}<span class="bo-reserve">Encadrants uniquement</span>{/if}
         </div>
         <dl class="bo-carte-infos">
             {#if e.lieu}

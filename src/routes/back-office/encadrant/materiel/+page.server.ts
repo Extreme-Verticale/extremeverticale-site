@@ -251,27 +251,34 @@ export const actions: Actions = {
       return refus(403, `Seuls les encadrants ${activite} peuvent demander ce matériel.`);
     }
     if (!courrielConfigure()) return refus(503, "L’envoi d’e-mails n’est pas configuré ici.");
+    let copie: { nom: string; email: string } | null = null;
     try {
-      const personne = (await listerMembres()).find((m) => m.email.toLowerCase() === email);
+      const membres = await listerMembres();
+      const personne = membres.find((m) => m.email.toLowerCase() === email);
       if (!personne) return refus(400, "Personne introuvable.");
       const erreur = await demanderRetour(
         texteDe(form, "cle", 40),
         activite,
         { email, nom: personne.nom },
         membre,
-        (d) =>
-          envoyerDemandeRetour({
+        async ({ assignePar, ...d }) => {
+          // En copie : qui a assigné le matériel (sauf si c'est la personne elle-même, ou un nom porté par deux membres).
+          const trouves = membres.filter((m) => m.nom.toLowerCase() === assignePar.toLowerCase());
+          copie = trouves.length === 1 && trouves[0].email.toLowerCase() !== email ? trouves[0] : null;
+          await envoyerDemandeRetour({
             ...d,
             email,
             nom: personne.nom,
             encadrant: `${membre.prenom} ${membre.nom}`.trim(),
-          }),
+            copie,
+          });
+        },
       );
       if (erreur) return refus(400, erreur);
     } catch (e) {
       console.error("Matériel : demande de retour impossible", e);
       return refus(500, "L’e-mail n’a pas pu être envoyé. Réessayez dans un instant.");
     }
-    return { relance: { email, ok: true as const } };
+    return { relance: { email, ok: true as const, copie: (copie as { nom: string } | null)?.nom ?? "" } };
   },
 };

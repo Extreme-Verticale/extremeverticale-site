@@ -13,6 +13,7 @@
         autoLimite: boolean;
         inscription: boolean;
         affichePublic: boolean;
+        reserveEncadrants: boolean;
     };
     let {
         valeurs = null,
@@ -43,6 +44,12 @@
     const listeActivites = $derived(
         valeurs?.activite && !activites.includes(valeurs.activite) ? [...activites, valeurs.activite] : activites,
     );
+    // « Page d'accueil » et « encadrants uniquement » s'excluent : cocher l'une décoche l'autre.
+    const exclure = (e: Event, autre: string) => {
+        const c = e.currentTarget as HTMLInputElement;
+        const a = c.form?.elements.namedItem(autre);
+        if (c.checked && a instanceof HTMLInputElement) a.checked = false;
+    };
 </script>
 
 <label class="bo-champ bo-champ-large">
@@ -54,8 +61,12 @@
     Nécessite de s’inscrire pour participer
 </label>
 <label class="bo-case bo-champ-large">
-    <input type="checkbox" name="affichePublic" value="oui" checked={!!valeurs?.affichePublic} />
+    <input type="checkbox" name="affichePublic" value="oui" checked={!!valeurs?.affichePublic} onchange={(e) => exclure(e, "reserveEncadrants")} />
     Afficher sur la page d’accueil du site (visible par tout le monde)
+</label>
+<label class="bo-case bo-champ-large">
+    <input type="checkbox" name="reserveEncadrants" value="oui" checked={!!valeurs?.reserveEncadrants} onchange={(e) => exclure(e, "affichePublic")} />
+    Événement visible uniquement par les encadrants
 </label>
 <label class="bo-champ">
     <span>Date *</span>

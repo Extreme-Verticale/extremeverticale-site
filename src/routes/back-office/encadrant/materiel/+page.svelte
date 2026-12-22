@@ -6,10 +6,12 @@
     let rechercheMouvement = $state("");
     let lignesVisibles = $state(30);
     let tableauMouvements: HTMLElement | undefined = $state();
+    let relanceMouvement = $state(""); // « S-004|e-mail » : dernière demande envoyée depuis les mouvements
     let envoiRelance = $state(""); // e-mail de la personne à qui la demande part
     import CocherMateriel from "#lib/CocherMateriel.svelte";
     import type { PageProps } from "./$types";
     import { page } from "$app/state";
+    import { abregerNoms } from "#lib/noms.ts";
     import { avecNombre, lireCorde } from "#lib/cordes.ts";
 
     let { data, form }: PageProps = $props();
@@ -31,7 +33,7 @@
         const mots = sansAccent(rechercheMouvement).split(/\s+/).filter(Boolean);
         return (data.mouvements ?? []).filter((m) => {
             if (pieceChoisie && m.piece !== pieceChoisie) return false;
-            const texte = sansAccent(`${m.materiel} ${m.sens === "Retour" ? "Rentré retour" : "Sorti sortie"} ${m.date} ${m.sortie} ${m.par}`);
+            const texte = sansAccent(`${m.materiel} ${m.sens === "Retour" ? "Rentré retour" : "Sorti sortie"} ${m.date} ${m.sortie} ${m.par} ${m.assignes.map((a) => a.nom).join(" ")}`);
             return mots.every((mot) => texte.includes(mot));
         });
     });
@@ -242,10 +244,17 @@
                             {#if mouvementsFiltres.length === 0}
                                 <p class="bo-bientot">{pieceChoisie && !rechercheMouvement ? "Aucun mouvement enregistré pour cette pièce." : "Aucun mouvement ne correspond."}</p>
                             {:else}
+                                {#if relanceMouvement && !envoiRelance && form?.relance}
+                                    {#if "ok" in form.relance}
+                                        <p class="bo-mouvement-message bo-ok" role="status">E-mail envoyé{form.relance.copie ? `, copie à ${form.relance.copie}` : ""}.</p>
+                                    {:else}
+                                        <p class="bo-mouvement-message bo-erreur" role="alert">{form.relance.erreur}</p>
+                                    {/if}
+                                {/if}
                                 <div class="bo-emprunts-defile">
-                                    <table class="bo-emprunts">
+                                    <table class="bo-emprunts bo-mouvements-table">
                                         <thead>
-                                            <tr><th>Matériel</th><th>Mouvement</th><th>Date</th><th>Heure</th><th>Sortie</th><th>Enregistré par</th></tr>
+                                            <tr><th>Matériel</th><th>Mouvement</th><th>Date</th><th>Sortie</th><th>Enregistré par</th><th>Assigné à</th></tr>
                                         </thead>
                                         <tbody>
                                             {#each mouvementsFiltres.slice(0, lignesVisibles) as m, i (i)}
@@ -253,9 +262,43 @@
                                                     <td><strong>{m.materiel}</strong></td>
                                                     <td><span class="bo-sens" class:retour={m.sens === "Retour"}>{m.sens === "Retour" ? "Rentré" : "Sorti"}</span></td>
                                                     <td>{m.date}</td>
-                                                    <td>{m.heure}</td>
-                                                    <td>{m.sortie}</td>
-                                                    <td>{m.par}</td>
+                                                    <td class="bo-mouvement-sortie" title={m.sortie}>{m.sortie}</td>
+                                                    <td title={m.par}>{abregerNoms(m.par)}</td>
+                                                    <td>
+                                                        {#each m.assignes as a (a.email)}
+                                                            {@const id = `${m.cle}|${a.email}`}
+                                                            {@const relance = relanceMouvement === id && form?.relance?.email === a.email ? form.relance : null}
+                                                            <div class="bo-mouvement-assigne">
+                                                                <span title={a.nom}>{abregerNoms(a.nom)}</span>
+                                                                {#if a.relance && a.aRendre.length}
+                                                                    <form
+                                                                        method="POST"
+                                                                        action="?type={data.typeChoisi}&/relancer"
+                                                                        use:enhance={({ cancel }) => {
+                                                                            if (!confirm(`Envoyer un e-mail à ${a.nom} pour demander le retour de : ${a.aRendre.join(", ")} ?`)) return cancel();
+                                                                            envoiRelance = relanceMouvement = id;
+                                                                            return async ({ update }) => {
+                                                                                await update({ reset: false });
+                                                                                envoiRelance = "";
+                                                                            };
+                                                                        }}
+                                                                    >
+                                                                        <input type="hidden" name="activite" value={data.typeChoisi} />
+                                                                        <input type="hidden" name="cle" value={m.cle} />
+                                                                        <input type="hidden" name="pour" value={a.email} />
+                                                                        <button
+                                                                            type="submit"
+                                                                            class="bouton bo-petit-bouton"
+                                                                            aria-label="Envoyer un email à {a.nom} pour demander le retour du matériel"
+                                                                            disabled={!!envoiRelance}>{envoiRelance === id ? "Envoi…" : relance && "ok" in relance ? "✓ Envoyé" : "Envoyer un email"}</button
+                                                                        >
+                                                                    </form>
+                                                                {/if}
+                                                            </div>
+                                                        {:else}
+                                                            <span class="petit">{m.dehors ? "Personne" : "—"}</span>
+                                                        {/each}
+                                                    </td>
                                                 </tr>
                                             {/each}
                                         </tbody>
@@ -394,7 +437,7 @@
                                                         {envoiRelance === email ? "Envoi…" : "Envoyer un email pour demander le retour du matériel"}
                                                     </button>
                                                     {#if relance && "ok" in relance}
-                                                        <span class="bo-ok" role="status">E-mail envoyé.</span>
+                                                        <span class="bo-ok" role="status">E-mail envoyé{relance.copie ? `, copie à ${relance.copie}` : ""}.</span>
                                                     {:else if relance && "erreur" in relance}
                                                         <span class="bo-erreur" role="alert">{relance.erreur}</span>
                                                     {/if}

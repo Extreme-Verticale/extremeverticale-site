@@ -13,6 +13,7 @@ export type Sortie = {
 	niveau: string;
 	places: string; // colonne « Places max »
 	autoLimite: boolean; // colonne « Auto limite inscription » = « oui » : inscriptions fermées une fois « Places max » atteint
+	reserveEncadrants: boolean; // colonne « Visible encadrants uniquement » = « oui »
 	encadrant: string;
 	commentaire: string; // colonne « Commentaire pour membres uniquement » (jamais sur la page publique)
 };
@@ -87,7 +88,8 @@ export function cleSortie(date: string, titre: string, lieu: string): string {
 	return [lireDate(date) || date, n(titre), n(lieu)].join('|');
 }
 
-export async function chargerSorties(): Promise<Sortie[] | null> {
+/** Événements à venir avec inscription ; ceux réservés aux encadrants seulement si `encadrant`. */
+export async function chargerSorties(encadrant: boolean): Promise<Sortie[] | null> {
 	let lignes = await lireOuSecours('sorties');
 	if (!lignes) return null;
 	// Nouvelle sortie sans clé : le site lui en attribue une (S-001, S-002…), puis relit l'onglet.
@@ -100,7 +102,7 @@ export async function chargerSorties(): Promise<Sortie[] | null> {
 	}
 	const jour = aujourdhui();
 	return evenementsAvecInscription(lignes)
-		.filter((s) => s.date >= jour)
+		.filter((s) => s.date >= jour && (encadrant || !s.reserveEncadrants))
 		.slice(0, 12);
 }
 
@@ -118,6 +120,7 @@ function versSortie(l: Ligne): Sortie {
 		niveau: l.niveau ?? '',
 		places: (l.places_max ?? l.places ?? '').trim(),
 		autoLimite: /^oui$/i.test((l.auto_limite_inscription ?? '').trim()),
+		reserveEncadrants: estReserve(l),
 		encadrant: (l.encadrants ?? l.encadrant ?? '').trim(), // colonne « Encadrants » : un ou plusieurs noms, séparés par des virgules
 		commentaire: (l.commentaire_pour_membres_uniquement ?? l.commentaire_de_l_encadrant ?? '').trim()
 	};
@@ -126,6 +129,11 @@ function versSortie(l: Ligne): Sortie {
 /** Colonne « Affiche public » = « oui » : l'événement apparaît sur la page d'accueil. */
 function estPublic(l: Ligne): boolean {
 	return /^oui$/i.test((l.affiche_public ?? '').trim());
+}
+
+/** Colonne « Visible encadrants uniquement » = « oui » : invisible pour les simples membres et le public. */
+function estReserve(l: Ligne): boolean {
+	return /^oui$/i.test((l.visible_encadrants_uniquement ?? '').trim());
 }
 
 /** Colonne « Archivé » = « oui » : l'événement n'apparaît plus nulle part sur le site. */
@@ -203,6 +211,7 @@ export type NouvelEvenement = {
 	autoLimite: boolean;
 	inscription: boolean;
 	affichePublic: boolean; // colonne « Affiche public » : visible dans « Actualités » sur la page d'accueil
+	reserveEncadrants: boolean; // colonne « Visible encadrants uniquement »
 };
 
 /**
@@ -223,7 +232,8 @@ export async function creerEvenement(e: NouvelEvenement): Promise<string> {
 		commentaire_pour_membres_uniquement: e.commentaire,
 		commentaire_public: e.commentairePublic,
 		auto_limite_inscription: e.autoLimite ? 'oui' : '',
-		affiche_public: e.affichePublic ? 'oui' : ''
+		affiche_public: e.affichePublic ? 'oui' : '',
+		visible_encadrants_uniquement: e.reserveEncadrants ? 'oui' : ''
 	});
 	await numeroterColonne('sorties', 'cle', 'S-');
 	const lignes = await lireFeuille('sorties', { frais: true });
@@ -261,7 +271,8 @@ export async function modifierEvenement(cle: string, e: NouvelEvenement): Promis
 		commentaire_pour_membres_uniquement: e.commentaire,
 		commentaire_public: e.commentairePublic,
 		auto_limite_inscription: e.autoLimite ? 'oui' : '',
-		affiche_public: e.affichePublic ? 'oui' : ''
+		affiche_public: e.affichePublic ? 'oui' : '',
+		visible_encadrants_uniquement: e.reserveEncadrants ? 'oui' : ''
 	});
 }
 
@@ -280,7 +291,7 @@ export async function chargerActualites(): Promise<Actualite[] | null> {
 	if (!lignes) return null;
 	const jour = aujourdhui();
 	return lignes
-		.filter((l) => !estArchive(l) && estPublic(l))
+		.filter((l) => !estArchive(l) && estPublic(l) && !estReserve(l))
 		.map((l) => {
 			const date = lireDate(l.date ?? '');
 			const nom = (l.nom ?? l.nom_de_la_sortie ?? '').trim();

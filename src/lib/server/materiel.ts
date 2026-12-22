@@ -367,6 +367,11 @@ export type Mouvement = {
 	heure: string;
 	sortie: string;
 	par: string;
+	cle: string; // clé de la sortie (« S-004 »)
+	/** Pièce encore dehors depuis ce mouvement. */
+	dehors: boolean;
+	/** Dehors : à qui elle est assignée ; `aRendre` : tout ce que la personne a encore de cette sortie. */
+	assignes: { nom: string; email: string; aRendre: string[]; relance: boolean }[];
 };
 
 /**
@@ -375,9 +380,10 @@ export type Mouvement = {
  * de la sortie (« Liste modifiée (9) : … ») : on en déduit ce qui est vraiment sorti ou rentré.
  */
 export async function mouvementsMateriel(activite: Activite): Promise<Mouvement[]> {
-	const res: Mouvement[][] = [];
+	const res: (Mouvement & { id: string })[][] = [];
 	const dehors: Record<string, Map<string, number>> = {}; // par sortie : pièce → nombre dehors
-	for (const l of await lireFeuille('journalMateriel', { frais: true })) {
+	const [journal, lignes] = await Promise.all([lireFeuille('journalMateriel', { frais: true }), lignesSorties(true)]);
+	for (const l of journal) {
 		const action = (l.action ?? '').trim();
 		const cle = (l.cle ?? '').trim();
 		const etat = (dehors[cle] ??= new Map());
@@ -409,6 +415,10 @@ export async function mouvementsMateriel(activite: Activite): Promise<Mouvement[
 			faits
 				.filter(([p]) => autre === activite || estPartagee(p))
 				.map(([p, n]) => ({
+					id: p,
+					cle,
+					dehors: false,
+					assignes: [],
 					piece: lireCorde(p).base,
 					materiel: p in quantites || estCorde(p) || Math.abs(n) > 1 ? avecNombre(p, Math.abs(n)) : p,
 					sens: n > 0 ? 'Sortie' : 'Retour',
@@ -419,7 +429,22 @@ export async function mouvementsMateriel(activite: Activite): Promise<Mouvement[
 				}))
 		);
 	}
-	return res.reverse().flat();
+	const mouvements = res.reverse().flat();
+	// Ce qui est encore dehors : indiqué sur la dernière sortie de la pièce (corde dont la taille a changé : même matériel).
+	for (const l of lignes) {
+		for (const p of [...dehorsPour(l, activite), ...(l.activite === activite ? Object.keys(l.quantitesDehors) : [])]) {
+			const sorties = mouvements.filter((m) => m.cle === l.cle && m.sens === 'Sortie');
+			const m = sorties.find((x) => x.id === p) ?? sorties.find((x) => x.piece === lireCorde(p).base);
+			if (!m) continue;
+			m.dehors = true;
+			for (const a of l.assignations.filter((x) => x.piece === p)) {
+				if (m.assignes.some((x) => x.email === a.email)) continue;
+				// Casque sorti dans l'autre activité : le nom seulement, la demande se fait depuis cette activité.
+				m.assignes.push({ nom: a.nom, email: a.email, aRendre: encoreChez(l, a.email), relance: l.activite === activite });
+			}
+		}
+	}
+	return mouvements.map(({ id: _id, ...m }) => m);
 }
 
 /** Date d'un événement (AAAA-MM-JJ) au format du Google Sheets (JJ/MM/AAAA). */
@@ -554,6 +579,18 @@ const encoreChez = (l: LigneSortie, email: string): string[] =>
 			return n > 0 ? [avecNombre(a.piece, n)] : [];
 		});
 
+/** Nom de qui a fait la dernière assignation à cette personne pour la sortie (onglet « Journal matériel »), ou ''. */
+async function assignePar(cle: string, nom: string): Promise<string> {
+	const lignes = await lireFeuille('journalMateriel', { frais: true });
+	const l = lignes.findLast(
+		(x) =>
+			(x.action ?? '').trim() === 'Assignation' &&
+			(x.cle ?? '').trim() === cle &&
+			(x.detail ?? '').startsWith(`À ${nom} : `)
+	);
+	return (l?.par ?? '').trim();
+}
+
 /**
  * Demande par e-mail à une personne de rendre ce qu'elle a encore d'une sortie (`envoyer` fait l'envoi),
  * puis le note dans le journal. Renvoie une erreur lisible ou null.
@@ -563,13 +600,17 @@ export async function demanderRetour(
 	activite: Activite,
 	personne: { email: string; nom: string },
 	membre: Membre,
-	envoyer: (d: { pieces: string[]; sortie: string; date: string }) => Promise<void>
+	envoyer: (d: { pieces: string[]; sortie: string; date: string; assignePar: string }) => Promise<void>
 ): Promise<string | null> {
 	const ligne = (await lignesSorties(true)).find((l) => l.cle === cle);
 	if (!ligne || ligne.activite !== activite) return 'Sortie introuvable.';
 	const pieces = encoreChez(ligne, personne.email.trim().toLowerCase());
 	if (!pieces.length) return `${personne.nom} n’a plus de matériel de cette sortie.`;
-	await envoyer({ pieces, sortie: ligne.evenement || ligne.cle, date: ligne.date });
+	const par = await assignePar(cle, personne.nom).catch((e) => {
+		console.error('Demande de retour : lecture du journal impossible', e);
+		return '';
+	});
+	await envoyer({ pieces, sortie: ligne.evenement || ligne.cle, date: ligne.date, assignePar: par });
 	await journaliser('Demande de retour', ligne, membre, `E-mail à ${personne.nom} : ${pieces.join(SEPARATEUR)}`);
 	return null;
 }

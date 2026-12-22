@@ -1,6 +1,7 @@
 import { redirect } from '@sveltejs/kit';
 import { COOKIE_SESSION, materielDuMembre } from '#lib/server/membres.ts';
 import { chargerSorties } from '#lib/server/donnees.ts';
+import { estEncadrant } from '#lib/server/encadrant.ts';
 import { assignationsDuMembre } from '#lib/server/materiel.ts';
 import { inscriptionsDetaillees, participantsParSortie } from '#lib/server/inscriptions.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -10,7 +11,7 @@ import type { Actions, PageServerLoad } from './$types';
 export const load: PageServerLoad = async ({ locals }) => {
 	if (!locals.membre) redirect(303, '/connexion');
 	// Sorties à venir (onglet « Evenements ») : null si la feuille ne répond pas.
-	const sorties = await chargerSorties().catch((erreur) => {
+	const sorties = await chargerSorties(estEncadrant(locals.membre)).catch((erreur) => {
 		console.error('Back office : lecture de « Evenements » impossible', erreur);
 		return null;
 	});
@@ -31,10 +32,13 @@ export const load: PageServerLoad = async ({ locals }) => {
 		return null;
 	});
 	// Participants de chaque sortie (« Prénom N. » seulement), affichés sur les cartes.
-	const participants = await participantsParSortie().catch((erreur) => {
+	const tousParticipants = await participantsParSortie().catch((erreur) => {
 		console.error('Back office : lecture des participants impossible', erreur);
 		return {} as Record<string, string[]>;
 	});
+	// Seulement pour les événements que ce membre peut voir.
+	const visibles = new Set((sorties ?? []).map((s) => s.cle));
+	const participants = Object.fromEntries(Object.entries(tousParticipants).filter(([cle]) => visibles.has(cle)));
 	return {
 		materiel,
 		emprunts,

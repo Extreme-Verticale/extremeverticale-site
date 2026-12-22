@@ -300,13 +300,14 @@
                                 <span class="bo-carte-jour">{d.jour}</span>
                                 <span class="bo-carte-mois">{d.mois}</span>
                             </div>
-                            {#if inscrites.has(s.cle)}<span class="bo-carte-statut">✓ Inscrit(e)</span>{/if}
                         </div>
                         <div class="bo-carte-corps">
                             <p class="visuellement-cache">{s.dateTexte}</p>
                             <div class="bo-carte-tete">
                                 {#if s.activite}<span class="bo-carte-activite">{s.activite}</span>{/if}
                                 <h3>{s.nom || s.lieu}</h3>
+                                {#if inscrites.has(s.cle)}<span class="bo-carte-statut">✓ Inscrit(e)</span>{/if}
+                                {#if s.reserveEncadrants}<span class="bo-reserve">Encadrants uniquement</span>{/if}
                             </div>
                             <dl class="bo-carte-infos">
                                 {#if s.lieu}

@@ -2,6 +2,7 @@
 // la sortie est retrouvée dans l'onglet « Evenements » à partir de sa clé (les détails envoyés sont ignorés).
 import { json } from '@sveltejs/kit';
 import { chargerSorties, estComplet } from '#lib/server/donnees.ts';
+import { estEncadrant } from '#lib/server/encadrant.ts';
 import {
 	desinscrire,
 	inscrire,
@@ -42,7 +43,7 @@ export const POST: RequestHandler = async ({ request, locals, url }) => {
 	if (typeof cle !== 'string' || !cle) return json({ ok: false, message: 'Sortie inconnue.' }, { status: 400 });
 
 	try {
-		const sortie = (await chargerSorties())?.find((s) => s.cle === cle);
+		const sortie = (await chargerSorties(estEncadrant(locals.membre)))?.find((s) => s.cle === cle);
 		if (!sortie) return json({ ok: false, message: 'Cette sortie n’est plus disponible.' }, { status: 404 });
 
 		if (Object.keys(await inscriptionsDetaillees(locals.membre.email, { frais: true })).includes(cle)) {
@@ -71,7 +72,7 @@ export const PUT: RequestHandler = async ({ request, locals, url }) => {
 	if (typeof cle !== 'string' || !cle) return json({ ok: false, message: 'Sortie inconnue.' }, { status: 400 });
 
 	try {
-		const sortie = (await chargerSorties())?.find((s) => s.cle === cle);
+		const sortie = (await chargerSorties(estEncadrant(locals.membre)))?.find((s) => s.cle === cle);
 		if (!sortie) return json({ ok: false, message: 'Cette sortie n’est plus disponible.' }, { status: 404 });
 		if (!(await inscriptionsDetaillees(locals.membre.email, { frais: true }))[cle]) {
 			return json({ ok: false, message: 'Vous n’êtes pas inscrit(e) à cette sortie.' }, { status: 404 });
@@ -96,7 +97,7 @@ export const DELETE: RequestHandler = async ({ request, locals, url }) => {
 	if (typeof cle !== 'string' || !cle) return json({ ok: false, message: 'Sortie inconnue.' }, { status: 400 });
 
 	try {
-		const sortie = (await chargerSorties())?.find((s) => s.cle === cle);
+		const sortie = (await chargerSorties(estEncadrant(locals.membre)))?.find((s) => s.cle === cle);
 		if (!sortie) return json({ ok: false, message: 'Cette sortie n’est plus disponible.' }, { status: 404 });
 		if (!(await inscriptionsDetaillees(locals.membre.email, { frais: true }))[cle]) {
 			return json({ ok: false, message: 'Vous n’êtes pas inscrit(e) à cette sortie.' }, { status: 404 });
