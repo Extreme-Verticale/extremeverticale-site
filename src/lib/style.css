@@ -3922,15 +3922,28 @@ a.bo-carte-bouton.bo-carte-combi:hover,
 .bo-tuile-activite[data-type='escalade'] .bo-tuile-mot {
 	color: #b4410f;
 }
-/* Assigner : demande de retour par e-mail à la personne choisie */
+/* Assigner : demande de retour par e-mail à la personne choisie, dans le cadre « Assigné » */
 .bo-relance {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.5rem 0.9rem;
-	margin: 0 0 1.25rem;
+	margin: 0.9rem 0 0;
 }
 .bo-relance button:disabled {
 	opacity: 0.5;
 	cursor: not-allowed;
+}
+/* « Sortir du matériel sans événement » : bien visible, en canyon comme en escalade */
+.bouton.plein.bo-bouton-libre {
+	padding: 0.8rem 1.6rem;
+	border-color: #00497e;
+	background: #00497e;
+	font-size: 1.1rem;
+	font-weight: 700;
+	text-align: center;
+}
+.bouton.plein.bo-bouton-libre:hover {
+	border-color: #003a66;
+	background: #003a66;
 }

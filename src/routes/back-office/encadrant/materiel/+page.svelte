@@ -130,7 +130,7 @@
                         </ul>
                     {/if}
                     <p class="bo-sortir-libre">
-                        <a class="bouton bo-petit-bouton" href="?type={data.typeChoisi}&vue=sortir&mode=libre&sortie=nouvelle">Sortir du matériel sans événement</a>
+                        <a class="bouton plein bo-bouton-libre" href="?type={data.typeChoisi}&vue=sortir&mode=libre&sortie=nouvelle">Sortir du matériel sans événement</a>
                     </p>
 
                     <h4 class="bo-vue-titre">Inventaire</h4>
@@ -237,7 +237,7 @@
                         {@const a = data.aAssigner}
                         {#if a.assignations.length}
                             <div class="bo-assignations">
-                                <p class="cm-demandes-titre">Déjà assigné</p>
+                                <p class="cm-demandes-titre">Assigné</p>
                                 <ul>
                                     {#each [...new Set(a.assignations.map((x) => x.nom))] as nom (nom)}
                                         <li>
@@ -249,47 +249,50 @@
                                         </li>
                                     {/each}
                                 </ul>
+                                {#if data.personne}
+                                    {@const pe = data.personne}
+                                    <!-- Demande de retour par e-mail : ce que la personne a encore de cette sortie -->
+                                    {@const aRendre = a.assignations
+                                        .filter((x) => x.email === pe.email)
+                                        .flatMap((x) => {
+                                            const n = Math.min(x.nombre, a.quantitesDehors[x.piece] ?? 0);
+                                            return x.nombre ? (n ? [`${x.piece} ×${n}`] : []) : a.dehors.includes(x.piece) ? [x.piece] : [];
+                                        })}
+                                    {@const relance = form?.relance?.email === pe.email ? form.relance : null}
+                                    {#if aRendre.length}
+                                    <form
+                                        class="bo-relance"
+                                        method="POST"
+                                        action="?type={data.typeChoisi}&vue=assigner&sortie={encodeURIComponent(a.cle)}&pour={encodeURIComponent(pe.email)}&/relancer"
+                                        use:enhance={({ cancel }) => {
+                                            if (!confirm(`Envoyer un e-mail à ${pe.nom} pour demander le retour de : ${aRendre.join(", ")} ?`)) return cancel();
+                                            envoiRelance = true;
+                                            return async ({ update }) => {
+                                                await update({ reset: false });
+                                                envoiRelance = false;
+                                            };
+                                        }}
+                                    >
+                                        <input type="hidden" name="activite" value={data.typeChoisi} />
+                                        <input type="hidden" name="cle" value={a.cle} />
+                                        <input type="hidden" name="pour" value={pe.email} />
+                                        <button type="submit" class="bouton bo-petit-bouton" disabled={envoiRelance}>
+                                            {envoiRelance ? "Envoi…" : "Envoyer un email pour demander le retour du matériel"}
+                                        </button>
+                                        {#if relance && "ok" in relance}
+                                            <span class="bo-ok" role="status">E-mail envoyé à {pe.nom}.</span>
+                                        {:else if relance && "erreur" in relance}
+                                            <span class="bo-erreur" role="alert">{relance.erreur}</span>
+                                        {/if}
+                                    </form>
+                                    {/if}
+                                {/if}
                             </div>
                         {/if}
                         {#if data.personne}
                             {@const pe = data.personne}
                             {@const autres = a.assignations.filter((x) => x.email !== pe.email)}
                             {#key a.cle + pe.email}
-                                <!-- Demande de retour par e-mail : ce que la personne a encore de cette sortie -->
-                                {@const aRendre = a.assignations
-                                    .filter((x) => x.email === pe.email)
-                                    .flatMap((x) => {
-                                        const n = Math.min(x.nombre, a.quantitesDehors[x.piece] ?? 0);
-                                        return x.nombre ? (n ? [`${x.piece} ×${n}`] : []) : a.dehors.includes(x.piece) ? [x.piece] : [];
-                                    })}
-                                {@const relance = form?.relance?.email === pe.email ? form.relance : null}
-                                <form
-                                    class="bo-relance"
-                                    method="POST"
-                                    action="?type={data.typeChoisi}&vue=assigner&sortie={encodeURIComponent(a.cle)}&pour={encodeURIComponent(pe.email)}&/relancer"
-                                    use:enhance={({ cancel }) => {
-                                        if (!confirm(`Envoyer un e-mail à ${pe.nom} pour demander le retour de : ${aRendre.join(", ")} ?`)) return cancel();
-                                        envoiRelance = true;
-                                        return async ({ update }) => {
-                                            await update({ reset: false });
-                                            envoiRelance = false;
-                                        };
-                                    }}
-                                >
-                                    <input type="hidden" name="activite" value={data.typeChoisi} />
-                                    <input type="hidden" name="cle" value={a.cle} />
-                                    <input type="hidden" name="pour" value={pe.email} />
-                                    <button type="submit" class="bouton bo-petit-bouton" disabled={envoiRelance || !aRendre.length}>
-                                        {envoiRelance ? "Envoi…" : "Envoyer un email pour demander le retour du matériel"}
-                                    </button>
-                                    {#if relance && "ok" in relance}
-                                        <span class="bo-ok" role="status">E-mail envoyé à {pe.nom}.</span>
-                                    {:else if relance && "erreur" in relance}
-                                        <span class="bo-erreur" role="alert">{relance.erreur}</span>
-                                    {:else if !aRendre.length}
-                                        <span class="petit">Aucun matériel de cette sortie n’est assigné à {pe.nom}.</span>
-                                    {/if}
-                                </form>
                                 <p class="bo-rentrer-aide">Touchez les pièces données à <strong>{pe.nom}</strong>, puis validez.</p>
                                 <CocherMateriel
                                     cle={a.cle}
