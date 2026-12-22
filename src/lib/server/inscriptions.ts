@@ -144,7 +144,7 @@ export async function inscrire(membre: Membre, sortie: Sortie, materiel: ChoixMa
 		sortie.nom || sortie.lieu,
 		sortie.lieu,
 		sortie.niveau,
-		// Matériel demandé – Escalade (les colonnes « Confié – … » et « Rendu – … » qui suivent sont remplies par le club)
+		// Matériel demandé – Escalade
 		esc.casque ?? '',
 		esc.descendeur ?? '',
 		esc.longe ?? '',
@@ -161,8 +161,7 @@ export async function inscrire(membre: Membre, sortie: Sortie, materiel: ChoixMa
 
 /**
  * Met à jour le matériel demandé d'une inscription existante (ligne du membre pour cette sortie
- * dans « Log Événements »). Seules les colonnes « Demandé – … » de l'activité de la sortie sont écrites ;
- * les colonnes « Confié – … » et « Rendu – … » ne sont jamais touchées.
+ * dans « Log Événements »). Seules les colonnes « Demandé – … » de l'activité de la sortie sont écrites.
  */
 export async function modifierInscription(email: string, sortie: Sortie, materiel: ChoixMateriel): Promise<void> {
 	const type = typeDeSortie(sortie.activite);
@@ -191,7 +190,7 @@ export async function desinscrire(email: string, sortie: Sortie): Promise<void> 
 	await modifierCellules(
 		'logSorties',
 		(l) => normaliserEmail(l.email ?? '') === e && cleDuLog(l) === sortie.cle,
-		// Le matériel demandé est effacé ; les colonnes « Confié – … » et « Rendu – … » ne sont pas touchées.
+		// Le matériel demandé est effacé (ce qui est vraiment sorti est dans « Matériel sorti »).
 		{ statut: DESINSCRIT, ...colonnesDemande(sortie, {}) }
 	);
 }
@@ -209,42 +208,6 @@ const LIBELLE_PIECE: Record<string, string> = {
 	sac: 'Sac'
 };
 
-export type EmpruntEnCours = {
-	date: string; // telle qu'écrite dans « Log Événements »
-	sortie: string;
-	activite: string;
-	materiel: string;
-	detail: string; // valeur de la colonne « Confié – … » quand elle dit plus que « oui »
-};
-
-/**
- * Matériel prêté au membre et pas encore rendu, d'après ses lignes de « Log Événements » :
- * une pièce est en prêt si sa colonne « Confié – <Activité> – <Pièce> » est remplie
- * et que la colonne « Rendu – <Activité> – <Pièce> » correspondante est vide.
- */
-export async function empruntsEnCours(email: string): Promise<EmpruntEnCours[]> {
-	const e = normaliserEmail(email);
-	const resultat: EmpruntEnCours[] = [];
-	for (const l of await lireFeuille('logSorties')) {
-		if (normaliserEmail(l.email ?? '') !== e) continue;
-		for (const type of ['escalade', 'canyon'] as const) {
-			for (const [piece, demande] of Object.entries(COLONNE_DEMANDE[type])) {
-				const confie = (l[demande.replace(/^demande_/, 'confie_')] ?? '').trim();
-				const rendu = (l[demande.replace(/^demande_/, 'rendu_')] ?? '').trim();
-				if (!confie || rendu) continue;
-				resultat.push({
-					date: l.date ?? '',
-					sortie: l.titre_de_l_activite || l.lieu || '',
-					activite: l.activite ?? '',
-					materiel: LIBELLE_PIECE[piece] ?? piece,
-					detail: /^(oui|x|✓|ok|1|true|vrai)$/i.test(confie) ? '' : confie
-				});
-			}
-		}
-	}
-	return resultat;
-}
-
 /** Pièces de matériel d'un type de sortie, avec leur libellé (pour l'espace encadrant). */
 export function piecesDe(type: 'escalade' | 'canyon'): { piece: Piece; libelle: string }[] {
 	return (type === 'canyon' ? MATERIEL_CANYON : MATERIEL_ESCALADE).map((piece) => ({
@@ -258,18 +221,16 @@ export type Participant = {
 	nom: string;
 	prenom: string;
 	demande: ChoixMateriel; // colonnes « Demandé – … »
-	confie: ChoixMateriel; // colonnes « Confié – … »
-	rendu: ChoixMateriel; // colonnes « Rendu – … »
 };
 
 /** Personnes inscrites à une sortie (lignes « Inscrit » de « Log Événements »), par ordre alphabétique. */
 export async function participants(sortie: Sortie): Promise<Participant[]> {
 	const type = typeDeSortie(sortie.activite);
 	const colonnes = type ? COLONNE_DEMANDE[type] : {};
-	const lire = (l: Record<string, string>, prefixe: string) => {
+	const demandeDe = (l: Record<string, string>) => {
 		const choix: ChoixMateriel = {};
-		for (const [piece, demande] of Object.entries(colonnes)) {
-			choix[piece as Piece] = (l[demande.replace(/^demande_/, prefixe)] ?? '').trim();
+		for (const [piece, colonne] of Object.entries(colonnes)) {
+			choix[piece as Piece] = (l[colonne] ?? '').trim();
 		}
 		return choix;
 	};
@@ -279,42 +240,9 @@ export async function participants(sortie: Sortie): Promise<Participant[]> {
 			email: normaliserEmail(l.email ?? ''),
 			nom: l.nom ?? '',
 			prenom: l.prenom ?? '',
-			demande: lire(l, 'demande_'),
-			confie: lire(l, 'confie_'),
-			rendu: lire(l, 'rendu_')
+			demande: demandeDe(l)
 		}))
 		.sort((a, b) => `${a.nom} ${a.prenom}`.localeCompare(`${b.nom} ${b.prenom}`, 'fr'));
-}
-
-/** Valeur écrite dans une colonne « Confié – … » quand la pièce est remise. */
-export const CONFIE = 'Oui';
-
-/**
- * Enregistre le matériel confié à un participant pour cette sortie, et ce qu'il a rendu :
- * seules les colonnes « Confié – … » et « Rendu – … » de l'activité sont écrites
- * (« Oui », ou la taille pour la combinaison ; vide = non confié / pas encore rendu).
- * Une pièce non confiée ne peut pas être rendue. Les colonnes « Demandé » ne sont jamais modifiées.
- */
-export async function confierMateriel(
-	email: string,
-	sortie: Sortie,
-	confie: ChoixMateriel,
-	rendu: ChoixMateriel = {}
-): Promise<void> {
-	const type = typeDeSortie(sortie.activite);
-	if (!type) throw new Error('Pas de matériel pour ce type de sortie');
-	const e = normaliserEmail(email);
-	const valeurs: Record<string, string> = {};
-	for (const [piece, demande] of Object.entries(COLONNE_DEMANDE[type])) {
-		const valeurConfie = confie[piece as Piece] ?? '';
-		valeurs[demande.replace(/^demande_/, 'confie_')] = valeurConfie;
-		valeurs[demande.replace(/^demande_/, 'rendu_')] = valeurConfie ? (rendu[piece as Piece] ?? '') : '';
-	}
-	await modifierCellules(
-		'logSorties',
-		(l) => normaliserEmail(l.email ?? '') === e && cleDuLog(l) === sortie.cle && !estDesinscrit(l),
-		valeurs
-	);
 }
 
 /** Nombre d'inscriptions actives (hors « Désinscrit ») par clé d'événement, en une seule lecture. */

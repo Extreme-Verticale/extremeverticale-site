@@ -1,5 +1,5 @@
 import { listerEncadrants } from "#lib/server/membres.ts";
-import { fail } from "@sveltejs/kit";
+import { fail, redirect } from "@sveltejs/kit";
 import { ACTIVITES, creerEvenement } from "#lib/server/donnees.ts";
 import { exigerEncadrant, lireFormulaireEvenement } from "#lib/server/encadrant.ts";
 import type { Actions, PageServerLoad } from "./$types";
@@ -19,9 +19,9 @@ export const actions: Actions = {
     const form = await request.formData();
     const { valeurs, erreur } = lireFormulaireEvenement(form, membre);
     if (erreur) return fail(400, { creation: { erreur, valeurs } });
+    let cle = "";
     try {
-      const cle = await creerEvenement(valeurs);
-      return { creation: { ok: true, nom: valeurs.nom, cle } };
+      cle = await creerEvenement(valeurs);
     } catch (e) {
       console.error("Création d’événement impossible", e);
       return fail(500, {
@@ -32,5 +32,7 @@ export const actions: Actions = {
         },
       });
     }
+    // Bien enregistré : retour sur « Mon espace encadrant », qui l'affiche.
+    redirect(303, `/back-office/encadrant?cree=${encodeURIComponent(cle || "oui")}`);
   },
 };

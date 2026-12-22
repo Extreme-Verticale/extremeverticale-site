@@ -1,17 +1,17 @@
 import { fail, redirect } from "@sveltejs/kit";
 import { chargerEvenementEncadrant, chargerEvenementsEncadrant } from "#lib/server/donnees.ts";
+import { courrielConfigure, envoyerDemandeRetour } from "#lib/server/courriel.ts";
 import {
-  enregistrerMateriel,
   exigerEncadrant,
-  numerosMateriel,
   texteDe,
   typesAutorises,
 } from "#lib/server/encadrant.ts";
 import { participants, piecesDe, typeDeSortie } from "#lib/server/inscriptions.ts";
-import { CHOIX_TAILLE_COMBI, listerMembres } from "#lib/server/membres.ts";
+import { listerMembres } from "#lib/server/membres.ts";
 import {
   assignerMateriel,
   dateFr,
+  demanderRetour,
   enregistrerSortie,
   estSortieLibre,
   etatMateriel,
@@ -81,7 +81,6 @@ export const load: PageServerLoad = async ({ locals, url }) => {
       );
     }
   }
-  const type = choisi ? typeDeSortie(choisi.activite) : null;
   // Tout l'inventaire de l'activité à cocher pour la sortie, et un résumé de ce que les inscrits ont demandé.
   type Cocher = {
     inventaire: Awaited<ReturnType<typeof inventaire>>;
@@ -193,11 +192,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
     cocher,
     typeChoisi,
     autorises,
-    numeros: typeChoisi && choisi ? await numerosMateriel(typeChoisi) : {},
     choisi,
-    participants: liste,
-    pieces: type ? piecesDe(type) : [],
-    tailles: [...CHOIX_TAILLE_COMBI],
   };
 };
 
@@ -250,9 +245,8 @@ export const actions: Actions = {
       console.error("Matériel sorti : enregistrement impossible", e);
       return fail(500, { sortie: { erreur: "L’enregistrement a échoué. Réessayez dans un instant." } });
     }
-    // Nouvelle sortie sans événement : on ouvre sa page (M-NNN) pour pouvoir la compléter ensuite.
-    if (sansEvenement && !cle) redirect(303, `?type=${cible.activite}&mode=libre&sortie=${cible.cle}&ok=1`);
-    return { sortie: { ok: true as const, nombre: nbPieces } };
+    // Bien enregistré : retour sur « Mon espace encadrant », qui l'affiche.
+    redirect(303, "/back-office/encadrant?materiel=sorti");
   },
 
   // Rentrer du matériel : ce qui est revenu d'une sortie (colonne « Rentré » de « Matériel sorti »).
@@ -280,7 +274,7 @@ export const actions: Actions = {
       console.error("Matériel : retour impossible", e);
       return fail(500, { sortie: { erreur: "L’enregistrement a échoué. Réessayez dans un instant." } });
     }
-    redirect(303, `?type=${activite}&rentre=${encodeURIComponent(cle)}`);
+    redirect(303, "/back-office/encadrant?materiel=rentre");
   },
 
   // Assigner du matériel à une personne (colonne « Assigné » de « Matériel sorti »).
@@ -314,12 +308,39 @@ export const actions: Actions = {
     return { sortie: { ok: true as const } };
   },
 
-  // Noter le matériel confié / rendu d'un participant (colonnes « Confié – … » et « Rendu – … »).
-  confier: async ({ locals, request }) => {
+  // Demander par e-mail à une personne de rendre ce qu'elle a encore d'une sortie.
+  relancer: async ({ locals, request }) => {
     const membre = exigerEncadrant(locals.membre);
     const form = await request.formData();
-    const cle = texteDe(form, "cle", 40);
-    const sortie = await chargerEvenementEncadrant(cle);
-    return enregistrerMateriel(form, sortie, membre);
+    const email = texteDe(form, "pour", 120).toLowerCase();
+    const refus = (statut: number, erreur: string) => fail(statut, { relance: { email, erreur } });
+    const activite = form.get("activite");
+    if (activite !== "canyon" && activite !== "escalade") return refus(400, "Activité inconnue.");
+    if (!typesAutorises(membre).includes(activite)) {
+      return refus(403, `Seuls les encadrants ${activite} peuvent demander ce matériel.`);
+    }
+    if (!courrielConfigure()) return refus(503, "L’envoi d’e-mails n’est pas configuré ici.");
+    try {
+      const personne = (await listerMembres()).find((m) => m.email.toLowerCase() === email);
+      if (!personne) return refus(400, "Personne introuvable.");
+      const erreur = await demanderRetour(
+        texteDe(form, "cle", 40),
+        activite,
+        { email, nom: personne.nom },
+        membre,
+        (d) =>
+          envoyerDemandeRetour({
+            ...d,
+            email,
+            nom: personne.nom,
+            encadrant: `${membre.prenom} ${membre.nom}`.trim(),
+          }),
+      );
+      if (erreur) return refus(400, erreur);
+    } catch (e) {
+      console.error("Matériel : demande de retour impossible", e);
+      return refus(500, "L’e-mail n’a pas pu être envoyé. Réessayez dans un instant.");
+    }
+    return { relance: { email, ok: true as const } };
   },
 };

@@ -1,6 +1,7 @@
 <script lang="ts">
+    import { enhance } from "$app/forms";
     let filtrePersonne = $state("");
-    import MaterielParticipants from "#lib/MaterielParticipants.svelte";
+    let envoiRelance = $state(false);
     import CocherMateriel from "#lib/CocherMateriel.svelte";
     import type { PageProps } from "./$types";
     import { page } from "$app/state";
@@ -22,7 +23,7 @@
     <div class="conteneur">
         <h1 class="visuellement-cache">Gérer les sorties matériel</h1>
 
-        <!-- 2. Gérer les sorties matériel (colonnes « Confié – … » de « Log Événements ») -->
+        <!-- 2. Gérer les sorties matériel (onglet « Matériel sorti ») -->
         <div class="bo-materiel bo-partie-haut">
             <div class="bo-entete-partie">
                 <h3>Gérer les sorties matériel{data.typeChoisi ? ` ${data.typeChoisi}` : ""}</h3>
@@ -61,9 +62,6 @@
 
             {#if data.typeChoisi && data.vue === "etat"}
                 <!-- État du matériel : rien n'est créé tant qu'on ne choisit pas une action -->
-                {#if page.url.searchParams.get("rentre")}
-                    <p class="bo-ok bo-message-rentre" role="status">Retour enregistré.</p>
-                {/if}
                 {#if !data.etat}
                     <p class="bo-bientot">L’état du matériel est momentanément indisponible.</p>
                 {:else}
@@ -148,7 +146,7 @@
                                         {@const ou = data.etat.ouLes[p.id]}
                                         <span class="bo-etat-piece" class:dehors={!!ou} title={ou ? `Sorti : ${ou.libelle}` : "Disponible"}>
                                             <span class="bo-etat-num">{p.etiquette}</span>{#if ou}<span class="bo-etat-ou"
-                                                    >{#if ou.prenom}<small>{ou.prenom}</small>{/if}<small>{ou.titre}</small>{#if ou.qui}<small>pour {ou.qui}</small>{/if}</span
+                                                    >{#if ou.prenom}<small>{ou.prenom}</small>{/if}<small>{ou.titre}</small>{#if ou.qui}<small>pour {ou.qui}</small>{/if}{#if ou.aussi}<small><strong>aussi : {ou.aussi}</strong></small>{/if}</span
                                                 >{/if}
                                         </span>
                                     {/if}
@@ -257,6 +255,41 @@
                             {@const pe = data.personne}
                             {@const autres = a.assignations.filter((x) => x.email !== pe.email)}
                             {#key a.cle + pe.email}
+                                <!-- Demande de retour par e-mail : ce que la personne a encore de cette sortie -->
+                                {@const aRendre = a.assignations
+                                    .filter((x) => x.email === pe.email)
+                                    .flatMap((x) => {
+                                        const n = Math.min(x.nombre, a.quantitesDehors[x.piece] ?? 0);
+                                        return x.nombre ? (n ? [`${x.piece} ×${n}`] : []) : a.dehors.includes(x.piece) ? [x.piece] : [];
+                                    })}
+                                {@const relance = form?.relance?.email === pe.email ? form.relance : null}
+                                <form
+                                    class="bo-relance"
+                                    method="POST"
+                                    action="?type={data.typeChoisi}&vue=assigner&sortie={encodeURIComponent(a.cle)}&pour={encodeURIComponent(pe.email)}&/relancer"
+                                    use:enhance={({ cancel }) => {
+                                        if (!confirm(`Envoyer un e-mail à ${pe.nom} pour demander le retour de : ${aRendre.join(", ")} ?`)) return cancel();
+                                        envoiRelance = true;
+                                        return async ({ update }) => {
+                                            await update({ reset: false });
+                                            envoiRelance = false;
+                                        };
+                                    }}
+                                >
+                                    <input type="hidden" name="activite" value={data.typeChoisi} />
+                                    <input type="hidden" name="cle" value={a.cle} />
+                                    <input type="hidden" name="pour" value={pe.email} />
+                                    <button type="submit" class="bouton bo-petit-bouton" disabled={envoiRelance || !aRendre.length}>
+                                        {envoiRelance ? "Envoi…" : "Envoyer un email pour demander le retour du matériel"}
+                                    </button>
+                                    {#if relance && "ok" in relance}
+                                        <span class="bo-ok" role="status">E-mail envoyé à {pe.nom}.</span>
+                                    {:else if relance && "erreur" in relance}
+                                        <span class="bo-erreur" role="alert">{relance.erreur}</span>
+                                    {:else if !aRendre.length}
+                                        <span class="petit">Aucun matériel de cette sortie n’est assigné à {pe.nom}.</span>
+                                    {/if}
+                                </form>
                                 <p class="bo-rentrer-aide">Touchez les pièces données à <strong>{pe.nom}</strong>, puis validez.</p>
                                 <CocherMateriel
                                     cle={a.cle}
@@ -404,7 +437,7 @@
                                 demandes={[]}
                                 nouvelle={!lc.cle}
                                 action="?type={data.typeChoisi}&mode=libre&sortie={lc.cle || 'nouvelle'}&/sortir"
-                                resultat={form?.sortie ?? (page.url.searchParams.get("ok") ? { ok: true } : null)}
+                                resultat={form?.sortie ?? null}
                             >
                                 {#snippet champs()}
                                     <input type="hidden" name="libre" value="1" />
@@ -469,23 +502,7 @@
                         <p class="bo-bientot">L’inventaire du matériel est momentanément indisponible.</p>
                     {/if}
                 {:else if data.choisi}
-                    {#if data.participants === null}
-                        <p class="bo-bientot">Les inscriptions sont momentanément indisponibles.</p>
-                    {:else if data.pieces.length === 0}
-                        <p class="bo-bientot">Pas de matériel à sortir pour ce type d’activité.</p>
-                    {:else if data.participants.length === 0}
-                        <p class="bo-bientot">Personne n’est encore inscrit à cet événement.</p>
-                    {:else}
-                        <MaterielParticipants
-                            cle={data.choisi.cle}
-                            liste={data.participants}
-                            pieces={data.pieces}
-                            tailles={data.tailles}
-                            numeros={data.numeros}
-                            action="?type={data.typeChoisi}&evenement={encodeURIComponent(data.choisi.cle)}&/confier"
-                            resultat={form?.confie ?? null}
-                        />
-                    {/if}
+                    <p class="bo-bientot">Pas de matériel à sortir pour ce type d’activité.</p>
                 {/if}
             {/if}
             {/if}

@@ -1,4 +1,4 @@
-// Envoi par e-mail des messages du formulaire de contact, via le compte Gmail du club
+// Envoi des e-mails du site (formulaire de contact, demande de retour de matériel), via le compte Gmail du club
 // (serveur SMTP de Gmail + « mot de passe d'application »). Voir CONFIGURATION.md.
 import nodemailer from 'nodemailer';
 import * as env from '$app/env/private';
@@ -22,13 +22,48 @@ export const courrielConfigure = () => Boolean(expediteur() && motDePasse());
 // Retire les retours à la ligne pour qu'aucun champ ne puisse ajouter d'en-tête au message.
 const surUneLigne = (v: string) => v.replace(/[\r\n]+/g, ' ').trim();
 
-export async function envoyerMessage(m: MessageContact) {
-	const transport = nodemailer.createTransport({
+const creerTransport = () =>
+	nodemailer.createTransport({
 		host: 'smtp.gmail.com',
 		port: 465,
 		secure: true,
 		auth: { user: expediteur(), pass: motDePasse() }
 	});
+
+/** Demande à un membre de rendre le matériel du club qu'il a encore. Les réponses arrivent à l'adresse du club. */
+export async function envoyerDemandeRetour(m: {
+	email: string;
+	nom: string;
+	pieces: string[];
+	sortie: string;
+	date: string;
+	encadrant: string;
+}) {
+	const lignes = [
+		`Bonjour ${m.nom.split(/\s+/)[0]},`,
+		``,
+		`Tu as encore du matériel du club, prêté pour « ${m.sortie} »${m.date ? ` (${m.date})` : ''} :`,
+		``,
+		...m.pieces.map((p) => `- ${p}`),
+		``,
+		`Merci de le rapporter au club dès que possible.`,
+		`Si tu l'as déjà rendu, réponds simplement à cet e-mail pour nous le dire.`,
+		``,
+		`À bientôt,`,
+		m.encadrant,
+		`Extrême Verticale`
+	];
+	await creerTransport().sendMail({
+		from: { name: 'Extrême Verticale', address: expediteur()! },
+		to: { name: surUneLigne(m.nom), address: surUneLigne(m.email) },
+		replyTo: destinataire(),
+		subject: surUneLigne(`Matériel du club à rendre — ${m.sortie}`),
+		text: lignes.join('\n')
+	});
+}
+
+export async function envoyerMessage(m: MessageContact) {
+	const transport = creerTransport();
 
 	const lignes = [
 		`Nouveau message envoyé depuis le site extremeverticale.re`,

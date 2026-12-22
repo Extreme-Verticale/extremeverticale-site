@@ -3633,10 +3633,6 @@ a.bo-carte-bouton.bo-carte-combi:hover {
 	margin: 0 0 1rem;
 	color: var(--doux);
 }
-.bo-message-rentre {
-	display: block;
-	margin: 0 0 1rem;
-}
 @media (max-width: 420px) {
 	.bo-action-materiel {
 		font-size: 1rem;
@@ -3925,4 +3921,16 @@ a.bo-carte-bouton.bo-carte-combi:hover,
 }
 .bo-tuile-activite[data-type='escalade'] .bo-tuile-mot {
 	color: #b4410f;
+}
+/* Assigner : demande de retour par e-mail à la personne choisie */
+.bo-relance {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 0.9rem;
+	margin: 0 0 1.25rem;
+}
+.bo-relance button:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
 }

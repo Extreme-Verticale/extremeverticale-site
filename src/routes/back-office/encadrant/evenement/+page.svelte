@@ -7,8 +7,8 @@
     const membre = $derived(data.membre);
     const nomEncadrant = $derived(`${membre.prenom} ${membre.nom}`.trim());
 
-    // Valeurs gardées en cas d'erreur, formulaire vidé après succès.
-    const precedent = $derived(form?.creation && "valeurs" in form.creation ? form.creation.valeurs : null);
+    // Valeurs gardées en cas d'erreur ; après succès, on revient sur « Mon espace encadrant ».
+    const precedent = $derived(form?.creation?.valeurs ?? null);
     let envoiCreation = $state(false);
 </script>
 
@@ -29,11 +29,6 @@
                     ><span aria-hidden="true">←</span> Mon espace encadrant</a
                 >
             </div>
-            {#if form?.creation && "ok" in form.creation}
-                <p class="bo-message-ok" role="status">
-                    L’événement « {form.creation.nom} » est créé{form.creation.cle ? ` (clé ${form.creation.cle})` : ""}.
-                </p>
-            {/if}
             <form
                 method="POST"
                 action="?/creer"
@@ -51,7 +46,7 @@
                     <button type="submit" class="bouton plein" disabled={envoiCreation}>
                         {envoiCreation ? "Enregistrement…" : "Créer l’événement"}
                     </button>
-                    {#if form?.creation && "erreur" in form.creation}
+                    {#if form?.creation}
                         <p class="bo-erreur" role="alert">{form.creation.erreur}</p>
                     {/if}
                 </div>

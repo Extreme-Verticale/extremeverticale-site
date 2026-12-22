@@ -1,7 +1,6 @@
 <script lang="ts">
     import { enhance } from "$app/forms";
     import ChampsEvenement from "#lib/ChampsEvenement.svelte";
-    import MaterielParticipants from "#lib/MaterielParticipants.svelte";
     import type { PageProps } from "./$types";
 
     let { data, form }: PageProps = $props();
@@ -23,6 +22,7 @@
                   commentairePublic: e.commentairePublic,
                   autoLimite: e.autoLimite,
                   inscription: e.inscription,
+                  affichePublic: e.affichePublic,
               },
     );
     let envoiModification = $state(false);
@@ -63,25 +63,15 @@
                 <p class="bo-bientot">Les inscriptions sont momentanément indisponibles.</p>
             {:else if data.participants.length === 0}
                 <p class="bo-bientot">Personne n’est encore inscrit à cet événement.</p>
-            {:else if data.pieces.length && data.materielGlobal}
+            {:else if data.typeMateriel}
                 <ul class="bo-gerer-noms">
                     {#each data.participants as p (p.email)}<li>{nomPersonne(p)}</li>{/each}
                 </ul>
                 <a
                     class="bouton plein bo-petit-bouton bo-gerer-sortie"
-                    href="/back-office/encadrant/materiel?type={data.type}&evenement={encodeURIComponent(e.cle)}"
+                    href="/back-office/encadrant/materiel?type={data.typeMateriel}&evenement={encodeURIComponent(e.cle)}"
                     >Gérer les sorties matériel <span aria-hidden="true">→</span></a
                 >
-            {:else if data.pieces.length}
-                <MaterielParticipants
-                    cle={e.cle}
-                    liste={data.participants}
-                    pieces={data.pieces}
-                    tailles={data.tailles}
-                    numeros={data.numeros}
-                    action="?/confier"
-                    resultat={form?.confie ?? null}
-                />
             {:else}
                 {#if data.materielReserve}
                     <p class="bo-bientot">

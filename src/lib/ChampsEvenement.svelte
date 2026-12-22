@@ -12,6 +12,7 @@
         commentairePublic: string;
         autoLimite: boolean;
         inscription: boolean;
+        affichePublic: boolean;
     };
     let {
         valeurs = null,
@@ -51,6 +52,10 @@
 <label class="bo-case bo-champ-large">
     <input type="checkbox" name="inscription" value="oui" checked={valeurs ? valeurs.inscription : true} />
     Nécessite de s’inscrire pour participer
+</label>
+<label class="bo-case bo-champ-large">
+    <input type="checkbox" name="affichePublic" value="oui" checked={!!valeurs?.affichePublic} />
+    Afficher sur la page d’accueil du site (visible par tout le monde)
 </label>
 <label class="bo-champ">
     <span>Date *</span>

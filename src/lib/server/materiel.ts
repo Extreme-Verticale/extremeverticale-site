@@ -9,6 +9,8 @@ import { ajouterLigneNommee, lireFeuille, modifierCellules } from './sheets.ts';
  *
  * Pièce numérotée (« Casque EV 3 ») : une case à cocher, et elle ne peut pas partir avec deux sorties à la fois.
  * Matériel sans numéro (« Dégaines ») : un nombre, noté « Dégaines ×3 ».
+ * Les casques numérotés sont les mêmes au canyon et à l'escalade : sorti dans une activité, un casque est
+ * indisponible dans l'autre.
  */
 
 export type Activite = 'canyon' | 'escalade';
@@ -21,6 +23,9 @@ export type PieceInventaire = {
 	quantite?: true; // sans numéro : on indique un nombre
 };
 export type CategorieInventaire = { categorie: string; pieces: PieceInventaire[]; quantites?: true };
+
+/** Pièces communes au canyon et à l'escalade (mêmes numéros dans les deux onglets d'inventaire). */
+const estPartagee = (id: string) => /^casques?\s/i.test(id);
 
 const SEPARATEUR = '; ';
 export const GROUPE_SANS_NUMERO = 'Matériel sans numéro';
@@ -142,9 +147,17 @@ async function lignesSorties(frais = false): Promise<LigneSortie[]> {
 		});
 }
 
+/** Pièces d'une sortie encore dehors qui comptent pour l'inventaire de `activite` (les casques comptent pour les deux). */
+const dehorsPour = (l: LigneSortie, activite: Activite) =>
+	l.activite === activite ? l.dehors : l.dehors.filter(estPartagee);
+
+/** Nom de la sortie, avec l'activité si ce n'est pas celle qu'on regarde : « Sortie bloc (escalade) ». */
+const titrePour = (l: LigneSortie, activite: Activite) =>
+	`${l.evenement || l.cle}${l.activite === activite ? '' : ` (${l.activite})`}`;
+
 /**
- * Ce qui est déjà noté pour cette sortie, et les pièces numérotées de la même activité parties avec une
- * autre sortie (pas encore rendues).
+ * Ce qui est dehors avec cette sortie, et les pièces numérotées parties avec une autre sortie (pas encore
+ * rendues) : même activité, plus les casques de l'autre activité.
  */
 export async function etatSortie(
 	cle: string,
@@ -154,10 +167,10 @@ export async function etatSortie(
 	const ici = lignes.find((l) => l.cle === cle);
 	const ailleurs: Record<string, string> = {};
 	for (const l of lignes) {
-		if (l.cle === cle || l.activite !== activite) continue;
-		for (const p of l.dehors) ailleurs[p] = l.evenement || l.cle;
+		if (l.cle === cle) continue;
+		for (const p of dehorsPour(l, activite)) ailleurs[p] = titrePour(l, activite);
 	}
-	return { coches: ici?.pieces ?? [], quantites: ici?.quantites ?? {}, ailleurs };
+	return { coches: ici?.dehors ?? [], quantites: ici?.quantitesDehors ?? {}, ailleurs };
 }
 
 /**
@@ -165,7 +178,7 @@ export async function etatSortie(
  * (Date · Heure · Action · Par · Clé · Événement · Activité · Détail). Une erreur ici n'annule pas l'action.
  */
 async function journaliser(
-	action: 'Sortie' | 'Retour' | 'Assignation',
+	action: 'Sortie' | 'Retour' | 'Assignation' | 'Demande de retour',
 	cible: { cle: string; evenement: string; activite: Activite },
 	membre: Membre,
 	detail: string
@@ -229,7 +242,8 @@ export async function nouvelleCleLibre(): Promise<string> {
 }
 
 /**
- * Enregistre ce qui part avec la sortie (remplace la liste précédente pour la même clé).
+ * Enregistre ce qui est dehors avec la sortie (remplace ce qui était dehors pour la même clé ; ce qui est
+ * déjà rentré reste noté, sauf si on le ressort).
  * `ids` : pièces numérotées cochées ; `quantites` : nombre de chaque matériel sans numéro.
  * Renvoie une erreur lisible ou null.
  */
@@ -247,35 +261,61 @@ export async function enregistrerSortie(
 	if (choisis.some((id) => !numerotees.includes(id)) || Object.keys(quantites).some((id) => !aCompter.has(id))) {
 		return 'Une pièce cochée n’existe plus dans l’inventaire. Rechargez la page.';
 	}
-	const { ailleurs } = await etatSortie(cible.cle, cible.activite);
-	const pris = choisis.filter((id) => ailleurs[id]);
+	const { ailleurs, coches } = await etatSortie(cible.cle, cible.activite);
+	// Une pièce déjà dehors avec cette sortie peut y rester (double sortie d'avant, à régler en la décochant).
+	const pris = choisis.filter((id) => ailleurs[id] && !coches.includes(id));
 	if (pris.length) {
 		return `Déjà sorti pour une autre sortie : ${pris.map((id) => `${id} (${ailleurs[id]})`).join(', ')}.`;
 	}
 	// Ordre de l'inventaire, pour une liste lisible dans le Google Sheets.
-	choisis.sort((a, b) => numerotees.indexOf(a) - numerotees.indexOf(b));
-	const comptes = pieces
-		.filter((p) => p.quantite && (quantites[p.id] ?? 0) > 0)
-		.map((p) => `${p.id} ×${quantites[p.id]}`);
+	const parOrdre = (a: string, b: string) => numerotees.indexOf(a) - numerotees.indexOf(b);
+	choisis.sort(parOrdre);
 	const total = choisis.length + Object.values(quantites).reduce((a, n) => a + n, 0);
+	const avant = (await lignesSorties(true)).find((l) => l.cle === cible.cle);
+	// Déjà rentré : reste noté, mais une pièce qu'on ressort n'est plus « rentrée ».
+	const rentrees = (avant?.pieces ?? []).filter((p) => !avant?.dehors.includes(p) && !choisis.includes(p));
+	const rentreQ: Record<string, number> = {};
+	for (const [k, n] of Object.entries(avant?.quantites ?? {})) {
+		const r = n - (avant?.quantitesDehors[k] ?? 0);
+		if (r > 0) rentreQ[k] = r;
+	}
+	const toutQ = { ...rentreQ };
+	for (const [k, n] of Object.entries(quantites)) toutQ[k] = (toutQ[k] ?? 0) + n;
+	const toutes = [...choisis, ...rentrees].sort(parOrdre);
 	const valeurs = {
 		date: cible.date,
 		evenement: cible.evenement,
 		activite: NOM_ACTIVITE[cible.activite],
-		materiel: [...choisis, ...comptes].join(SEPARATEUR),
-		nombre: String(total),
+		materiel: ecrireListe(toutes, toutQ),
+		nombre: String(toutes.length + Object.values(toutQ).reduce((a, n) => a + n, 0)),
 		sorti_par: `${membre.prenom} ${membre.nom}`.trim(),
 		mis_a_jour_le: maintenant()
 	};
-	const existe = (await lignesSorties(true)).some((l) => l.cle === cible.cle);
-	if (existe) await modifierCellules('materielSorti', (l) => (l.cle ?? '').trim() === cible.cle, valeurs);
-	else await ajouterLigneNommee('materielSorti', { cle: cible.cle, ...valeurs });
-	await journaliser('Sortie', cible, membre, `${existe ? 'Liste modifiée' : 'Nouvelle sortie'} (${total}) : ${valeurs.materiel || 'aucune pièce'}`);
+	if (avant) {
+		const dejaRentre = rentrees.length > 0 || Object.keys(rentreQ).length > 0;
+		await modifierCellules('materielSorti', (l) => (l.cle ?? '').trim() === cible.cle, {
+			...valeurs,
+			rentre: ecrireListe(rentrees, rentreQ),
+			// Une pièce retirée ou ressortie n'est plus assignée à la personne d'avant.
+			assigne: ecrireAssignations(
+				avant.assignations.filter((a) =>
+					a.nombre
+						? (avant.quantitesDehors[a.piece] ?? 0) > 0 && (quantites[a.piece] ?? 0) > 0
+						: avant.dehors.includes(a.piece) && choisis.includes(a.piece)
+				)
+			),
+			rendu_le: total || !dejaRentre ? '' : avant.rendu || maintenant()
+		});
+	} else await ajouterLigneNommee('materielSorti', { cle: cible.cle, ...valeurs });
+	await journaliser('Sortie', cible, membre, `${avant ? 'Liste modifiée' : 'Nouvelle sortie'} (${total}) : ${ecrireListe(choisis, quantites) || 'aucune pièce'}`);
 	return null;
 }
 
 /** Date d'un événement (AAAA-MM-JJ) au format du Google Sheets (JJ/MM/AAAA). */
 export const dateFr = (iso: string) => (iso ? iso.split('-').reverse().join('/') : '');
+
+/** Où est une pièce sortie ; `aussi` : autre sortie où elle est notée dehors en même temps (à corriger). */
+export type OuEst = { cle: string; libelle: string; prenom: string; titre: string; qui?: string; aussi?: string };
 
 /** Une sortie dont du matériel n'est pas encore revenu. */
 export type SortieOuverte = {
@@ -293,7 +333,8 @@ export type SortieOuverte = {
 
 /**
  * État du matériel d'une activité : où est chaque pièce numérotée sortie, combien de matériel sans numéro
- * est dehors, et les sorties pas encore entièrement revenues (les plus récentes d'abord).
+ * est dehors, et les sorties pas encore entièrement revenues (les plus récentes d'abord). Un casque sorti
+ * dans l'autre activité apparaît aussi dehors ici.
  */
 export async function etatMateriel(
 	activite: Activite,
@@ -301,28 +342,34 @@ export async function etatMateriel(
 	encadrants: Record<string, string> = {}
 ): Promise<{
 	inventaire: CategorieInventaire[];
-	ouLes: Record<string, { cle: string; libelle: string; prenom: string; titre: string; qui?: string }>;
+	ouLes: Record<string, OuEst>;
 	dehorsSansNumero: Record<string, number>;
 	ouvertes: SortieOuverte[];
 }> {
 	const [inv, lignes] = await Promise.all([inventaire(activite), lignesSorties(true)]);
-	const ouLes: Record<string, { cle: string; libelle: string; prenom: string; titre: string; qui?: string }> = {};
+	const ouLes: Record<string, OuEst> = {};
 	const dehorsSansNumero: Record<string, number> = {};
 	const ouvertes: SortieOuverte[] = [];
-	for (const l of lignes) {
-		if (l.activite !== activite) continue;
+	// Les sorties de l'activité d'abord, puis l'autre activité (pour ses casques).
+	const triees = [...lignes.filter((l) => l.activite === activite), ...lignes.filter((l) => l.activite !== activite)];
+	for (const l of triees) {
 		const nb = l.dehors.length + Object.values(l.quantitesDehors).reduce((a, n) => a + n, 0);
 		if (!nb) continue;
 		// Étiquette : prénom de l'encadrant principal (premier encadrant de l'événement, sinon qui a sorti
 		// le matériel) et titre de la sortie.
 		const principal = (encadrants[l.cle] ?? '').split(',')[0].trim() || l.sortiPar;
 		const prenom = principal.split(/\s+/)[0] ?? '';
-		const titre = l.evenement || l.cle;
+		const titre = titrePour(l, activite);
 		const libelle = [prenom, titre].filter(Boolean).join(' · ');
-		for (const p of l.dehors) {
+		for (const p of dehorsPour(l, activite)) {
+			if (ouLes[p]) {
+				ouLes[p].aussi = titre;
+				continue;
+			}
 			const qui = l.assignations.find((a) => a.piece === p && !a.nombre)?.nom;
 			ouLes[p] = { cle: l.cle, libelle, prenom, titre, ...(qui ? { qui } : {}) };
 		}
+		if (l.activite !== activite) continue;
 		for (const [k, n] of Object.entries(l.quantitesDehors)) dehorsSansNumero[k] = (dehorsSansNumero[k] ?? 0) + n;
 		ouvertes.push({
 			cle: l.cle,
@@ -419,6 +466,36 @@ export async function assignerMateriel(
 		mis_a_jour_le: maintenant()
 	});
 	await journaliser('Assignation', ligne, membre, `À ${personne.nom} : ${ecrireListe(choisis, quantites) || 'plus rien'}`);
+	return null;
+}
+
+/** Ce qu'une personne a encore d'une sortie : « Casque EV 3 », « Dégaines ×2 ». */
+const encoreChez = (l: LigneSortie, email: string): string[] =>
+	l.assignations
+		.filter((a) => a.email === email)
+		.flatMap((a) => {
+			if (!a.nombre) return l.dehors.includes(a.piece) ? [a.piece] : [];
+			const n = Math.min(a.nombre, l.quantitesDehors[a.piece] ?? 0);
+			return n > 0 ? [`${a.piece} ×${n}`] : [];
+		});
+
+/**
+ * Demande par e-mail à une personne de rendre ce qu'elle a encore d'une sortie (`envoyer` fait l'envoi),
+ * puis le note dans le journal. Renvoie une erreur lisible ou null.
+ */
+export async function demanderRetour(
+	cle: string,
+	activite: Activite,
+	personne: { email: string; nom: string },
+	membre: Membre,
+	envoyer: (d: { pieces: string[]; sortie: string; date: string }) => Promise<void>
+): Promise<string | null> {
+	const ligne = (await lignesSorties(true)).find((l) => l.cle === cle);
+	if (!ligne || ligne.activite !== activite) return 'Sortie introuvable.';
+	const pieces = encoreChez(ligne, personne.email.trim().toLowerCase());
+	if (!pieces.length) return `${personne.nom} n’a plus de matériel de cette sortie.`;
+	await envoyer({ pieces, sortie: ligne.evenement || ligne.cle, date: ligne.date });
+	await journaliser('Demande de retour', ligne, membre, `E-mail à ${personne.nom} : ${pieces.join(SEPARATEUR)}`);
 	return null;
 }
 

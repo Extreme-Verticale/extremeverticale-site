@@ -136,13 +136,13 @@
                         class="cm-piece"
                         class:coche={choix.has(p.id)}
                         aria-pressed={choix.has(p.id)}
-                        disabled={!!pris}
+                        disabled={!!pris && !choix.has(p.id)}
                         title={pris ? `Déjà sorti : ${pris}` : ""}
                         onclick={() => basculer(p.id)}
                     >
                         <span class="cm-coche" aria-hidden="true">{choix.has(p.id) ? "✓" : ""}</span>
                         {p.etiquette}
-                        {#if pris}<span class="cm-ailleurs">{pris}</span>{/if}
+                        {#if pris}<span class="cm-ailleurs">{choix.has(p.id) ? "aussi : " : ""}{pris}</span>{/if}
                     </button>
                 {/each}
             </div>

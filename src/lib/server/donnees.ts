@@ -123,6 +123,11 @@ function versSortie(l: Ligne): Sortie {
 	};
 }
 
+/** Colonne « Affiche public » = « oui » : l'événement apparaît sur la page d'accueil. */
+function estPublic(l: Ligne): boolean {
+	return /^oui$/i.test((l.affiche_public ?? '').trim());
+}
+
 /** Colonne « Archivé » = « oui » : l'événement n'apparaît plus nulle part sur le site. */
 function estArchive(l: Ligne): boolean {
 	return /^oui$/i.test((l.archive ?? '').trim());
@@ -197,6 +202,7 @@ export type NouvelEvenement = {
 	commentairePublic: string;
 	autoLimite: boolean;
 	inscription: boolean;
+	affichePublic: boolean; // colonne « Affiche public » : visible dans « Actualités » sur la page d'accueil
 };
 
 /**
@@ -216,7 +222,8 @@ export async function creerEvenement(e: NouvelEvenement): Promise<string> {
 		encadrants: e.encadrant,
 		commentaire_pour_membres_uniquement: e.commentaire,
 		commentaire_public: e.commentairePublic,
-		auto_limite_inscription: e.autoLimite ? 'oui' : ''
+		auto_limite_inscription: e.autoLimite ? 'oui' : '',
+		affiche_public: e.affichePublic ? 'oui' : ''
 	});
 	await numeroterColonne('sorties', 'cle', 'S-');
 	const lignes = await lireFeuille('sorties', { frais: true });
@@ -227,13 +234,14 @@ export async function creerEvenement(e: NouvelEvenement): Promise<string> {
 /** Un événement de l'onglet « Evenements » par sa clé (archivé ou non, toutes dates). Lecture sans cache. */
 export async function chargerEvenement(
 	cle: string
-): Promise<(Sortie & { inscription: boolean; archive: boolean; commentairePublic: string }) | null> {
+): Promise<(Sortie & { inscription: boolean; archive: boolean; affichePublic: boolean; commentairePublic: string }) | null> {
 	const ligne = (await lireFeuille('sorties', { frais: true })).find((l) => (l.cle ?? '').trim() === cle);
 	if (!ligne) return null;
 	return {
 		...versSortie(ligne),
 		inscription: /^oui$/i.test((ligne.necessite_inscription ?? '').trim()),
 		archive: estArchive(ligne),
+		affichePublic: estPublic(ligne),
 		commentairePublic: (ligne.commentaire_public ?? '').trim()
 	};
 }
@@ -252,7 +260,8 @@ export async function modifierEvenement(cle: string, e: NouvelEvenement): Promis
 		encadrants: e.encadrant,
 		commentaire_pour_membres_uniquement: e.commentaire,
 		commentaire_public: e.commentairePublic,
-		auto_limite_inscription: e.autoLimite ? 'oui' : ''
+		auto_limite_inscription: e.autoLimite ? 'oui' : '',
+		affiche_public: e.affichePublic ? 'oui' : ''
 	});
 }
 
@@ -271,7 +280,7 @@ export async function chargerActualites(): Promise<Actualite[] | null> {
 	if (!lignes) return null;
 	const jour = aujourdhui();
 	return lignes
-		.filter((l) => !estArchive(l) && /^oui$/i.test((l.affiche_public ?? '').trim()))
+		.filter((l) => !estArchive(l) && estPublic(l))
 		.map((l) => {
 			const date = lireDate(l.date ?? '');
 			const nom = (l.nom ?? l.nom_de_la_sortie ?? '').trim();

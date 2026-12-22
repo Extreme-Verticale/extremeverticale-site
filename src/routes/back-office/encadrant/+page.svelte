@@ -1,8 +1,24 @@
 <script lang="ts">
+    import { page } from "$app/state";
     import CarteEvenement from "#lib/CarteEvenement.svelte";
     import type { PageProps } from "./$types";
 
     let { data }: PageProps = $props();
+    // Retour après « Sortir » ou « Rentrer du matériel » (?materiel=sorti|rentre).
+    const MESSAGES: Record<string, string> = {
+        sorti: "La sortie de matériel est enregistrée.",
+        rentre: "Le retour du matériel est enregistré.",
+    };
+    // Retour après « Créer un événement » (?cree=S-005).
+    const cree = $derived(page.url.searchParams.get("cree"));
+    const nomCree = $derived(data.evenements?.find((e) => e.cle === cree)?.nom);
+    const message = $derived(
+        cree
+            ? nomCree
+                ? `L’événement « ${nomCree} » est créé.`
+                : "L’événement est créé."
+            : MESSAGES[page.url.searchParams.get("materiel") ?? ""],
+    );
 </script>
 
 <svelte:head>
@@ -13,6 +29,7 @@
 <section class="section bo-section">
     <div class="conteneur">
         <h1 class="visuellement-cache">Mon espace encadrant</h1>
+        {#if message}<p class="bo-message-ok" role="status">{message}</p>{/if}
         <div class="bo-accueil-encadrant">
             <a class="bo-tuile" href="/back-office/encadrant/evenement">
                 <span class="bo-tuile-icone" aria-hidden="true">
