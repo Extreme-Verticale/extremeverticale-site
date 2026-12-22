@@ -164,7 +164,7 @@
                                 misAJour: "",
                             })),
                     ].sort((x, y) => x.tri.localeCompare(y.tri))}
-                    <h4 class="bo-vue-titre">Sorties en cours</h4>
+                    <h4 class="bo-vue-titre">Événements en cours</h4>
                     {#if sorties.length === 0}
                         <p class="bo-bientot">
                             Aucune sortie pour l’instant&nbsp;:
@@ -342,7 +342,7 @@
                         <!-- Sortie choisie depuis sa carte : son nom est dans le titre -->
                         {@render actionsSortie(data.aAssigner.cle, true)}
                     {:else}
-                    <ul class="bo-liste-sorties" aria-label="Sorties en cours">
+                    <ul class="bo-liste-sorties" aria-label="Événements en cours">
                         {#each data.etat.ouvertes as o (o.cle)}
                             <li>
                                 <a
