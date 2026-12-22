@@ -295,8 +295,8 @@
                                                                         <button
                                                                             type="submit"
                                                                             class="bouton bo-petit-bouton"
-                                                                            aria-label="Envoyer un email à {a.nom} pour demander le retour du matériel"
-                                                                            disabled={!!envoiRelance}>{envoiRelance === id ? "Envoi…" : relance && "ok" in relance ? "✓ Envoyé" : "Envoyer un email"}</button
+                                                                            aria-label="Envoyer un email de rappel à {a.nom} pour demander le retour du matériel"
+                                                                            disabled={!!envoiRelance}>{envoiRelance === id ? "Envoi…" : relance && "ok" in relance ? "✓ Envoyé" : "Envoyer un email de rappel"}</button
                                                                         >
                                                                     </form>
                                                                 {/if}
