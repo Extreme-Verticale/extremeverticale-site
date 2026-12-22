@@ -1,12 +1,28 @@
 <script lang="ts">
     import { enhance } from "$app/forms";
     let filtrePersonne = $state("");
-    let envoiRelance = $state(false);
+    let envoiRelance = $state(""); // e-mail de la personne à qui la demande part
     import CocherMateriel from "#lib/CocherMateriel.svelte";
     import type { PageProps } from "./$types";
     import { page } from "$app/state";
 
     let { data, form }: PageProps = $props();
+
+    // Après « Assigner à … » (?assigne=1) : on repart de zéro, sans personne choisie ni recherche.
+    $effect(() => {
+        if (page.url.searchParams.has("assigne")) filtrePersonne = "";
+    });
+
+    // Nom de la sortie choisie, pour le titre « Gérer le matériel - … ».
+    const nomSortie = $derived(
+        data.vue === "assigner"
+            ? data.aAssigner?.evenement || data.aAssigner?.cle || ""
+            : data.choisi
+              ? data.choisi.nom || data.choisi.lieu
+              : data.libreChoisie?.cle
+                ? data.libreChoisie.motif
+                : "",
+    );
 
     const dateCourte = (iso: string) => {
         const [a, m, j] = iso.split("-");
@@ -19,6 +35,21 @@
     <meta name="robots" content="noindex, nofollow" />
 </svelte:head>
 
+<!-- Les actions d'une sortie, sous son titre ; « Assigner » seulement si du matériel est dehors -->
+{#snippet actionsSortie(cle: string, libre: boolean, dehors: boolean)}
+    {@const c = encodeURIComponent(cle)}
+    {@const base = `?type=${data.typeChoisi}`}
+    <div class="bo-actions-sortie" role="navigation" aria-label="Gérer le matériel de la sortie">
+        <a
+            aria-current={data.vue === "sortir" ? "page" : undefined}
+            href={libre ? `${base}&vue=sortir&mode=libre&sortie=${c}` : `${base}&vue=sortir&evenement=${c}`}>Sortir / rentrer du matériel</a
+        >
+        {#if dehors}
+            <a aria-current={data.vue === "assigner" ? "page" : undefined} href="{base}&vue=assigner&sortie={c}">Assigner le matériel</a>
+        {/if}
+    </div>
+{/snippet}
+
 <section class="section bo-section">
     <div class="conteneur">
         <h1 class="visuellement-cache">Gérer les sorties matériel</h1>
@@ -26,7 +57,18 @@
         <!-- 2. Gérer les sorties matériel (onglet « Matériel sorti ») -->
         <div class="bo-materiel bo-partie-haut">
             <div class="bo-entete-partie">
-                <h3>Gérer les sorties matériel{data.typeChoisi ? ` ${data.typeChoisi}` : ""}</h3>
+                <!-- Une seule ligne : le titre de la vue (la sortie choisie), et le retour à droite -->
+                <h3>
+                    {#if !data.typeChoisi || data.vue === "etat"}
+                        Gérer les sorties matériel{data.typeChoisi ? ` ${data.typeChoisi}` : ""}
+                    {:else if nomSortie}
+                        Gérer le matériel - <span class="bo-vue-sortie">{nomSortie}</span>
+                    {:else if data.vue === "assigner"}
+                        Assigner du matériel
+                    {:else}
+                        Sortir du matériel{data.libre ? " sans événement" : ""}
+                    {/if}
+                </h3>
                 <a class="bouton bo-petit-bouton bo-lien-archives" href="/back-office/encadrant"
                     ><span aria-hidden="true">←</span> Mon espace encadrant</a
                 >
@@ -118,12 +160,8 @@
                                             class="bouton bo-petit-bouton"
                                             href={o.libre
                                                 ? `?type=${data.typeChoisi}&vue=sortir&mode=libre&sortie=${encodeURIComponent(o.cle)}`
-                                                : `?type=${data.typeChoisi}&vue=sortir&evenement=${encodeURIComponent(o.cle)}`}>Sortir du matériel</a
+                                                : `?type=${data.typeChoisi}&vue=sortir&evenement=${encodeURIComponent(o.cle)}`}>Gérer le matériel</a
                                         >
-                                        {#if o.nombre > 0}
-                                            <a class="bouton bo-petit-bouton" href="?type={data.typeChoisi}&vue=rentrer&sortie={encodeURIComponent(o.cle)}">Rentrer du matériel</a>
-                                            <a class="bouton bo-petit-bouton" href="?type={data.typeChoisi}&vue=assigner&sortie={encodeURIComponent(o.cle)}">Assigner</a>
-                                        {/if}
                                     </div>
                                 </li>
                             {/each}
@@ -156,8 +194,6 @@
                     {/each}
                 {/if}
             {:else if data.typeChoisi && data.vue === "assigner"}
-                <a class="bo-retour-etat" href="?type={data.typeChoisi}"><span aria-hidden="true">←</span> État du matériel</a>
-                <h4 class="bo-vue-titre">Assigner du matériel</h4>
                 {#if !data.etat}
                     <p class="bo-bientot">L’état du matériel est momentanément indisponible.</p>
                 {:else if page.url.searchParams.get("sortie") && !data.aAssigner}
@@ -177,11 +213,8 @@
                     <p class="bo-bientot">Aucun matériel n’est sorti : sortez d’abord du matériel.</p>
                 {:else}
                     {#if data.aAssigner}
-                        <!-- Sortie choisie depuis sa carte : on n'affiche qu'elle -->
-                        <div class="bo-sortie-choisie">
-                            <strong>{data.aAssigner.evenement || data.aAssigner.cle}</strong>
-                            <span class="petit">{data.aAssigner.date}{data.aAssigner.libre ? " · sans événement" : ""} · {data.aAssigner.nombre} pièce{data.aAssigner.nombre > 1 ? "s" : ""} dehors</span>
-                        </div>
+                        <!-- Sortie choisie depuis sa carte : son nom est dans le titre -->
+                        {@render actionsSortie(data.aAssigner.cle, data.aAssigner.libre, true)}
                     {:else}
                     <ul class="bo-liste-sorties" aria-label="Sorties en cours">
                         {#each data.etat.ouvertes as o (o.cle)}
@@ -223,7 +256,10 @@
                                     <a
                                         class:choisie={data.personne?.email === p.email}
                                         aria-current={data.personne?.email === p.email ? "true" : undefined}
-                                        href="?type={data.typeChoisi}&vue=assigner&sortie={encodeURIComponent(data.aAssigner.cle)}&pour={encodeURIComponent(p.email)}"
+                                        title={data.personne?.email === p.email ? "Cliquer pour désélectionner" : undefined}
+                                        href="?type={data.typeChoisi}&vue=assigner&sortie={encodeURIComponent(data.aAssigner.cle)}{data.personne?.email === p.email
+                                            ? ''
+                                            : `&pour=${encodeURIComponent(p.email)}`}"
                                         >{p.nom}</a
                                     >
                                 </li>
@@ -235,58 +271,61 @@
 
                     {#if data.aAssigner}
                         {@const a = data.aAssigner}
+                        {#if page.url.searchParams.has("assigne") && !data.personne && !form?.relance}
+                            <p class="bo-message-ok" role="status">L’assignation est enregistrée.</p>
+                        {/if}
                         {#if a.assignations.length}
                             <div class="bo-assignations">
                                 <p class="cm-demandes-titre">Assigné</p>
                                 <ul>
-                                    {#each [...new Set(a.assignations.map((x) => x.nom))] as nom (nom)}
-                                        <li>
-                                            <strong>{nom}</strong> :
-                                            {a.assignations
-                                                .filter((x) => x.nom === nom)
-                                                .map((x) => (x.nombre ? `${x.piece} ×${x.nombre}` : x.piece))
-                                                .join(", ")}
-                                        </li>
-                                    {/each}
-                                </ul>
-                                {#if data.personne}
-                                    {@const pe = data.personne}
-                                    <!-- Demande de retour par e-mail : ce que la personne a encore de cette sortie -->
-                                    {@const aRendre = a.assignations
-                                        .filter((x) => x.email === pe.email)
-                                        .flatMap((x) => {
+                                    {#each [...new Map(a.assignations.map((x) => [x.email, x.nom]))] as [email, nom] (email)}
+                                        {@const siennes = a.assignations.filter((x) => x.email === email)}
+                                        <!-- Demande de retour par e-mail : ce que la personne a encore de cette sortie -->
+                                        {@const aRendre = siennes.flatMap((x) => {
                                             const n = Math.min(x.nombre, a.quantitesDehors[x.piece] ?? 0);
                                             return x.nombre ? (n ? [`${x.piece} ×${n}`] : []) : a.dehors.includes(x.piece) ? [x.piece] : [];
                                         })}
-                                    {@const relance = form?.relance?.email === pe.email ? form.relance : null}
-                                    {#if aRendre.length}
-                                    <form
-                                        class="bo-relance"
-                                        method="POST"
-                                        action="?type={data.typeChoisi}&vue=assigner&sortie={encodeURIComponent(a.cle)}&pour={encodeURIComponent(pe.email)}&/relancer"
-                                        use:enhance={({ cancel }) => {
-                                            if (!confirm(`Envoyer un e-mail à ${pe.nom} pour demander le retour de : ${aRendre.join(", ")} ?`)) return cancel();
-                                            envoiRelance = true;
-                                            return async ({ update }) => {
-                                                await update({ reset: false });
-                                                envoiRelance = false;
-                                            };
-                                        }}
-                                    >
-                                        <input type="hidden" name="activite" value={data.typeChoisi} />
-                                        <input type="hidden" name="cle" value={a.cle} />
-                                        <input type="hidden" name="pour" value={pe.email} />
-                                        <button type="submit" class="bouton bo-petit-bouton" disabled={envoiRelance}>
-                                            {envoiRelance ? "Envoi…" : "Envoyer un email pour demander le retour du matériel"}
-                                        </button>
-                                        {#if relance && "ok" in relance}
-                                            <span class="bo-ok" role="status">E-mail envoyé à {pe.nom}.</span>
-                                        {:else if relance && "erreur" in relance}
-                                            <span class="bo-erreur" role="alert">{relance.erreur}</span>
-                                        {/if}
-                                    </form>
-                                    {/if}
-                                {/if}
+                                        {@const relance = form?.relance?.email === email ? form.relance : null}
+                                        <li>
+                                            <span class="bo-assigne-qui">
+                                                <strong>{nom}</strong> :
+                                                {siennes.map((x) => (x.nombre ? `${x.piece} ×${x.nombre}` : x.piece)).join(", ")}
+                                            </span>
+                                            {#if !data.personne && aRendre.length}
+                                                <form
+                                                    class="bo-relance"
+                                                    method="POST"
+                                                    action="?type={data.typeChoisi}&vue=assigner&sortie={encodeURIComponent(a.cle)}&/relancer"
+                                                    use:enhance={({ cancel }) => {
+                                                        if (!confirm(`Envoyer un e-mail à ${nom} pour demander le retour de : ${aRendre.join(", ")} ?`)) return cancel();
+                                                        envoiRelance = email;
+                                                        return async ({ update }) => {
+                                                            await update({ reset: false });
+                                                            envoiRelance = "";
+                                                        };
+                                                    }}
+                                                >
+                                                    <input type="hidden" name="activite" value={data.typeChoisi} />
+                                                    <input type="hidden" name="cle" value={a.cle} />
+                                                    <input type="hidden" name="pour" value={email} />
+                                                    <button
+                                                        type="submit"
+                                                        class="bouton bo-petit-bouton"
+                                                        aria-label="Envoyer un email à {nom} pour demander le retour du matériel"
+                                                        disabled={!!envoiRelance}
+                                                    >
+                                                        {envoiRelance === email ? "Envoi…" : "Envoyer un email pour demander le retour du matériel"}
+                                                    </button>
+                                                    {#if relance && "ok" in relance}
+                                                        <span class="bo-ok" role="status">E-mail envoyé.</span>
+                                                    {:else if relance && "erreur" in relance}
+                                                        <span class="bo-erreur" role="alert">{relance.erreur}</span>
+                                                    {/if}
+                                                </form>
+                                            {/if}
+                                        </li>
+                                    {/each}
+                                </ul>
                             </div>
                         {/if}
                         {#if data.personne}
@@ -329,85 +368,9 @@
                         {/if}
                     {/if}
                 {/if}
-            {:else if data.typeChoisi && data.vue === "rentrer"}
-                <a class="bo-retour-etat" href="?type={data.typeChoisi}"><span aria-hidden="true">←</span> État du matériel</a>
-                <h4 class="bo-vue-titre">Rentrer du matériel</h4>
-                {#if !data.etat}
-                    <p class="bo-bientot">L’état du matériel est momentanément indisponible.</p>
-                {:else if page.url.searchParams.get("sortie") && !data.aRentrer}
-                    {@const cleVide = page.url.searchParams.get("sortie") ?? ""}
-                    {@const ev = (data.evenements ?? []).find((e) => e.cle === cleVide)}
-                    {#if ev}
-                        <div class="bo-sortie-choisie">
-                            <strong>{ev.nom || ev.lieu}</strong>
-                            <span class="petit">{dateCourte(ev.date)} · aucun matériel sorti</span>
-                        </div>
-                    {/if}
-                    <p class="bo-bientot">Aucun matériel n’est sorti pour cet événement : il n’y a rien à rentrer.</p>
-                    <p>
-                        <a class="bouton bo-petit-bouton" href="?type={data.typeChoisi}&vue=sortir&evenement={encodeURIComponent(cleVide)}">Sortir du matériel</a>
-                    </p>
-                {:else if data.etat.ouvertes.length === 0}
-                    <p class="bo-bientot">Tout le matériel est rentré.</p>
-                {:else}
-                    {#if data.aRentrer}
-                        <!-- Sortie choisie depuis sa carte : on n'affiche qu'elle -->
-                        <div class="bo-sortie-choisie">
-                            <strong>{data.aRentrer.evenement || data.aRentrer.cle}</strong>
-                            <span class="petit">{data.aRentrer.date}{data.aRentrer.libre ? " · sans événement" : ""} · {data.aRentrer.nombre} pièce{data.aRentrer.nombre > 1 ? "s" : ""} dehors</span>
-                        </div>
-                    {:else}
-                    <ul class="bo-liste-sorties" aria-label="Sorties en cours">
-                        {#each data.etat.ouvertes as o (o.cle)}
-                            <li>
-                                <a
-                                    href="?type={data.typeChoisi}&vue=rentrer&sortie={encodeURIComponent(o.cle)}"
-                                >
-                                    <strong>{o.evenement || o.cle}</strong>
-                                    <span class="petit">{o.date}{o.libre ? " · sans événement" : ""} · {o.nombre} pièce{o.nombre > 1 ? "s" : ""} dehors</span>
-                                </a>
-                            </li>
-                        {/each}
-                    </ul>
-                    {/if}
-                    {#if data.aRentrer}
-                        {@const r = data.aRentrer}
-                        {#key r.cle}
-                            <p class="bo-rentrer-aide">
-                                Cochez chaque pièce que vous avez bien rentrée, puis validez. Ce qui reste décoché reste dehors.
-                            </p>
-                            <CocherMateriel
-                                cle={r.cle}
-                                inventaire={data.etat.inventaire
-                                    .map((g) => ({
-                                        ...g,
-                                        pieces: g.pieces.filter((p) =>
-                                            g.quantites ? (r.quantitesDehors[p.id] ?? 0) > 0 : r.dehors.includes(p.id),
-                                        ),
-                                    }))
-                                    .filter((g) => g.pieces.length)}
-                                coches={[]}
-                                quantites={{}}
-                                max={r.quantitesDehors}
-                                ailleurs={{}}
-                                demandes={[]}
-                                boutonTexte="Valider le retour"
-                                toujoursActif
-                                action="?type={data.typeChoisi}&vue=rentrer&sortie={encodeURIComponent(r.cle)}&/rentrer"
-                                resultat={form?.sortie ?? null}
-                            >
-                                {#snippet champs()}
-                                    <input type="hidden" name="activite" value={data.typeChoisi} />
-                                {/snippet}
-                            </CocherMateriel>
-                        {/key}
-                    {/if}
-                {/if}
             {:else}
             {#if data.typeChoisi}
                 <!-- Matériel lié à un événement, ou sorti sans événement -->
-                <a class="bo-retour-etat" href="?type={data.typeChoisi}"><span aria-hidden="true">←</span> État du matériel</a>
-                <h4 class="bo-vue-titre">{data.libre ? "Sortir du matériel sans événement" : "Sortir du matériel"}</h4>
             {/if}
 
             {#if data.autorises.length === 0}
@@ -422,10 +385,11 @@
                             <a href="?type={data.typeChoisi}&vue=sortir&mode=libre&sortie=nouvelle">créez une sortie sans événement</a>.
                         </p>
                     {:else if data.libreChoisie.cle}
-                        <div class="bo-sortie-choisie">
-                            <strong>{data.libreChoisie.motif}</strong>
-                            <span class="petit">sans événement</span>
-                        </div>
+                        {@render actionsSortie(
+                            data.libreChoisie.cle,
+                            true,
+                            !!data.cocherLibre && (data.cocherLibre.coches.length > 0 || Object.values(data.cocherLibre.quantites).some((n) => n > 0)),
+                        )}
                     {/if}
 
                     {#if data.libreChoisie && data.cocherLibre}
@@ -437,14 +401,18 @@
                                 coches={data.cocherLibre.coches}
                                 quantites={data.cocherLibre.quantites}
                                 ailleurs={data.cocherLibre.ailleurs}
+                                assignes={data.cocherLibre.assignes}
                                 demandes={[]}
                                 nouvelle={!lc.cle}
+                                mouvements={!!lc.cle}
                                 action="?type={data.typeChoisi}&mode=libre&sortie={lc.cle || 'nouvelle'}&/sortir"
                                 resultat={form?.sortie ?? null}
                             >
                                 {#snippet champs()}
                                     <input type="hidden" name="libre" value="1" />
                                     <input type="hidden" name="activite" value={data.typeChoisi} />
+                                    {#if !lc.cle}
+                                    <!-- Nouvelle sortie seulement : ensuite, la date et le nom ne changent plus ici -->
                                     <div class="bo-libre-champs">
                                         <label class="bo-champ">
                                             <span>Date</span>
@@ -462,6 +430,7 @@
                                             />
                                         </label>
                                     </div>
+                                    {/if}
                                 {/snippet}
                             </CocherMateriel>
                         {/key}
@@ -480,12 +449,15 @@
                 </p>
             {:else}
                 {#if data.choisi}
-                    <div class="bo-sortie-choisie">
-                        <strong>{data.choisi.nom || data.choisi.lieu}</strong>
-                        <span class="petit">{dateCourte(data.choisi.date)}{data.choisi.lieu && data.choisi.nom ? ` · ${data.choisi.lieu}` : ""}</span>
-                    </div>
+                    {#if data.typeChoisi}
+                        {@render actionsSortie(
+                            data.choisi.cle,
+                            false,
+                            !!data.cocher && (data.cocher.coches.length > 0 || Object.values(data.cocher.quantites).some((n) => n > 0)),
+                        )}
+                    {/if}
                 {:else}
-                    <p class="bo-bientot">Choisissez une sortie dans « État du matériel » et touchez « Sortir du matériel ».</p>
+                    <p class="bo-bientot">Choisissez une sortie dans « État du matériel » et touchez « Gérer le matériel ».</p>
                 {/if}
 
                 {#if data.choisi && data.typeChoisi}
@@ -497,7 +469,9 @@
                             coches={data.cocher.coches}
                             quantites={data.cocher.quantites}
                             ailleurs={data.cocher.ailleurs}
+                            assignes={data.cocher.assignes}
                             demandes={data.cocher.demandes}
+                            mouvements
                             action="?type={data.typeChoisi}&evenement={encodeURIComponent(data.choisi.cle)}&/sortir"
                             resultat={form?.sortie ?? null}
                         />

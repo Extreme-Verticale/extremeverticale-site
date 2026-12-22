@@ -16,7 +16,6 @@ import {
   estSortieLibre,
   etatMateriel,
   etatSortie,
-  rentrerMateriel,
   inventaire,
   nouvelleCleLibre,
   sortiesLibres,
@@ -81,17 +80,19 @@ export const load: PageServerLoad = async ({ locals, url }) => {
       );
     }
   }
+  const encadrants = Object.fromEntries((evenements ?? []).map((e) => [e.cle, e.encadrant]));
   // Tout l'inventaire de l'activité à cocher pour la sortie, et un résumé de ce que les inscrits ont demandé.
   type Cocher = {
     inventaire: Awaited<ReturnType<typeof inventaire>>;
     coches: string[];
     quantites: Record<string, number>;
     ailleurs: Record<string, string>;
+    assignes: Record<string, string>;
   };
   let cocher: (Cocher & { demandes: { libelle: string; nombre: number; detail: string }[] }) | null = null;
   if (typeChoisi && choisi) {
     try {
-      const [inv, etat] = await Promise.all([inventaire(typeChoisi), etatSortie(choisi.cle, typeChoisi)]);
+      const [inv, etat] = await Promise.all([inventaire(typeChoisi), etatSortie(choisi.cle, typeChoisi, encadrants)]);
       const demandes = piecesDe(typeChoisi)
         .filter(({ piece }) => piece !== "tailleCombi")
         .map(({ piece, libelle }) => {
@@ -126,7 +127,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
       if (libreChoisie) {
         const [inv, etat] = await Promise.all([
           inventaire(typeChoisi),
-          etatSortie(libreChoisie.cle || "—", typeChoisi),
+          etatSortie(libreChoisie.cle || "—", typeChoisi, encadrants),
         ]);
         cocherLibre = { inventaire: inv, ...etat };
       }
@@ -134,10 +135,10 @@ export const load: PageServerLoad = async ({ locals, url }) => {
       console.error("Matériel sorti : lecture impossible", e);
     }
   }
-  // Vue : « État du matériel » par défaut, « Sortir du matériel » ou « Rentrer du matériel ».
+  // Vue : « État du matériel » par défaut ; « sortir » : cocher ce qui sort, décocher ce qui rentre ; « assigner ».
   const vueDemandee = url.searchParams.get("vue");
-  const vue: "etat" | "sortir" | "rentrer" | "assigner" =
-    vueDemandee === "sortir" || vueDemandee === "rentrer" || vueDemandee === "assigner"
+  const vue: "etat" | "sortir" | "assigner" =
+    vueDemandee === "sortir" || vueDemandee === "assigner"
       ? vueDemandee
       : url.searchParams.has("evenement") || url.searchParams.has("mode")
         ? "sortir"
@@ -145,17 +146,11 @@ export const load: PageServerLoad = async ({ locals, url }) => {
   let etat: Awaited<ReturnType<typeof etatMateriel>> | null = null;
   if (typeChoisi && vue !== "sortir") {
     try {
-      etat = await etatMateriel(
-        typeChoisi,
-        Object.fromEntries((evenements ?? []).map((e) => [e.cle, e.encadrant])),
-      );
+      etat = await etatMateriel(typeChoisi, encadrants);
     } catch (e) {
       console.error("Matériel : lecture de l'état impossible", e);
     }
   }
-  // Rentrer : la sortie choisie (?sortie=S-004 ou M-001) et ce qui est encore dehors.
-  const aRentrer =
-    vue === "rentrer" ? (etat?.ouvertes.find((o) => o.cle === url.searchParams.get("sortie")) ?? null) : null;
   // Assigner : la sortie choisie, les personnes proposées (inscrits d'abord) et la personne choisie (?pour=e-mail).
   const aAssigner =
     vue === "assigner" ? (etat?.ouvertes.find((o) => o.cle === url.searchParams.get("sortie")) ?? null) : null;
@@ -183,7 +178,6 @@ export const load: PageServerLoad = async ({ locals, url }) => {
     personne,
     vue,
     etat,
-    aRentrer,
     libre,
     libres,
     libreChoisie,
@@ -218,12 +212,18 @@ export const actions: Actions = {
     if (sansEvenement) {
       const activite = form.get("activite");
       if (activite !== "canyon" && activite !== "escalade") return fail(400, { sortie: { erreur: "Activité inconnue." } });
-      const date = texteDe(form, "date", 10);
-      const motif = texteDe(form, "motif", 120);
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail(400, { sortie: { erreur: "Indiquez la date." } });
-      if (!motif) return fail(400, { sortie: { erreur: "Indiquez le nom de la sortie." } });
-      if (cle && !estSortieLibre(cle)) return fail(400, { sortie: { erreur: "Sortie introuvable." } });
-      cible = { cle, date: dateFr(date), evenement: motif, activite };
+      if (cle) {
+        // Sortie existante : sa date et son nom ne se changent pas ici.
+        const connue = (await sortiesLibres(activite).catch(() => [])).find((l) => l.cle === cle);
+        if (!connue) return fail(404, { sortie: { erreur: "Sortie introuvable. Rechargez la page." } });
+        cible = { cle, date: connue.date, evenement: connue.motif, activite };
+      } else {
+        const date = texteDe(form, "date", 10);
+        const motif = texteDe(form, "motif", 120);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail(400, { sortie: { erreur: "Indiquez la date." } });
+        if (!motif) return fail(400, { sortie: { erreur: "Indiquez le nom de la sortie." } });
+        cible = { cle, date: dateFr(date), evenement: motif, activite };
+      }
     } else {
       const sortie = await chargerEvenementEncadrant(cle);
       const activite = sortie ? typeDeSortie(sortie.activite) : null;
@@ -246,35 +246,7 @@ export const actions: Actions = {
       return fail(500, { sortie: { erreur: "L’enregistrement a échoué. Réessayez dans un instant." } });
     }
     // Bien enregistré : retour sur « Mon espace encadrant », qui l'affiche.
-    redirect(303, "/back-office/encadrant?materiel=sorti");
-  },
-
-  // Rentrer du matériel : ce qui est revenu d'une sortie (colonne « Rentré » de « Matériel sorti »).
-  rentrer: async ({ locals, request }) => {
-    const membre = exigerEncadrant(locals.membre);
-    const form = await request.formData();
-    const activite = form.get("activite");
-    if (activite !== "canyon" && activite !== "escalade") return fail(400, { sortie: { erreur: "Activité inconnue." } });
-    if (!typesAutorises(membre).includes(activite)) {
-      return fail(403, { sortie: { erreur: `Seuls les encadrants ${activite} peuvent rentrer ce matériel.` } });
-    }
-    const cle = texteDe(form, "cle", 40);
-    const ids = form.getAll("piece").map((v) => String(v).slice(0, 80)).slice(0, 400);
-    const quantites: Record<string, number> = {};
-    for (const [k, v] of form) {
-      if (!k.startsWith("qte:")) continue;
-      const n = Number(v);
-      if (!Number.isInteger(n) || n < 0 || n > 99) return fail(400, { sortie: { erreur: "Nombre non valide." } });
-      if (n) quantites[k.slice(4, 84)] = n;
-    }
-    try {
-      const erreur = await rentrerMateriel(cle, activite, ids, quantites, membre);
-      if (erreur) return fail(400, { sortie: { erreur } });
-    } catch (e) {
-      console.error("Matériel : retour impossible", e);
-      return fail(500, { sortie: { erreur: "L’enregistrement a échoué. Réessayez dans un instant." } });
-    }
-    redirect(303, "/back-office/encadrant?materiel=rentre");
+    redirect(303, "/back-office/encadrant?materiel=ok");
   },
 
   // Assigner du matériel à une personne (colonne « Assigné » de « Matériel sorti »).
@@ -305,7 +277,8 @@ export const actions: Actions = {
       console.error("Matériel : assignation impossible", e);
       return fail(500, { sortie: { erreur: "L’enregistrement a échoué. Réessayez dans un instant." } });
     }
-    return { sortie: { ok: true as const } };
+    // Bien enregistré : même page, sans personne choisie, pour passer à la suivante.
+    redirect(303, `?type=${activite}&vue=assigner&sortie=${encodeURIComponent(cle)}&assigne=1`);
   },
 
   // Demander par e-mail à une personne de rendre ce qu'elle a encore d'une sortie.

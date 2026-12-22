@@ -10,6 +10,7 @@
         coches,
         quantites = {},
         ailleurs,
+        assignes = {},
         demandes,
         action,
         resultat = null,
@@ -17,13 +18,15 @@
         nouvelle = false,
         max,
         boutonTexte = "Enregistrer",
-        toujoursActif = false,
+        mouvements = false,
     }: {
         cle: string;
         inventaire: { categorie: string; pieces: Piece[]; quantites?: true }[];
         coches: string[];
         quantites?: Record<string, number>;
         ailleurs: Record<string, string>;
+        /** À qui chaque pièce dehors est assignée. */
+        assignes?: Record<string, string>;
         demandes: { libelle: string; nombre: number; detail: string }[];
         action: string;
         resultat?: { ok?: boolean; nombre?: number; erreur?: string } | null;
@@ -31,11 +34,11 @@
         champs?: import("svelte").Snippet;
         /** Nouvelle sortie : on peut enregistrer dès qu'une pièce est cochée. */
         nouvelle?: boolean;
-        /** Nombre maximum par matériel sans numéro (retour : ce qui est dehors). */
+        /** Nombre maximum par matériel sans numéro (assigner : ce qui est dehors). */
         max?: Record<string, number>;
         boutonTexte?: string;
-        /** Bouton actif même sans changement (retour : tout est pré-coché). */
-        toujoursActif?: boolean;
+        /** Sortie existante : cocher sort la pièce, décocher la rentre (l'aide et le résumé le disent). */
+        mouvements?: boolean;
     } = $props();
 
     // Ce qui est enregistré (vient du serveur) ; le choix en cours repart de là après chaque enregistrement.
@@ -63,6 +66,16 @@
         changer(choix, { ...nombres, [id]: Math.max(0, Math.min(max?.[id] ?? 99, (nombres[id] ?? 0) + d)) });
     const modifie = $derived(signature(choix, nombres) !== enregistre);
     const total = $derived(choix.size + Object.values(nombres).reduce((a, n) => a + n, 0));
+    // Ce que l'enregistrement va changer : pièces qui sortent et pièces qui rentrent.
+    const ecarts = $derived(
+        [...new Set([...Object.keys(nombres), ...Object.keys(quantites)])].map((k) => (nombres[k] ?? 0) - (quantites[k] ?? 0)),
+    );
+    const nbSort = $derived(
+        [...choix].filter((id) => !coches.includes(id)).length + ecarts.reduce((a, n) => a + Math.max(0, n), 0),
+    );
+    const nbRentre = $derived(
+        coches.filter((id) => !choix.has(id)).length + ecarts.reduce((a, n) => a + Math.max(0, -n), 0),
+    );
     let envoi = $state(false);
 
     const basculer = (id: string) => {
@@ -100,6 +113,9 @@
 >
     <input type="hidden" name="cle" value={cle} />
     {@render champs?.()}
+    {#if mouvements}
+        <p class="bo-rentrer-aide">Cochez ce que vous sortez, décochez ce que vous rentrez, puis enregistrez.</p>
+    {/if}
     {#each [...choix] as id (id)}<input type="hidden" name="piece" value={id} />{/each}
     {#each Object.entries(nombres).filter(([, n]) => n > 0) as [id, n] (id)}<input type="hidden" name={`qte:${id}`} value={n} />{/each}
 
@@ -113,7 +129,9 @@
                     {#each g.pieces as p (p.id)}
                         {@const n = nombres[p.id] ?? 0}
                         <li class:compte={n > 0}>
-                            <span class="cm-quantite-nom">{p.etiquette}</span>
+                            <span class="cm-quantite-nom"
+                                >{p.etiquette}{#if assignes[p.id]}<span class="cm-ailleurs">pour {assignes[p.id]}</span>{/if}</span
+                            >
                             <span class="cm-stepper">
                                 <button type="button" aria-label="Un de moins : {p.etiquette}" disabled={n === 0} onclick={() => ajouter(p.id, -1)}>−</button>
                                 <output aria-live="polite">{n}</output>
@@ -141,8 +159,11 @@
                         onclick={() => basculer(p.id)}
                     >
                         <span class="cm-coche" aria-hidden="true">{choix.has(p.id) ? "✓" : ""}</span>
-                        {p.etiquette}
-                        {#if pris}<span class="cm-ailleurs">{choix.has(p.id) ? "aussi : " : ""}{pris}</span>{/if}
+                        <span class="cm-texte">
+                            {p.etiquette}
+                            {#if assignes[p.id]}<span class="cm-ailleurs">pour {assignes[p.id]}</span>{/if}
+                            {#if pris}<span class="cm-ailleurs">{choix.has(p.id) ? "aussi : " : ""}{pris}</span>{/if}
+                        </span>
                     </button>
                 {/each}
             </div>
@@ -152,16 +173,18 @@
 
     <div class="cm-barre">
         <p class="cm-total">
-            <strong>{total}</strong> pièce{total > 1 ? "s" : ""}
+            <strong>{total}</strong> pièce{total > 1 ? "s" : ""}{mouvements ? " dehors" : ""}
             {#if resultat?.erreur}
                 <span class="bo-erreur" role="alert">{resultat.erreur}</span>
             {:else if resultat?.ok && !modifie}
                 <span class="bo-ok" role="status">Enregistré</span>
             {:else if modifie}
-                <span class="cm-modifie">Pas encore enregistré</span>
+                <span class="cm-modifie"
+                    >{#if mouvements}{[nbSort ? `${nbSort} à sortir` : "", nbRentre ? `${nbRentre} à rentrer` : ""].filter(Boolean).join(" · ")}{" — pas encore enregistré"}{:else}Pas encore enregistré{/if}</span
+                >
             {/if}
         </p>
-        <button type="submit" class="bouton plein cm-enregistrer" disabled={envoi || (!modifie && !champs && !toujoursActif) || ((nouvelle || toujoursActif) && total === 0)}>
+        <button type="submit" class="bouton plein cm-enregistrer" disabled={envoi || !modifie || (nouvelle && total === 0)}>
             {envoi ? "Enregistrement…" : boutonTexte}
         </button>
     </div>

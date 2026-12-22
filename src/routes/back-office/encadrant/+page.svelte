@@ -4,11 +4,6 @@
     import type { PageProps } from "./$types";
 
     let { data }: PageProps = $props();
-    // Retour après « Sortir » ou « Rentrer du matériel » (?materiel=sorti|rentre).
-    const MESSAGES: Record<string, string> = {
-        sorti: "La sortie de matériel est enregistrée.",
-        rentre: "Le retour du matériel est enregistré.",
-    };
     // Retour après « Créer un événement » (?cree=S-005).
     const cree = $derived(page.url.searchParams.get("cree"));
     const nomCree = $derived(data.evenements?.find((e) => e.cle === cree)?.nom);
@@ -17,7 +12,9 @@
             ? nomCree
                 ? `L’événement « ${nomCree} » est créé.`
                 : "L’événement est créé."
-            : MESSAGES[page.url.searchParams.get("materiel") ?? ""],
+            : page.url.searchParams.has("materiel") // retour après « Sortir / rentrer du matériel »
+              ? "Le matériel est enregistré."
+              : "",
     );
 </script>
 
