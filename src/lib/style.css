@@ -107,40 +107,12 @@ p {
 	height: 38px;
 	width: auto;
 }
-/* Noël : bonnet posé sur le logo, houx et ruban sur le bouton de l'accueil */
 .marque-logo {
 	position: relative;
 	display: inline-flex;
 }
-.bonnet-noel {
-	position: absolute;
-	width: 26px;
-	height: auto;
-	top: -9px;
-	left: -9px;
-	transform: rotate(-18deg);
-	pointer-events: none;
-}
 .hero-actions {
 	position: relative;
-}
-.bouton-noel {
-	position: relative;
-	/* fin liseré rouge et vert façon ruban */
-	box-shadow:
-		0 0 0 2px #d62839,
-		0 0 0 4px #1f7a3d,
-		0 6px 22px rgba(0, 0, 0, 0.35) !important;
-}
-.houx {
-	position: absolute;
-	top: -22px;
-	right: -20px;
-	width: 66px;
-	height: auto;
-	transform: rotate(18deg);
-	filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
-	pointer-events: none;
 }
 .marque:hover {
 	text-decoration: none;
@@ -372,12 +344,6 @@ nav a:hover {
 .hero .carte-reunion > circle {
 	stroke: #fff;
 	stroke-width: 0.9;
-}
-.hero .carte-reunion .bonnet-ile path,
-.hero .carte-reunion .bonnet-ile rect,
-.hero .carte-reunion .bonnet-ile circle {
-	stroke: none;
-	filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.4));
 }
 .hero .carte-reunion > path {
 	fill: rgba(255, 255, 255, 0.12);

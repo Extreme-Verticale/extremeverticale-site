@@ -15,11 +15,6 @@
     const lienAdherer = { href: "/adherer" };
 
     const annee = new Date().getFullYear();
-    // Décorations de Noël : affichées du 1er décembre au 6 janvier.
-    const aujourdHui = new Date();
-    const themeNoel =
-        aujourdHui.getMonth() === 11 ||
-        (aujourdHui.getMonth() === 0 && aujourdHui.getDate() <= 6);
     let menuOuvert = $state(false);
 
     let envoiEnCours = $state(false);
@@ -137,29 +132,7 @@
                     alt=""
                     width="52"
                     height="38"
-                />{#if themeNoel}<svg
-                        class="bonnet-noel"
-                        viewBox="0 0 40 34"
-                        aria-hidden="true"
-                        ><path
-                            d="M5 25 C9 13 19 4 33 6 C29 11 27 17 29 25 Z"
-                            fill="#d62839"
-                        /><path
-                            d="M5 25 C9 13 19 4 33 6"
-                            fill="none"
-                            stroke="#a51d2d"
-                            stroke-width="1.2"
-                        /><rect
-                            x="2"
-                            y="23"
-                            width="31"
-                            height="8"
-                            rx="4"
-                            fill="#fff"
-                            stroke="#e6e6e6"
-                            stroke-width="0.8"
-                        /><circle cx="34" cy="6" r="4.2" fill="#fff" stroke="#e6e6e6" stroke-width="0.8" /></svg
-                    >{/if}</span
+                /></span
             >{club.nom}
         </a>
         <div class="barre-droite">
@@ -267,14 +240,6 @@
                             stroke-linejoin="round"
                         />
                         <circle cx="28" cy="42" r="2" fill="#044a80" />
-                        {#if themeNoel}
-                            <!-- Bonnet de Noël posé de biais sur le haut de l'île -->
-                            <g class="bonnet-ile" transform="rotate(14 27 4)">
-                                <path d="M15 6 C17 -6 27 -13 41 -11 C36 -7 35 -1 38 6 Z" fill="#d62839" />
-                                <rect x="13" y="3" width="27" height="6.5" rx="3.25" fill="#fff" />
-                                <circle cx="42" cy="-11" r="3.6" fill="#fff" />
-                            </g>
-                        {/if}
                     </svg>
                 </h1>
                 <p class="chapeau">
@@ -285,29 +250,9 @@
                 <div class="actions hero-actions">
                     <a
                         class="bouton plein bouton-adherer"
-                        class:bouton-noel={themeNoel}
                         {...lienAdherer}
                     >
                         Adhérer au club
-                        {#if themeNoel}
-                            <!-- Branche de houx posée sur le coin du bouton -->
-                            <svg class="houx" viewBox="0 0 48 34" aria-hidden="true">
-                                <path
-                                    d="M24 20 C18 18 14 12 6 13 C9 15 8 18 4 19 C8 20 9 23 7 26 C14 23 18 24 24 20 Z"
-                                    fill="#1f7a3d"
-                                />
-                                <path
-                                    d="M24 20 C30 18 34 12 42 13 C39 15 40 18 44 19 C40 20 39 23 41 26 C34 23 30 24 24 20 Z"
-                                    fill="#2a9150"
-                                />
-                                <path d="M7 19 L24 20 L41 19" fill="none" stroke="#155c2d" stroke-width="0.8" />
-                                <circle cx="21" cy="17" r="3.6" fill="#d62839" />
-                                <circle cx="27" cy="16.5" r="3.6" fill="#c41f30" />
-                                <circle cx="24" cy="12" r="3.6" fill="#e0303f" />
-                                <circle cx="23" cy="11" r="1" fill="#fff" opacity="0.7" />
-                                <circle cx="20" cy="16" r="1" fill="#fff" opacity="0.7" />
-                            </svg>
-                        {/if}
                     </a>
                     <a class="bouton bouton-connexion" href="/connexion">Connexion</a>
                 </div>
